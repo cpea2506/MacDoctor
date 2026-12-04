@@ -230,6 +230,11 @@ struct DiskView: View {
         guard let path = trail.last else {
             return
         }
+        if let cached = store.folderCache[path] {
+            children = cached
+            isLoadingFolder = false
+            return
+        }
         isLoadingFolder = true
         children = []
         let items = await store.listFolder(path)

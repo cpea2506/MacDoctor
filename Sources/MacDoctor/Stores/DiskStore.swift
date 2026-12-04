@@ -16,8 +16,10 @@ final class DiskStore {
     var deepFolders: [DiskItem] = []
     var deepScannedAt: Date?
     var isDeepScanning = false
-    /// Result of the last move to the Trash, shown in the Disk bar.
     var message: String?
+    /// Folder contents already read, so going back and forth does not run `du` again.
+    /// Dropped whenever a scan runs, since sizes may have changed.
+    private(set) var folderCache: [String: [DiskItem]] = [:]
 
     func scan() async {
         isScanning = true
@@ -41,14 +43,20 @@ final class DiskStore {
             $0.bytes >= 1 << 30
         }
 
+        folderCache = [:]
         report = fresh
         scannedAt = Date()
     }
 
     /// What is directly inside one folder, largest first. Used to drill down from the Disk list.
     func listFolder(_ path: String) async -> [DiskItem] {
+        if let cached = folderCache[path] {
+            return cached
+        }
         let output = await CommandRunner.run("/usr/bin/du", ["-kx", "-d1", path], timeout: 120)
-        return SystemParsers.children(of: path, from: output)
+        let items = SystemParsers.children(of: path, from: output)
+        folderCache[path] = items
+        return items
     }
 
     /// Deeper pass: nested folders under home and inside Library, where space actually hides.
@@ -69,6 +77,7 @@ final class DiskStore {
             byPath[item.path] = item
         }
 
+        folderCache = [:]
         deepFolders = byPath.values
             .sorted { $0.bytes > $1.bytes }
             .prefix(300)
@@ -91,6 +100,8 @@ final class DiskStore {
         report?.bigFiles.removeAll { $0.id == item.id }
         report?.homeFolders.removeAll { $0.id == item.id }
         deepFolders.removeAll { $0.id == item.id }
+        folderCache = folderCache.mapValues { $0.filter { $0.id != item.id } }
+        folderCache[item.path] = nil
         message = wording.done
         refreshStorage()
         return true
