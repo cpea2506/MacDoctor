@@ -38,4 +38,20 @@ struct DoctorChecksTests {
         #expect(DoctorChecks.storage(df(freeKB: 40_000)).0 == .critical)
         #expect(DoctorChecks.storage("").0 == .skipped)
     }
+
+    @Test func pendingRemovalsNameTheExtensionsAwaitingARestart() {
+        let output =
+            "--- com.apple.system_extension.network_extension\n"
+            + "enabled\tactive\tteamID\tbundleID (version)\tname\t[state]\n"
+            + "*\t*\t6GX8KVTR9H\tcom.twingate.tunnel (1/2)\tTwingate\t[activated enabled]\n"
+            + "\t\tW5364U7YZB\tio.tailscale.ext (1/2)\tTailscale Network Extension\t[terminated waiting to uninstall on reboot]\n"
+        #expect(DoctorChecks.extensionsWaitingForRestart(output) == ["Tailscale Network Extension"])
+        #expect(
+            DoctorChecks.pendingRemovals(output) == (
+                .warn, "Tailscale Network Extension waits for a restart"
+            ))
+        #expect(DoctorChecks.pendingRemovals("") == (.ok, "Nothing waits for a restart"))
+        let two = output + output
+        #expect(DoctorChecks.pendingRemovals(two).1 == "2 extensions wait for a restart")
+    }
 }
