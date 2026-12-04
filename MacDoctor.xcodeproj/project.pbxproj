@@ -29,6 +29,7 @@
 		46C0231EDC807A2666C11EA1 /* NetworkServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7889CA9CF7349DD6D7CDB1A /* NetworkServices.swift */; };
 		4C38FA52502053578135D05B /* PageCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8516EF2E312A9AF40EED38D /* PageCommands.swift */; };
 		4DDE07C031FB99954BED811D /* ShowInFinderButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0A332730B525DDE44DDBE1 /* ShowInFinderButton.swift */; };
+		52878108EBEB3E94A179BEB2 /* HealthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85BD97E1911B81480F773B41 /* HealthStore.swift */; };
 		52C5C423E490365A6629DB92 /* CleanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C31816274328F8106E013E3 /* CleanView.swift */; };
 		52C72029DADFBFE6A6A8C2A8 /* MenuBarLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F58C4D5AC1C95665A609260 /* MenuBarLogicTests.swift */; };
 		55E4B2A37830D96EB4AC99C6 /* ProjectArtifacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7710DA43410CAE0494E8A15A /* ProjectArtifacts.swift */; };
@@ -46,7 +47,6 @@
 		6E4FCE8BBB3734E65FA671C2 /* HealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8152A4C61909FD9F93C75962 /* HealthView.swift */; };
 		6E8F76B8DF910098E5B7F31C /* ProcessNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100D73561F0B6D55B57D798F /* ProcessNotes.swift */; };
 		73CD1A5DA045548D0DFB1DFC /* StartupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02E36912C07536DEE54D846 /* StartupStore.swift */; };
-		74136DEAE595158588699316 /* SystemModel+QuickActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D0D0DE100E0101DAA650530 /* SystemModel+QuickActions.swift */; };
 		7507FF879BE34D0DB45A2A0C /* SystemLeftoversView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DFA82EE472CF1A9B612B34A /* SystemLeftoversView.swift */; };
 		7634C464D607F9A3416F6D76 /* DeveloperDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC67267D23DAAEBFFC606FC8 /* DeveloperDataView.swift */; };
 		7700F8A7DB8F1F2D4343D25E /* HealthMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45AE6F0DA5D1C9E9FAB1E418 /* HealthMonitor.swift */; };
@@ -198,6 +198,7 @@
 		832C019CDEADEDCE2172A544 /* LeftoversTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeftoversTests.swift; sourceTree = "<group>"; };
 		83F12D602D50308B5BA788B9 /* PermissionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionListView.swift; sourceTree = "<group>"; };
 		8510FF4E3978DDE81851D1A1 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		85BD97E1911B81480F773B41 /* HealthStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthStore.swift; sourceTree = "<group>"; };
 		8A0A332730B525DDE44DDBE1 /* ShowInFinderButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowInFinderButton.swift; sourceTree = "<group>"; };
 		8A30EE327B7826AF0804269C /* NudgeTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NudgeTracker.swift; sourceTree = "<group>"; };
 		8C60AF49AFD9CDBDD1E3E46B /* ProcessGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessGuard.swift; sourceTree = "<group>"; };
@@ -210,7 +211,6 @@
 		98EF2FB93F6E3DE8A04F5DBA /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		9A6C32E7AC241936ECC8B723 /* FileIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileIconView.swift; sourceTree = "<group>"; };
 		9A81324AF3CF4D63FEC1D2A7 /* AppRemovalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRemovalTests.swift; sourceTree = "<group>"; };
-		9D0D0DE100E0101DAA650530 /* SystemModel+QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SystemModel+QuickActions.swift"; sourceTree = "<group>"; };
 		9EC5F3389D8A352FDE44980A /* CommandRunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandRunnerTests.swift; sourceTree = "<group>"; };
 		A02E36912C07536DEE54D846 /* StartupStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupStore.swift; sourceTree = "<group>"; };
 		A4FD05C7601190542114987B /* SidebarSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSelection.swift; sourceTree = "<group>"; };
@@ -330,7 +330,6 @@
 				EC2DBE4C4323D37599CADAA9 /* NudgeDelivery.swift */,
 				B8516EF2E312A9AF40EED38D /* PageCommands.swift */,
 				4ADC25F79CB2DA52216CE9FA /* SystemModel.swift */,
-				9D0D0DE100E0101DAA650530 /* SystemModel+QuickActions.swift */,
 				C70909024427228400FEE925 /* Trash.swift */,
 				CD0A9275454CE7E40AE99D86 /* Stores */,
 				77C4F2549CE872A05FDAB152 /* Views */,
@@ -425,6 +424,7 @@
 				35EA736220E47B51B3140FF7 /* DeveloperStore.swift */,
 				339BCFDAE258AC80D63E74B2 /* DiskStore.swift */,
 				716768F847CEA9E57505CD38 /* DownloadsStore.swift */,
+				85BD97E1911B81480F773B41 /* HealthStore.swift */,
 				BD79BC0A652CE46448C49604 /* LeftoversStore.swift */,
 				B4B6A822A08F9BDD8F4F3D5C /* NetworkStore.swift */,
 				EFB6954CE3704E8CF158CA82 /* PrivacyStore.swift */,
@@ -580,6 +580,7 @@
 				FE9A32FE1DC268F5D1C646E5 /* FullAccessBanner.swift in Sources */,
 				5A5B1F982B2AA28A56C1FB22 /* GlassBar.swift in Sources */,
 				7700F8A7DB8F1F2D4343D25E /* HealthMonitor.swift in Sources */,
+				52878108EBEB3E94A179BEB2 /* HealthStore.swift in Sources */,
 				6E4FCE8BBB3734E65FA671C2 /* HealthView.swift in Sources */,
 				798416AF33893914AAF65E38 /* InstalledApps.swift in Sources */,
 				C9D80F5A82FEDB6AD452F3F8 /* LeftoversStore.swift in Sources */,
@@ -611,7 +612,6 @@
 				ADB1E7C861FF2EBE8D92E067 /* StorageBanner.swift in Sources */,
 				F02965A42C987C06AED2AA64 /* SystemLeftoversStore.swift in Sources */,
 				7507FF879BE34D0DB45A2A0C /* SystemLeftoversView.swift in Sources */,
-				74136DEAE595158588699316 /* SystemModel+QuickActions.swift in Sources */,
 				CE1315F5A1878449B9592B8A /* SystemModel.swift in Sources */,
 				CDE52E7067617C1B85F2302E /* Trash.swift in Sources */,
 				223CC04892BF7F6C6AD06277 /* WiFiNetworksView.swift in Sources */,

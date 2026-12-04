@@ -11,7 +11,7 @@ private enum TopMetric: String, CaseIterable, Identifiable {
 }
 
 struct HealthView: View {
-    let model: SystemModel
+    let store: HealthStore
     @State private var sort: TopMetric = .cpu
     @State private var selection: ProcessSample.ID?
 
@@ -26,7 +26,7 @@ struct HealthView: View {
     }
 
     private var rows: [ProcessSample] {
-        sort == .cpu ? model.health.topCPU : model.health.topMem
+        sort == .cpu ? store.snapshot.topCPU : store.snapshot.topMem
     }
 
     var body: some View {
@@ -41,7 +41,7 @@ struct HealthView: View {
         .focusedSceneValue(
             \.pageActions,
             PageActions(
-                scanTitle: "Refresh Now", scan: { Task { await model.refreshHealth() } },
+                scanTitle: "Refresh Now", scan: { Task { await store.refreshHealth() } },
                 showInFinder: selectedProcess.flatMap(executablePath).map { path in
                     { revealInFinder(path) }
                 })
@@ -61,7 +61,7 @@ struct HealthView: View {
     }
 
     private var verdictStrip: some View {
-        let health = model.health
+        let health = store.snapshot
         return HStack(spacing: 18) {
             Image(
                 systemName: health.verdict == .ok
@@ -88,7 +88,7 @@ struct HealthView: View {
                 Text("Page-ins · trend")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                Sparkline(values: model.pageInHistory, tint: health.verdict.color)
+                Sparkline(values: store.pageInHistory, tint: health.verdict.color)
                     .frame(width: 200, height: 34)
                     .accessibilityLabel("Page-in rate trend")
             }
@@ -104,7 +104,7 @@ struct HealthView: View {
     }
 
     private var metricsStrip: some View {
-        let health = model.health
+        let health = store.snapshot
         return HStack(alignment: .top, spacing: 20) {
             metric("Load", health.loadAverage, icon: "gauge.with.needle")
             metric("Memory pressure", health.pressure.label, icon: "memorychip")
@@ -211,8 +211,8 @@ struct HealthView: View {
         HStack(spacing: 16) {
             Text("Top 8 by \(sort.rawValue.lowercased())")
             Spacer()
-            Text("Updated \(model.lastUpdated.formatted(date: .omitted, time: .standard))")
-            RefreshIntervalPicker(model: model)
+            Text("Updated \(store.lastUpdated.formatted(date: .omitted, time: .standard))")
+            RefreshIntervalPicker(store: store)
         }
         .font(.caption)
         .monospacedDigit()
@@ -222,10 +222,10 @@ struct HealthView: View {
 }
 
 private struct RefreshIntervalPicker: View {
-    @Bindable var model: SystemModel
+    @Bindable var store: HealthStore
 
     var body: some View {
-        Picker("Refresh", selection: $model.refreshInterval) {
+        Picker("Refresh", selection: $store.refreshInterval) {
             Text("1s").tag(1.0)
             Text("2s").tag(2.0)
             Text("3s").tag(3.0)

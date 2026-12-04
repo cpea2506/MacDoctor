@@ -13,12 +13,12 @@ struct HealthMonitor: View {
         Color.clear
             .frame(width: 0, height: 0)
             .task(id: isHealthSelected && scenePhase != .background) {
-                model.healthVisible = isHealthSelected && scenePhase != .background
-                if model.healthVisible {
+                model.health.healthVisible = isHealthSelected && scenePhase != .background
+                if model.health.healthVisible {
                     model.privacy.checkFullDiskAccess()
                 }
             }
-            .onDisappear { model.healthVisible = false }
+            .onDisappear { model.health.healthVisible = false }
             // Re-check after the user comes back from System Settings.
             .onReceive(
                 NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
