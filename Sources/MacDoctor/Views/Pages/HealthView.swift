@@ -105,21 +105,43 @@ struct HealthView: View {
     private var metricsStrip: some View {
         let health = store.snapshot
         return HStack(alignment: .top, spacing: 20) {
-            metric("Load", health.loadAverage, icon: "gauge.with.needle")
-            metric("Memory pressure", health.pressure.label, icon: "memorychip")
-            metric("Compressor", "\(health.compressorMB) MB", icon: "archivebox")
-            metric("Wired", "\(health.wiredMB) MB", icon: "lock.fill")
+            metric(
+                "Load", health.loadAverage, icon: "gauge.with.needle",
+                help:
+                    "How many tasks wanted the processor over the last 1, 5 and 15 minutes. Staying above the core count means the Mac is busy."
+            )
+            metric(
+                "Memory pressure", health.pressure.label, icon: "memorychip",
+                help:
+                    "How hard macOS is working to find memory. Normal is fine; Warning or Critical means it is short."
+            )
+            metric(
+                "Compressor", "\(health.compressorMB) MB", icon: "archivebox",
+                help:
+                    "Memory macOS has squeezed to make room. A large number means memory is tight.")
+            metric(
+                "Wired", "\(health.wiredMB) MB", icon: "lock.fill",
+                help: "Memory the system keeps in RAM and can never move out.")
             metric(
                 "Swap", "\(health.swapUsedMB) / \(health.swapTotalMB) MB",
-                icon: "arrow.left.arrow.right")
-            metric("Cores", "\(health.cpuCount)", icon: "cpu")
-            metric("Page-ins", "\(health.pageInsPerSec)/s", icon: "bolt.fill")
+                icon: "arrow.left.arrow.right",
+                help:
+                    "Memory pushed out to the disk, used of the space reserved. Heavy use slows the Mac down."
+            )
+            metric("Cores", "\(health.cpuCount)", icon: "cpu", help: "Processor cores available.")
+            metric(
+                "Page-ins", "\(health.pageInsPerSec)/s", icon: "bolt.fill",
+                help:
+                    "How often macOS reads memory back from the disk each second. Constantly high numbers mean it is short of memory."
+            )
         }
         .padding(.horizontal, WindowLayout.pageInset)
         .padding(.vertical, WindowLayout.gap)
     }
 
-    private func metric(_ title: String, _ value: String, icon: String) -> some View {
+    private func metric(_ title: String, _ value: String, icon: String, help: String)
+        -> some View
+    {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
                 .font(.caption.weight(.semibold))
@@ -141,6 +163,8 @@ struct HealthView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .help(help)
+        .accessibilityElement(children: .combine)
     }
 
     private var processTable: some View {
