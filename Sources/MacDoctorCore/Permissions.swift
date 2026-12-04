@@ -112,9 +112,16 @@ public enum PermissionParser {
     private struct Row: Decodable {
         let service: String
         let client: String
-        let client_type: Int
-        let auth_value: Int
-        let last_modified: Int
+        let clientType: Int
+        let authValue: Int
+        let lastModified: Int
+
+        private enum CodingKeys: String, CodingKey {
+            case service, client
+            case clientType = "client_type"
+            case authValue = "auth_value"
+            case lastModified = "last_modified"
+        }
     }
 
     /// Reads `sqlite3 -readonly -json` output. sqlite3 prints nothing for zero rows. One entry per
@@ -128,9 +135,9 @@ public enum PermissionParser {
         var byID: [String: PermissionEntry] = [:]
         for row in rows {
             let entry = PermissionEntry(
-                service: row.service, client: row.client, clientType: row.client_type,
-                authValue: row.auth_value,
-                lastModified: Date(timeIntervalSince1970: TimeInterval(row.last_modified)))
+                service: row.service, client: row.client, clientType: row.clientType,
+                authValue: row.authValue,
+                lastModified: Date(timeIntervalSince1970: TimeInterval(row.lastModified)))
             if let existing = byID[entry.id] {
                 // Keep the newest row, and call it allowed if any row allows it.
                 let allowed = existing.authValue == 2 || entry.authValue == 2

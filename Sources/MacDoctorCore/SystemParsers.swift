@@ -109,16 +109,4 @@ public enum SystemParsers {
             URL(fileURLWithPath: item.path).pathComponents.count - rootDepth >= minimumDepth
         }
     }
-
-    /// First non-empty line, trimmed. Tool versions print one useful line first.
-    public static func firstLine(of text: String) -> String {
-        text.split(separator: "\n", omittingEmptySubsequences: false)
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .first { !$0.isEmpty } ?? "—"
-    }
-
-    /// Counts output lines, ignoring blank ones. `brew outdated --quiet` prints one per package.
-    public static func nonEmptyLineCount(in text: String) -> Int {
-        text.split(separator: "\n").count { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-    }
 }

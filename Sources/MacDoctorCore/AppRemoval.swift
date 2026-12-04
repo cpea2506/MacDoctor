@@ -10,7 +10,12 @@ public enum AppRemoval {
 
     private struct MoleEntry: Decodable {
         let path: String
-        let uninstall_name: String
+        let uninstallName: String
+
+        private enum CodingKeys: String, CodingKey {
+            case path
+            case uninstallName = "uninstall_name"
+        }
     }
 
     /// Reads the JSON from `mo uninstall --list` and returns the name `mo uninstall` accepts for the
@@ -22,7 +27,7 @@ public enum AppRemoval {
         else {
             return nil
         }
-        return entries.first { $0.path == path }?.uninstall_name
+        return entries.first { $0.path == path }?.uninstallName
     }
 
     public static func moleCommand(uninstallName: String) -> String {
