@@ -10,7 +10,6 @@ final class CleanStore {
     var isScanning = false
     var scannedAt: Date?
     var freedMB: Int?
-    /// Items the last clean could not delete (in use, or protected).
     var failedCount = 0
 
     private static let cacheSubdirs = [
@@ -23,64 +22,63 @@ final class CleanStore {
         isScanning = true
         defer { isScanning = false }
 
-        let fileManager = FileManager.default
-        let base = fileManager.homeDirectoryForCurrentUser
-        var urls: [URL] = []
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let urls =
+            logFiles(in: home) + chatAppCaches(in: home) + aerialVideos(in: home)
+            + xcodeCaches(in: home)
 
-        let logs = base.appendingPathComponent("Library/Logs")
-        if let items = try? fileManager.contentsOfDirectory(
-            at: logs, includingPropertiesForKeys: nil)
-        {
-            urls += items
-        }
-
-        for app in ["discord", "Slack"] {
-            let dir = base.appendingPathComponent("Library/Application Support/\(app)")
-            for subdir in Self.cacheSubdirs {
-                let url = dir.appendingPathComponent(subdir)
-                if fileManager.fileExists(atPath: url.path) {
-                    urls.append(url)
-                }
-            }
-            if let items = try? fileManager.contentsOfDirectory(
-                at: dir, includingPropertiesForKeys: nil)
-            {
-                urls += items.filter { $0.lastPathComponent.hasPrefix("StaleCookies-") }
-            }
-        }
-
-        let aerials = base.appendingPathComponent(
-            "Library/Application Support/com.apple.wallpaper/aerials")
-        if let items = try? fileManager.contentsOfDirectory(
-            at: aerials, includingPropertiesForKeys: nil)
-        {
-            urls += items
-        }
-
-        // Xcode rebuilds these on the next build, but not while it is running and using them.
-        let xcodeRunning = NSWorkspace.shared.runningApplications.contains {
-            $0.bundleIdentifier == "com.apple.dt.Xcode"
-        }
-        if !xcodeRunning {
-            let derived = base.appendingPathComponent("Library/Developer/Xcode/DerivedData")
-            if let items = try? fileManager.contentsOfDirectory(
-                at: derived, includingPropertiesForKeys: nil)
-            {
-                urls += items
-            }
-            urls.append(base.appendingPathComponent("Library/Caches/com.apple.dt.Xcode"))
-        }
-
-        var targets: [CleanTarget] = []
+        var found: [CleanTarget] = []
         for url in urls {
             let size = await FileSize.of(url)
             if size > 0 {
-                targets.append(CleanTarget(path: url, bytes: size))
+                found.append(CleanTarget(path: url, bytes: size))
             }
         }
 
-        targets = targets.sorted { $0.bytes > $1.bytes }
+        targets = found.sorted { $0.bytes > $1.bytes }
         scannedAt = Date()
+    }
+
+    /// What is directly inside a folder, or nothing when it is missing.
+    private func contents(of folder: URL) -> [URL] {
+        (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil))
+            ?? []
+    }
+
+    private func logFiles(in home: URL) -> [URL] {
+        contents(of: home.appendingPathComponent("Library/Logs"))
+    }
+
+    /// Discord and Slack keep their caches in a few folders next to the login data. Only the
+    /// caches and the stale cookie files go, so the user stays signed in.
+    private func chatAppCaches(in home: URL) -> [URL] {
+        var urls: [URL] = []
+        for app in ["discord", "Slack"] {
+            let folder = home.appendingPathComponent("Library/Application Support/\(app)")
+            let caches = Self.cacheSubdirs.map { folder.appendingPathComponent($0) }
+            urls += caches.filter { FileManager.default.fileExists(atPath: $0.path) }
+            urls += contents(of: folder).filter { $0.lastPathComponent.hasPrefix("StaleCookies-") }
+        }
+        return urls
+    }
+
+    private func aerialVideos(in home: URL) -> [URL] {
+        contents(
+            of: home.appendingPathComponent(
+                "Library/Application Support/com.apple.wallpaper/aerials"))
+    }
+
+    /// Xcode rebuilds these on the next build, but not while it is running and using them.
+    private func xcodeCaches(in home: URL) -> [URL] {
+        let xcodeRunning = NSWorkspace.shared.runningApplications.contains {
+            $0.bundleIdentifier == "com.apple.dt.Xcode"
+        }
+        guard !xcodeRunning else {
+            return []
+        }
+        let derivedData = home.appendingPathComponent("Library/Developer/Xcode/DerivedData")
+        return contents(of: derivedData)
+            + [home.appendingPathComponent("Library/Caches/com.apple.dt.Xcode")]
     }
 
     func clean() async {
