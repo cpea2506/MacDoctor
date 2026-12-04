@@ -12,6 +12,11 @@ final class SystemModel {
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
     var isScanningDisk = false
+    /// Files in ~/Downloads that nothing has touched for 90 days.
+    var downloads: [DownloadItem] = []
+    var downloadsScannedAt: Date?
+    var isScanningDownloads = false
+    var downloadsMessage: String?
     /// Wi-Fi networks this Mac remembers, and which one it is connected to now.
     var wifiNetworks: [String] = []
     var wifiConnected: String?
