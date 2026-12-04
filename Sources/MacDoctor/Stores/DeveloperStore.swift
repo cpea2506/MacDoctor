@@ -25,7 +25,7 @@ final class DeveloperStore {
         isScanning = true
         defer { isScanning = false }
 
-        // The folder walk is blocking, and ~/Developer can be large: keep it off the main thread.
+        // The folder walk is blocking, and project folders can be large: keep it off the main thread.
         let gathered = await Task.detached { Self.gatherDeveloperData() }.value
         var items: [DeveloperItem] = []
         for entry in gathered.xcode {
@@ -77,7 +77,7 @@ final class DeveloperStore {
         }
 
         // Dependency and build folders of projects nobody has touched for 60 days.
-        for name in ["Developer", "Projects", "Code", "dev", "src", "Sites"] {
+        for name in ["Projects", "Code", "dev", "src", "Sites"] {
             gathered.builds += ProjectArtifacts.find(in: home.appendingPathComponent(name))
         }
 
