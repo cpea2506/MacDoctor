@@ -130,6 +130,13 @@ public enum DoctorChecks {
                 "Open Clean to remove caches, then Disk to find the biggest files and folders.",
             tool: "df", args: ["-k", "/System/Volumes/Data"], parse: storage),
         DoctorCheck(
+            id: "pending-removal", title: "Pending Removals", icon: "restart.circle",
+            section: "Software",
+            about:
+                "System extensions that were uninstalled but are still waiting for a restart to disappear. Until then they stay loaded.",
+            remedy: "Restart your Mac to finish removing them.",
+            tool: "systemextensionsctl", args: ["list"], parse: pendingRemovals),
+        DoctorCheck(
             id: "snapshots", title: "Local Snapshots", icon: "camera.metering.unknown",
             section: "Hardware",
             about:
@@ -143,8 +150,6 @@ public enum DoctorChecks {
             remedy: "Restart when it suits you. It applies updates and frees leaked memory.",
             tool: "sysctl", args: ["-n", "kern.boottime"], parse: { uptime(from: $0) }),
     ]
-
-    // MARK: - Parsers (pure, tested)
 
     public static func sip(_ text: String) -> (CheckStatus, String) {
         text.contains("enabled") ? (.ok, "Enabled") : (.critical, "Disabled")
@@ -206,6 +211,29 @@ public enum DoctorChecks {
             return (.critical, summary)
         }
         return (freeFraction < 0.10 ? .warn : .ok, summary)
+    }
+
+    /// Names of system extensions that `systemextensionsctl list` says wait for a restart to uninstall.
+    public static func extensionsWaitingForRestart(_ text: String) -> [String] {
+        text.split(separator: "\n")
+            .filter { $0.contains("waiting to uninstall on reboot") }
+            .compactMap { line in
+                // Tab-separated: team, identifier (version), name, [state]. The name is the third-last.
+                let fields = line.split(separator: "\t").map(String.init).filter { !$0.isEmpty }
+                return fields.count >= 3 ? fields[fields.count - 2] : nil
+            }
+    }
+
+    public static func pendingRemovals(_ text: String) -> (CheckStatus, String) {
+        let names = extensionsWaitingForRestart(text)
+        switch names.count {
+        case 0:
+            return (.ok, "Nothing waits for a restart")
+        case 1:
+            return (.warn, "\(names[0]) waits for a restart")
+        default:
+            return (.warn, "\(names.count) extensions wait for a restart")
+        }
     }
 
     public static func snapshots(_ text: String) -> (CheckStatus, String) {
