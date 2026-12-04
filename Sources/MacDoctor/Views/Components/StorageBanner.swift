@@ -65,10 +65,11 @@ struct StorageBanner: View {
                 Text("Used")
             } currentValueLabel: {
                 Text("\(Int((storage.usedFraction * 100).rounded()))%")
+                    .font(.caption.weight(.semibold))
             }
             .gaugeStyle(.accessoryCircularCapacity)
             .tint(tint)
-            .frame(width: 56, height: 56)
+            .frame(width: 60, height: 60)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(formatBytes(storage.freeBytes))
