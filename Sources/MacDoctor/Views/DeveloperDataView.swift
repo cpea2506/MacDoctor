@@ -6,9 +6,15 @@ import SwiftUI
 struct DeveloperDataView: View {
     let model: SystemModel
     @State private var selection: Set<DeveloperItem.ID> = []
-    @State private var confirmTrash = false
     @State private var confirmSimulators = false
     @State private var kind: DeveloperDataKind?
+
+    /// Moves the selection to the Trash at once: the Trash is the undo, so no alert asks first.
+    private func trashSelection() {
+        let ids = selection
+        selection = []
+        Task { await model.trashDeveloperItems(ids) }
+    }
 
     private var shown: [DeveloperItem] {
         model.developerItems.filter { kind == nil || $0.kind == kind }
@@ -53,8 +59,14 @@ struct DeveloperDataView: View {
                     ? nil : { Task { await model.scanDeveloperData() } },
                 showInFinder: selection.first.map { path in { revealInFinder(path) } },
                 destructiveTitle: removable.isEmpty ? "Move to Trash…" : wording.button,
-                destructive: removable.isEmpty ? nil : { confirmTrash = true })
+                destructive: removable.isEmpty ? nil : { trashSelection() })
         )
+        .removalDialog(
+            simulatorWording, isPresented: $confirmSimulators,
+            details: "They do not work with the Xcode you have selected."
+        ) {
+            Task { await model.deleteUnavailableSimulators() }
+        }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Kind", selection: $kind) {
@@ -82,34 +94,6 @@ struct DeveloperDataView: View {
                 }
                 .disabled(model.isScanningDeveloper)
             }
-        }
-        .confirmationDialog(
-            wording.dialogTitle, isPresented: $confirmTrash, titleVisibility: .visible
-        ) {
-            Button(wording.confirm, role: .destructive) {
-                let ids = selection
-                selection = []
-                Task { await model.trashDeveloperItems(ids) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(
-                wording.message(
-                    "Xcode downloads device support again when you reconnect a device, but it also keeps symbols that crash reports can use. Archives may hold builds you never released. Build folders come back with an install or a build."
-                ))
-        }
-        .confirmationDialog(
-            simulatorWording.dialogTitle, isPresented: $confirmSimulators,
-            titleVisibility: .visible
-        ) {
-            Button(simulatorWording.confirm, role: .destructive) {
-                Task { await model.deleteUnavailableSimulators() }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(
-                simulatorWording.message(
-                    "These simulators do not work with the Xcode you have selected."))
         }
     }
 
@@ -178,7 +162,7 @@ struct DeveloperDataView: View {
                 Button(simulatorWording.button) { confirmSimulators = true }
                     .tint(.red)
             }
-            Button(removable.isEmpty ? "Move to Trash…" : wording.button) { confirmTrash = true }
+            Button(removable.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
                 .buttonStyle(.glassProminent)
                 .tint(.red)
                 .disabled(removable.isEmpty)

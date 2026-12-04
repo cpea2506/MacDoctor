@@ -5,8 +5,14 @@ import SwiftUI
 struct DownloadsView: View {
     let model: SystemModel
     @State private var selection: Set<DownloadItem.ID> = []
-    @State private var confirmTrash = false
     @State private var kind: DownloadKind?
+
+    /// Moves the selection to the Trash at once: the Trash is the undo, so no alert asks first.
+    private func trashSelection() {
+        let ids = selection
+        selection = []
+        Task { await model.trashDownloads(ids) }
+    }
 
     private var shown: [DownloadItem] {
         model.downloads.filter { kind == nil || $0.kind == kind }
@@ -42,7 +48,7 @@ struct DownloadsView: View {
                 scan: model.isScanningDownloads ? nil : { Task { await model.scanDownloads() } },
                 showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
                 destructiveTitle: selected.isEmpty ? "Move to Trash…" : wording.button,
-                destructive: selected.isEmpty ? nil : { confirmTrash = true })
+                destructive: selected.isEmpty ? nil : { trashSelection() })
         )
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -68,18 +74,6 @@ struct DownloadsView: View {
                 }
                 .disabled(model.isScanningDownloads)
             }
-        }
-        .confirmationDialog(
-            wording.dialogTitle, isPresented: $confirmTrash, titleVisibility: .visible
-        ) {
-            Button(wording.confirm, role: .destructive) {
-                let ids = selection
-                selection = []
-                Task { await model.trashDownloads(ids) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(wording.message("Review them first: this is your own files."))
         }
     }
 
@@ -136,7 +130,7 @@ struct DownloadsView: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             Spacer()
-            Button(selected.isEmpty ? "Move to Trash…" : wording.button) { confirmTrash = true }
+            Button(selected.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
                 .buttonStyle(.glassProminent)
                 .tint(.red)
                 .disabled(selected.isEmpty)

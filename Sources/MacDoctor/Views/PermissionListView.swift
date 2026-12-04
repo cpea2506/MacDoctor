@@ -63,19 +63,11 @@ struct PermissionListView: View {
                     ? nil : { confirmRemoval = true })
         )
         .task { await model.loadPermissions() }
-        .confirmationDialog(
-            wording.dialogTitle,
-            isPresented: $confirmRemoval, titleVisibility: .visible
+        .removalDialog(
+            wording, isPresented: $confirmRemoval,
+            details: "From \(title). Installed apps keep their access."
         ) {
-            Button(wording.confirm, role: .destructive) {
-                Task { await model.removeStalePermissions(service: service) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(
-                wording.message(
-                    "From \(title). These apps can no longer be found, so they lose nothing, and installed apps keep their access. macOS only accepts the reset for a known app, so MacDoctor registers a stand-in app for a moment for each one."
-                ))
+            Task { await model.removeStalePermissions(service: service) }
         }
         .toolbar {
             if !model.permissionsAccessDenied {
