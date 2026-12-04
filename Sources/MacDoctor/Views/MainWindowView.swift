@@ -23,6 +23,8 @@ struct MainWindowView: View {
             DeveloperDataView(model: model)
         case .screen(.networkServices):
             NetworkServicesView(model: model)
+        case .screen(.systemLeftovers):
+            SystemLeftoversView(model: model)
         case .screen(.startup):
             StartupView(model: model)
         case .screen(.doctors):

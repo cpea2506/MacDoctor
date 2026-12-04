@@ -12,6 +12,11 @@ final class SystemModel {
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
     var isScanningDisk = false
+    /// Kernel extensions and privileged helpers left behind by apps that are gone.
+    var systemLeftovers: [SystemLeftover] = []
+    var systemLeftoversScannedAt: Date?
+    var isScanningSystemLeftovers = false
+    var systemLeftoversMessage: String?
     /// Network services, and the names of the ones whose owning app can no longer be found.
     var networkServices: [NetworkService] = []
     var staleNetworkServices: Set<String> = []

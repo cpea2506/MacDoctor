@@ -23,6 +23,7 @@ struct SidebarView: View {
                 sidebarRow(.downloads)
                 sidebarRow(.developerData)
                 sidebarRow(.networkServices)
+                sidebarRow(.systemLeftovers)
             }
             if !model.permissionServices.isEmpty || model.permissionsAccessDenied {
                 Section("Privacy") {
