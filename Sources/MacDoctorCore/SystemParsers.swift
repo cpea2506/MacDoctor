@@ -1,0 +1,105 @@
+import Foundation
+
+/// Pure parsers for common macOS command output. Kept free of I/O so they are easy to test.
+public enum SystemParsers {
+    public static func loadAverage(from text: String) -> String {
+        if let open = text.firstIndex(of: "{"), let close = text.firstIndex(of: "}"), open < close {
+            return text[text.index(after: open)..<close].trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        guard let range = text.range(of: "load averages:") else {
+            return "—"
+        }
+        return text[range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    public static func value(after label: String, in text: String) -> Int {
+        for line in text.split(separator: "\n") where line.contains(label) {
+            let tail = line.replacingOccurrences(of: label, with: "")
+            let digits = tail.filter(\.isNumber)
+            return Int(digits) ?? 0
+        }
+        return 0
+    }
+
+    public static func megabytes(_ pages: Int, pageSize: Int) -> Int {
+        pages * pageSize / 1_048_576
+    }
+
+    public static func swap(from text: String) -> (total: Int, used: Int) {
+        let numbers =
+            text
+            .split(whereSeparator: { !"0123456789.".contains($0) })
+            .compactMap { Double($0) }
+        let total = numbers.first ?? 0
+        let used = numbers.count > 1 ? numbers[1] : 0
+        return (Int(total), Int(used))
+    }
+
+    public static func processes(from text: String) -> [ProcSample] {
+        var result: [ProcSample] = []
+        for line in text.split(separator: "\n").dropFirst() {
+            let parts = line.split(separator: " ", maxSplits: 3, omittingEmptySubsequences: true)
+            guard parts.count == 4 else {
+                continue
+            }
+            guard let pid = Int(parts[0]), let cpu = Double(parts[1]), let rss = Int(parts[2]) else {
+                continue
+            }
+            result.append(ProcSample(id: pid, cpu: cpu, rssKB: rss, name: String(parts[3])))
+        }
+        return result
+    }
+
+    public static func parseVolume(_ text: String, into report: inout DiskReport) {
+        let lines = text.split(separator: "\n")
+        guard lines.count >= 2 else {
+            return
+        }
+        let fields = lines[1].split(separator: " ", omittingEmptySubsequences: true)
+        guard fields.count >= 4 else {
+            return
+        }
+        let totalKB = Int64(fields[1]) ?? 0
+        let usedKB = Int64(fields[2]) ?? 0
+        let freeKB = Int64(fields[3]) ?? 0
+        report.totalBytes = totalKB * 1024
+        report.usedBytes = usedKB * 1024
+        report.freeBytes = freeKB * 1024
+        if totalKB > 0 {
+            report.usedFraction = Double(usedKB) / Double(totalKB)
+        }
+    }
+
+    public static func diskItems(from text: String) -> [DiskItem] {
+        var items: [DiskItem] = []
+        for line in text.split(separator: "\n") {
+            let parts = line.split(separator: "\t", maxSplits: 1, omittingEmptySubsequences: true)
+            guard parts.count == 2, let kilobytes = Int64(parts[0]) else {
+                continue
+            }
+            items.append(DiskItem(bytes: kilobytes * 1024, path: String(parts[1])))
+        }
+        return items.sorted { $0.bytes > $1.bytes }
+    }
+
+    /// Keeps only entries at least `minimumDepth` levels below `root`, so deep
+    /// analysis lists what is inside folders instead of repeating the folders.
+    public static func deepItems(from text: String, root: String, minimumDepth: Int = 2) -> [DiskItem] {
+        let rootDepth = URL(fileURLWithPath: root).pathComponents.count
+        return diskItems(from: text).filter { item in
+            URL(fileURLWithPath: item.path).pathComponents.count - rootDepth >= minimumDepth
+        }
+    }
+
+    /// First non-empty line, trimmed. Tool versions print one useful line first.
+    public static func firstLine(of text: String) -> String {
+        text.split(separator: "\n", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .first { !$0.isEmpty } ?? "—"
+    }
+
+    /// Counts output lines, ignoring blank ones. `brew outdated --quiet` prints one per package.
+    public static func nonEmptyLineCount(in text: String) -> Int {
+        text.split(separator: "\n").count { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+    }
+}
