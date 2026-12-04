@@ -58,6 +58,11 @@ struct HealthView: View {
                 Text(health.verdictText)
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                ForEach(slowdownNotes(health), id: \.self) { note in
+                    Label(note, systemImage: "exclamationmark.circle")
+                        .font(.callout)
+                        .foregroundStyle(.orange)
+                }
             }
 
             Spacer()
@@ -81,11 +86,23 @@ struct HealthView: View {
         .padding(.top, 20)
     }
 
+    /// Causes of slowness that are not memory: heat and Low Power Mode. Shown only when true.
+    private func slowdownNotes(_ health: HealthSnapshot) -> [String] {
+        var notes: [String] = []
+        if let thermal = health.thermal.message {
+            notes.append(thermal)
+        }
+        if health.lowPowerMode {
+            notes.append("Low Power Mode is on, which slows your Mac to save energy")
+        }
+        return notes
+    }
+
     private var metricsStrip: some View {
         let health = model.health
         return HStack(alignment: .top, spacing: 20) {
             metric("Load", health.loadAverage, icon: "gauge.with.needle")
-            metric("Free RAM", "\(health.freeMB) MB", icon: "memorychip")
+            metric("Memory pressure", health.pressure.label, icon: "memorychip")
             metric("Compressor", "\(health.compressorMB) MB", icon: "archivebox")
             metric("Wired", "\(health.wiredMB) MB", icon: "lock.fill")
             metric(
@@ -128,9 +145,17 @@ struct HealthView: View {
             TableColumn("Process") { sample in
                 HStack(spacing: 6) {
                     FileIconView(path: sample.name, size: 14)
-                    Text(sample.shortName)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(sample.shortName)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        if let note = ProcessNotes.note(for: sample.name) {
+                            Text(note)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
                 }
             }
             TableColumn("% CPU") { sample in

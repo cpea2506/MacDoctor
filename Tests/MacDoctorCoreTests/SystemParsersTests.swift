@@ -83,4 +83,25 @@ struct SystemParsersTests {
         #expect(
             items.map(\.path) == ["/Users/x/Library/Caches/com.example", "/Users/x/Library/Caches"])
     }
+
+    @Test func memoryPressureReadsTheKernelLevel() {
+        #expect(SystemParsers.memoryPressure(from: "1\n") == .normal)
+        #expect(SystemParsers.memoryPressure(from: "2") == .warning)
+        #expect(SystemParsers.memoryPressure(from: "4") == .critical)
+        #expect(SystemParsers.memoryPressure(from: "garbage") == .normal)
+    }
+
+    @Test func verdictFollowsPressureNotFreeRAM() {
+        var snapshot = HealthSnapshot()
+        snapshot.freeMB = 50
+        snapshot.compressorMB = 5_000
+        #expect(snapshot.verdict == .ok)
+        snapshot.pressure = .warning
+        #expect(snapshot.verdict == .warn)
+        snapshot.pressure = .critical
+        #expect(snapshot.verdict == .critical)
+        snapshot.pressure = .normal
+        snapshot.pageInsPerSec = 500
+        #expect(snapshot.verdict == .critical)
+    }
 }

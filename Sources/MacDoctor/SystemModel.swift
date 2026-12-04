@@ -147,19 +147,30 @@ final class SystemModel {
     func refreshHealth() async {
         async let vmOut = CommandRunner.run("/usr/bin/vm_stat", [])
         async let sysOut = CommandRunner.run(
-            "/usr/sbin/sysctl", ["-n", "vm.loadavg", "vm.swapusage", "hw.pagesize"])
+            "/usr/sbin/sysctl",
+            [
+                "-n", "vm.loadavg", "vm.swapusage", "hw.pagesize",
+                "kern.memorystatus_vm_pressure_level",
+            ])
         async let psOut = CommandRunner.run("/bin/ps", ["-Ao", "pid,%cpu,rss,comm"])
 
         let vmText = await vmOut
         let sysLines = (await sysOut).split(separator: "\n", omittingEmptySubsequences: false)
         let loadText = sysLines.first.map(String.init) ?? ""
         let swapText = sysLines.count > 1 ? String(sysLines[1]) : ""
-        let pageSize = Int(sysLines.last?.trimmingCharacters(in: .whitespaces) ?? "") ?? 16_384
+        func line(_ index: Int) -> String {
+            sysLines.indices.contains(index) ? String(sysLines[index]) : ""
+        }
+        let pageSize = Int(line(2).trimmingCharacters(in: .whitespaces)) ?? 16_384
         let processes = SystemParsers.processes(from: await psOut)
 
         var snapshot = HealthSnapshot()
         snapshot.loadAverage = SystemParsers.loadAverage(from: loadText)
         snapshot.cpuCount = ProcessInfo.processInfo.activeProcessorCount
+        snapshot.pressure = SystemParsers.memoryPressure(from: line(3))
+        snapshot.thermal =
+            ThermalLevel(rawValue: ProcessInfo.processInfo.thermalState.rawValue) ?? .nominal
+        snapshot.lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
         snapshot.freeMB = SystemParsers.megabytes(
             SystemParsers.value(after: "Pages free:", in: vmText),
             pageSize: pageSize

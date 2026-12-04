@@ -159,6 +159,13 @@ public enum DoctorChecks {
                 "Back up now with Time Machine, then contact Apple Support. A failing drive can stop without warning.",
             tool: "diskutil", args: ["info", "/"], parse: smart),
         DoctorCheck(
+            id: "storage", title: "Disk Space", icon: "externaldrive", section: "Hardware",
+            about:
+                "A nearly full startup disk is the first cause Apple lists for a slow Mac. macOS needs free space for swap and caches.",
+            remedy:
+                "Open Clean to remove caches, then Disk to find the biggest files and folders.",
+            tool: "df", args: ["-k", "/System/Volumes/Data"], parse: storage),
+        DoctorCheck(
             id: "uptime", title: "Uptime", icon: "clock", section: "Hardware",
             about:
                 "Long uptime delays security updates and lets memory leaks pile up. A restart clears both.",
@@ -262,6 +269,22 @@ public enum DoctorChecks {
             return (.ok, "Verified")
         }
         return value.contains("Not Supported") ? (.skipped, "Not supported") : (.critical, value)
+    }
+
+    public static func storage(_ text: String) -> (CheckStatus, String) {
+        var report = DiskReport()
+        SystemParsers.parseVolume(text, into: &report)
+        guard report.totalBytes > 0 else {
+            return (.skipped, "Unknown")
+        }
+        let freeFraction = Double(report.freeBytes) / Double(report.totalBytes)
+        let summary =
+            "\(formatBytes(report.freeBytes)) free of \(formatBytes(report.totalBytes)) "
+            + "(\(Int((freeFraction * 100).rounded()))%)"
+        if freeFraction < 0.05 {
+            return (.critical, summary)
+        }
+        return (freeFraction < 0.10 ? .warn : .ok, summary)
     }
 
     public static func uptime(from text: String, now: Date = Date()) -> (CheckStatus, String) {
