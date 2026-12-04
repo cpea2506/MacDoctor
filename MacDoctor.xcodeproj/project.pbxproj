@@ -83,6 +83,7 @@
 		C39F009948AA8289CFD96FEC /* ShowInFinderButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97944AC0112F4696151BAEA3 /* ShowInFinderButton.swift */; };
 		C4F0B79DDBA207E99EB3CAA0 /* AppRemovalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A81324AF3CF4D63FEC1D2A7 /* AppRemovalTests.swift */; };
 		C949C584F0DF165D44EF94BC /* CommandRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E1DC0BB74AAD957D6A1CE72 /* CommandRunner.swift */; };
+		CDE52E7067617C1B85F2302E /* Trash.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70909024427228400FEE925 /* Trash.swift */; };
 		CE1315F5A1878449B9592B8A /* SystemModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ADC25F79CB2DA52216CE9FA /* SystemModel.swift */; };
 		D2C61DA41484BEA301455FBF /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23066B1F8E07A4FF85B22027 /* SettingsView.swift */; };
 		D52768ADBA9E02319879F3F6 /* ScanPromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B30232C8693D5EDEB95C6C /* ScanPromptView.swift */; };
@@ -209,6 +210,7 @@
 		C24C69BC39440FC97FC3BAB1 /* MenuBarWarningRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarWarningRow.swift; sourceTree = "<group>"; };
 		C547E9BF9929AD654838635A /* AdminScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminScript.swift; sourceTree = "<group>"; };
 		C6F5A3A96DE31177FE92500C /* SystemModel+AppActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SystemModel+AppActions.swift"; sourceTree = "<group>"; };
+		C70909024427228400FEE925 /* Trash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trash.swift; sourceTree = "<group>"; };
 		C7889CA9CF7349DD6D7CDB1A /* NetworkServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkServices.swift; sourceTree = "<group>"; };
 		C905AD166D97352C209A75E8 /* AppScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppScanner.swift; sourceTree = "<group>"; };
 		C9FCDD59CCDD5A5827F7BD5E /* DeveloperData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeveloperData.swift; sourceTree = "<group>"; };
@@ -325,6 +327,7 @@
 				9D0D0DE100E0101DAA650530 /* SystemModel+QuickActions.swift */,
 				1768B1630BCC783E7D3EA5F3 /* SystemModel+SystemLeftovers.swift */,
 				1CF51FB9E2C27A8150D53E88 /* SystemModel+WiFi.swift */,
+				C70909024427228400FEE925 /* Trash.swift */,
 				77C4F2549CE872A05FDAB152 /* Views */,
 			);
 			name = MacDoctor;
@@ -537,6 +540,7 @@
 				067A7DF42F38A5E98BA0FA0B /* SystemModel+SystemLeftovers.swift in Sources */,
 				43224ABF453199FB82000461 /* SystemModel+WiFi.swift in Sources */,
 				CE1315F5A1878449B9592B8A /* SystemModel.swift in Sources */,
+				CDE52E7067617C1B85F2302E /* Trash.swift in Sources */,
 				04F9529058B3A55B283E74FA /* WiFiNetworksView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
