@@ -1,8 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// Polls health while the Health screen is showing. It owns `scenePhase` on purpose: reading it in
-/// ContentView re-rendered the whole sidebar on every focus change, which made the icons blink.
+/// Tells the model whether the Health screen is on screen, so sampling can speed up or slow down.
+/// It owns `scenePhase` on purpose: reading it in the main window view re-rendered the whole
+/// sidebar on every focus change, which made the icons blink.
 struct HealthMonitor: View {
     let model: SystemModel
     let isHealthSelected: Bool
@@ -12,15 +13,12 @@ struct HealthMonitor: View {
         Color.clear
             .frame(width: 0, height: 0)
             .task(id: isHealthSelected && scenePhase != .background) {
-                guard isHealthSelected && scenePhase != .background else {
-                    return
-                }
-                model.checkFullDiskAccess()
-                while !Task.isCancelled {
-                    await model.refreshHealth()
-                    try? await Task.sleep(for: .seconds(model.refreshInterval))
+                model.healthVisible = isHealthSelected && scenePhase != .background
+                if model.healthVisible {
+                    model.checkFullDiskAccess()
                 }
             }
+            .onDisappear { model.healthVisible = false }
             // Re-check after the user comes back from System Settings.
             .onReceive(
                 NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)

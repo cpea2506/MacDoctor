@@ -30,6 +30,18 @@ final class SystemModel {
     /// Recent page-in rates, oldest first. Drawn as a sparkline.
     var pageInHistory: [Double] = []
 
+    /// Set by the screens that show live numbers. They decide how often health is sampled.
+    var healthVisible = false
+    var popoverVisible = false
+    /// Processes the menu bar has already asked to quit, so it can offer Force Quit next.
+    var quitRequested: Set<Int> = []
+    /// Result of the last menu bar action ("Finder relaunched.", "Cancelled."). Kept apart from
+    /// `status`, which health sampling rewrites every few seconds.
+    var actionMessage: String?
+
+    private var monitoringTask: Task<Void, Never>?
+    private var nudgeTracker = NudgeTracker()
+
     private var lastPageSample: (pages: Int, at: Date)?
 
     private static let cacheSubdirs = [
@@ -142,6 +154,38 @@ final class SystemModel {
         checksRanAt = Date()
     }
 
+    // MARK: - Monitoring
+
+    /// Samples health for the whole app, not for one window: the menu bar needs it with every window
+    /// closed. Fast while something live is on screen, slow while only the menu bar icon shows,
+    /// and paused when nothing needs it.
+    func startMonitoring() {
+        guard monitoringTask == nil else {
+            return
+        }
+        monitoringTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else {
+                    return
+                }
+                if let seconds = self.pollInterval() {
+                    await self.refreshHealth()
+                    try? await Task.sleep(for: .seconds(seconds))
+                } else {
+                    try? await Task.sleep(for: .seconds(1))
+                }
+            }
+        }
+    }
+
+    private func pollInterval() -> TimeInterval? {
+        if healthVisible || popoverVisible {
+            return refreshInterval
+        }
+        let menuBarShown = UserDefaults.standard.object(forKey: "showInMenuBar") as? Bool ?? true
+        return menuBarShown ? 10 : nil
+    }
+
     // MARK: - Health
 
     func refreshHealth() async {
@@ -150,9 +194,9 @@ final class SystemModel {
             "/usr/sbin/sysctl",
             [
                 "-n", "vm.loadavg", "vm.swapusage", "hw.pagesize",
-                "kern.memorystatus_vm_pressure_level",
+                "kern.memorystatus_vm_pressure_level", "kern.boottime",
             ])
-        async let psOut = CommandRunner.run("/bin/ps", ["-Ao", "pid,%cpu,rss,comm"])
+        async let psOut = CommandRunner.run("/bin/ps", ["-Ao", "pid,uid,%cpu,rss,comm"])
 
         let vmText = await vmOut
         let sysLines = (await sysOut).split(separator: "\n", omittingEmptySubsequences: false)
@@ -171,6 +215,10 @@ final class SystemModel {
         snapshot.thermal =
             ThermalLevel(rawValue: ProcessInfo.processInfo.thermalState.rawValue) ?? .nominal
         snapshot.lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+        let uptime = DoctorChecks.uptime(from: line(4))
+        snapshot.uptimeSummary = uptime.0 == .skipped ? nil : uptime.1
+        snapshot.restartSuggested = uptime.0 == .warn
+        snapshot.diskFreeFraction = Self.diskFreeFraction()
         snapshot.freeMB = SystemParsers.megabytes(
             SystemParsers.value(after: "Pages free:", in: vmText),
             pageSize: pageSize
@@ -199,6 +247,12 @@ final class SystemModel {
         health = snapshot
         lastUpdated = now
         status = snapshot.verdictText
+
+        if UserDefaults.standard.bool(forKey: "nudges") {
+            for nudge in nudgeTracker.evaluate(snapshot, now: now) {
+                NudgeDelivery.post(nudge)
+            }
+        }
 
         pageInHistory.append(Double(snapshot.pageInsPerSec))
         if pageInHistory.count > 60 {
@@ -362,6 +416,20 @@ final class SystemModel {
         let output = await CommandRunner.run("/usr/bin/du", ["-sk", url.path])
         let kb = output.split(separator: "\t").first.flatMap { Int64($0) } ?? 0
         return kb * 1024
+    }
+
+    /// Share of the startup disk that is free, from two cheap volume reads (no process is spawned).
+    static func diskFreeFraction() -> Double? {
+        let home = URL(fileURLWithPath: NSHomeDirectory())
+        let values = try? home.resourceValues(forKeys: [
+            .volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey,
+        ])
+        guard let free = values?.volumeAvailableCapacityForImportantUsage,
+            let total = values?.volumeTotalCapacity, total > 0
+        else {
+            return nil
+        }
+        return Double(free) / Double(total)
     }
 
     static func availableBytes() -> Int64 {
