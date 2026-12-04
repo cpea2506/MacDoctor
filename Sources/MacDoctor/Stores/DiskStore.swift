@@ -16,6 +16,8 @@ final class DiskStore {
     var deepFolders: [DiskItem] = []
     var deepScannedAt: Date?
     var isDeepScanning = false
+    /// Result of the last move to the Trash, shown in the Disk bar.
+    var message: String?
 
     func scan() async {
         isScanning = true
@@ -68,6 +70,26 @@ final class DiskStore {
             .prefix(300)
             .map { $0 }
         deepScannedAt = Date()
+    }
+
+    /// Moves one item to the Trash, which can be undone, and drops it from every list.
+    /// Returns whether it moved.
+    func moveToTrash(_ item: DiskItem) async -> Bool {
+        guard DiskGuard.canTrash(item.path) else {
+            return false
+        }
+        let name = (item.path as NSString).lastPathComponent
+        let wording = RemovalWording(.trash, subject: RemovalWording.subject(name: name, count: 1))
+        if let error = await Trash.recycle([item.path]) {
+            message = wording.failure(error)
+            return false
+        }
+        report?.bigFiles.removeAll { $0.id == item.id }
+        report?.homeFolders.removeAll { $0.id == item.id }
+        deepFolders.removeAll { $0.id == item.id }
+        message = wording.done
+        refreshStorage()
+        return true
     }
 
     func refreshStorage() {
