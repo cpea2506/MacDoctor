@@ -3,9 +3,9 @@ import SwiftUI
 
 private enum StartupFilter: String, CaseIterable, Identifiable {
     case all = "All"
-    case loginItems = "Login items"
+    case loginItems = "Login"
     case agents = "Agents"
-    case system = "System-wide"
+    case system = "System"
     case missing = "Missing"
 
     var id: String { rawValue }
