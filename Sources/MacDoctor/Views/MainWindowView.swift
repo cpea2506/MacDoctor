@@ -19,6 +19,8 @@ struct MainWindowView: View {
             WiFiNetworksView(model: model)
         case .screen(.downloads):
             DownloadsView(model: model)
+        case .screen(.developerData):
+            DeveloperDataView(model: model)
         case .screen(.startup):
             StartupView(model: model)
         case .screen(.doctors):
