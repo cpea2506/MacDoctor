@@ -11,9 +11,12 @@ final class SystemModel {
     var health = HealthSnapshot()
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
-    var isBusy = false
+    var isScanningDisk = false
+    var isScanningClean = false
     var status = "Ready."
     var lastFreedMB: Int?
+    /// Items the last clean could not delete (in use, or protected).
+    var lastCleanFailures = 0
     var hasFullDiskAccess = false
     var lastUpdated = Date()
     var diskScannedAt: Date?
@@ -288,8 +291,8 @@ final class SystemModel {
     // MARK: - Disk
 
     func refreshDisk() async {
-        isBusy = true
-        defer { isBusy = false }
+        isScanningDisk = true
+        defer { isScanningDisk = false }
 
         let home = NSHomeDirectory()
 
@@ -342,8 +345,8 @@ final class SystemModel {
     // MARK: - Clean
 
     func scanClean() async {
-        isBusy = true
-        defer { isBusy = false }
+        isScanningClean = true
+        defer { isScanningClean = false }
 
         let fileManager = FileManager.default
         let base = fileManager.homeDirectoryForCurrentUser
@@ -393,21 +396,28 @@ final class SystemModel {
     }
 
     func clean() async {
-        isBusy = true
-        defer { isBusy = false }
+        isScanningClean = true
+        defer { isScanningClean = false }
 
         let before = Self.availableBytes()
         let fileManager = FileManager.default
 
+        var failures = 0
         for target in cleanTargets {
-            try? fileManager.removeItem(at: target.path)
+            do {
+                try fileManager.removeItem(at: target.path)
+            } catch {
+                failures += 1
+            }
         }
 
         let after = Self.availableBytes()
         lastFreedMB = Int(max(0, after - before) / 1_048_576)
-        status = "Freed \(lastFreedMB ?? 0) MB."
+        lastCleanFailures = failures
 
         await scanClean()
+        let freed = "Freed \(lastFreedMB ?? 0) MB."
+        status = failures == 0 ? freed : "\(freed) \(failures) items could not be removed."
     }
 
     // MARK: - Helpers

@@ -73,9 +73,13 @@ public struct DoctorCheck: Sendable {
         guard let path = locate() else {
             return result(.skipped, "\(tool) is not installed")
         }
-        let output = await CommandRunner.run(path, args)
-        let (status, summary) = parse(output)
-        return result(status, summary, output)
+        let limit: TimeInterval = isSlow ? 120 : 20
+        let run = await CommandRunner.runChecked(path, args, timeout: limit)
+        if run.timedOut {
+            return result(.skipped, "Timed out after \(Int(limit)) seconds", run.output)
+        }
+        let (status, summary) = parse(run.output)
+        return result(status, summary, run.output)
     }
 }
 

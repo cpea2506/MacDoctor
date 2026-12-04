@@ -3,18 +3,11 @@ import MacDoctorCore
 import Testing
 
 struct AppScannerAndStartupItemsTests {
-    @Test func architectureFromFileOutput() {
-        #expect(
-            AppScanner.architecture(fromFileOutput: "Mach-O universal binary [x86_64] [arm64]")
-                == .native)
-        #expect(
-            AppScanner.architecture(fromFileOutput: "Mach-O 64-bit executable x86_64") == .intel)
-        #expect(AppScanner.architecture(fromFileOutput: "") == .unknown)
-    }
-
-    @Test func lastUsedParsesMdls() {
-        #expect(AppScanner.lastUsed(fromMdls: "2026-11-30 10:00:00 +0000") != nil)
-        #expect(AppScanner.lastUsed(fromMdls: "(null)") == nil)
+    @Test func architectureFromCPUTypes() {
+        #expect(AppScanner.architecture(fromCPUTypes: [16_777_223, 16_777_228]) == .native)
+        #expect(AppScanner.architecture(fromCPUTypes: [16_777_228]) == .native)
+        #expect(AppScanner.architecture(fromCPUTypes: [16_777_223]) == .intel)
+        #expect(AppScanner.architecture(fromCPUTypes: []) == .unknown)
     }
 
     @Test func startupFlagsMissingProgram() {

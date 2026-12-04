@@ -50,23 +50,13 @@ public struct AppInfo: Identifiable, Sendable {
 }
 
 public enum AppScanner {
-    // MARK: Parsers (pure, tested)
 
-    /// Reads the output of `file -b <executable>`. Universal binaries with an arm64 slice count as native.
-    public static func architecture(fromFileOutput text: String) -> AppArch {
-        if text.contains("arm64") { return .native }
-        return text.contains("x86_64") ? .intel : .unknown
+    /// Reads the CPU types of a bundle's executable (`Bundle.executableArchitectures`).
+    /// 16777228 is arm64 and 16777223 is x86_64. Universal binaries with an arm64 slice count as native.
+    public static func architecture(fromCPUTypes types: [Int]) -> AppArch {
+        if types.contains(16_777_228) { return .native }
+        return types.contains(16_777_223) ? .intel : .unknown
     }
-
-    /// Reads `mdls -name kMDItemLastUsedDate -raw`, e.g. "2026-11-30 10:00:00 +0000" or "(null)".
-    public static func lastUsed(fromMdls text: String) -> Date? {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss Z"
-        return formatter.date(from: text.trimmingCharacters(in: .whitespacesAndNewlines))
-    }
-
-    // MARK: Scanning
 
     public static func scan() async -> [AppInfo] {
         let home = NSHomeDirectory()
@@ -127,25 +117,23 @@ public enum AppScanner {
         let name =
             plist["CFBundleDisplayName"] as? String ?? plist["CFBundleName"] as? String
             ?? url.deletingPathExtension().lastPathComponent
-        let executable = (plist["CFBundleExecutable"] as? String).map {
-            url.path + "/Contents/MacOS/" + $0
-        }
         let source: AppSource =
             url.path.hasPrefix("/System/")
             ? .builtIn
             : FileManager.default.fileExists(atPath: url.path + "/Contents/_MASReceipt")
                 ? .appStore : casks.contains(url.lastPathComponent) ? .homebrew : .other
 
-        async let fileOut = CommandRunner.run("/usr/bin/file", ["-b", executable ?? ""])
-        async let mdlsOut = CommandRunner.run(
-            "/usr/bin/mdls", ["-name", "kMDItemLastUsedDate", "-raw", url.path])
+        // Two cheap system calls instead of spawning `file` and `mdls` for every app.
+        let types = Bundle(url: url)?.executableArchitectures?.map(\.intValue) ?? []
+        let lastUsed =
+            NSMetadataItem(url: url)?.value(forAttribute: kMDItemLastUsedDate as String) as? Date
         let bytes = await Task.detached(priority: .utility) { allocatedSize(of: url) }.value
 
         return AppInfo(
             name: name, path: url.path,
             version: plist["CFBundleShortVersionString"] as? String ?? "—",
-            source: source, arch: architecture(fromFileOutput: await fileOut), bytes: bytes,
-            lastUsed: lastUsed(fromMdls: await mdlsOut))
+            source: source, arch: architecture(fromCPUTypes: types), bytes: bytes,
+            lastUsed: lastUsed)
     }
 
     static func allocatedSize(of url: URL) -> Int64 {
