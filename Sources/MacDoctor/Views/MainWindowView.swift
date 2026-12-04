@@ -13,6 +13,8 @@ struct MainWindowView: View {
             CleanView(model: model)
         case .screen(.apps):
             AppsView(model: model)
+        case .screen(.leftovers):
+            LeftoversView(model: model)
         case .screen(.startup):
             StartupView(model: model)
         case .screen(.doctors):

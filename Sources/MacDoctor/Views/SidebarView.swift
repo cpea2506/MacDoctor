@@ -15,6 +15,7 @@ struct SidebarView: View {
             }
             Section("Inventory") {
                 sidebarRow(.apps)
+                sidebarRow(.leftovers)
                 sidebarRow(.startup)
             }
             if !model.permissionServices.isEmpty || model.permissionsAccessDenied {

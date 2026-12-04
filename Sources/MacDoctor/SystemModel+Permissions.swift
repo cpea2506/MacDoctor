@@ -45,25 +45,32 @@ extension SystemModel {
             }
         }
 
-        // First lookup: LaunchServices. Second, only for its misses: Spotlight.
         let ids = Set(
             entries.filter { $0.clientType == 0 && !$0.client.hasPrefix("com.apple.") }.map(
                 \.client))
-        var appPaths: [String: String] = [:]
-        for id in ids {
-            if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
-                appPaths[id] = url.path
-            }
-        }
-        let spotlight = await spotlightFound(ids.filter { appPaths[$0] == nil })
+        let found = await lookUpInstalled(ids)
 
         permissions = entries.map { entry in
             let status = PermissionAudit.status(
-                for: entry, foundByLaunchServices: appPaths[entry.client] != nil,
-                foundBySpotlight: spotlight.contains(entry.client))
-            return PermissionRow(entry: entry, status: status, appPath: appPaths[entry.client])
+                for: entry, foundByLaunchServices: found.paths[entry.client] != nil,
+                foundBySpotlight: found.spotlight.contains(entry.client))
+            return PermissionRow(entry: entry, status: status, appPath: found.paths[entry.client])
         }
         permissionsAccessDenied = denied && entries.isEmpty
+    }
+
+    /// Finds installed apps by bundle identifier with two independent lookups: LaunchServices first,
+    /// then Spotlight for whatever it missed. Used wherever "is this app still here?" matters.
+    func lookUpInstalled(_ ids: Set<String>) async -> (
+        paths: [String: String], spotlight: Set<String>
+    ) {
+        var paths: [String: String] = [:]
+        for id in ids {
+            if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+                paths[id] = url.path
+            }
+        }
+        return (paths, await spotlightFound(ids.filter { paths[$0] == nil }))
     }
 
     /// One `mdfind` for all the identifiers LaunchServices missed, mapped back through each app's Info.plist.
