@@ -115,3 +115,23 @@ struct SystemParsersTests {
         #expect(SystemParsers.children(of: "/Users/me/Library/Caches/", from: text).count == 2)
     }
 }
+
+struct StorageInfoTests {
+    @Test func levelFollowsFreeSpace() {
+        func level(freePercent: Int64) -> StorageInfo.Level {
+            StorageInfo(totalBytes: 100, freeBytes: freePercent).level
+        }
+        #expect(level(freePercent: 40) == .healthy)
+        #expect(level(freePercent: 10) == .healthy)
+        #expect(level(freePercent: 9) == .filling)
+        #expect(level(freePercent: 4) == .critical)
+    }
+
+    @Test func fractionsAddUp() {
+        let info = StorageInfo(totalBytes: 500, freeBytes: 125)
+        #expect(info.usedBytes == 375)
+        #expect(info.usedFraction == 0.75)
+        #expect(info.freeFraction == 0.25)
+        #expect(StorageInfo(totalBytes: 0, freeBytes: 0).usedFraction == 0)
+    }
+}

@@ -43,6 +43,11 @@ struct MainWindowView: View {
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, 12)
                 }
+                if let storage = model.storage {
+                    StorageBanner(storage: storage, open: { selection = .screen(.disk) })
+                        .padding(.horizontal, WindowLayout.pageInset)
+                        .padding(.vertical, 8)
+                }
                 detailContent
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -51,6 +56,12 @@ struct MainWindowView: View {
         }
         .navigationSplitViewStyle(.balanced)
         .frame(minWidth: WindowLayout.minSize.width, minHeight: WindowLayout.minSize.height)
+        .task {
+            while !Task.isCancelled {
+                model.refreshStorage()
+                try? await Task.sleep(for: .seconds(30))
+            }
+        }
         .background(HealthMonitor(model: model, isHealthSelected: selection == .screen(.health)))
     }
 }

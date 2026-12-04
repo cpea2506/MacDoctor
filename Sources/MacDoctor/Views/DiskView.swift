@@ -46,11 +46,6 @@ struct DiskView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let disk = model.disk {
-                storageHeader(disk)
-                Divider()
-            }
-
             if showsTable {
                 if !trail.isEmpty {
                     breadcrumb
@@ -241,24 +236,6 @@ struct DiskView: View {
         }
         .padding(.horizontal, WindowLayout.pageInset)
         .padding(.vertical, 8)
-    }
-
-    private func storageHeader(_ disk: DiskReport) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(formatBytes(disk.freeBytes)) available")
-                    .font(.title2.bold())
-                Spacer()
-                Text("\(formatBytes(disk.usedBytes)) used of \(formatBytes(disk.totalBytes))")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-            ProgressView(value: disk.usedFraction)
-                .progressViewStyle(.linear)
-                .tint(disk.usedFraction > 0.85 ? .red : .accentColor)
-        }
-        .padding(.horizontal, WindowLayout.pageInset)
-        .padding(.vertical, 20)
     }
 
     private var footer: some View {

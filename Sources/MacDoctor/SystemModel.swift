@@ -12,6 +12,8 @@ final class SystemModel {
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
     var isScanningDisk = false
+    /// Space on the startup disk. Refreshed every half minute and on re-focus: a cheap volume read.
+    var storage: StorageInfo?
     /// Privacy permissions from the TCC database, and whether MacDoctor was allowed to read it.
     var permissions: [PermissionRow] = []
     var permissionsAccessDenied = false
@@ -473,6 +475,14 @@ final class SystemModel {
 
     /// Share of the startup disk that is free, from two cheap volume reads (no process is spawned).
     static func diskFreeFraction() -> Double? {
+        readStorage()?.freeFraction
+    }
+
+    func refreshStorage() {
+        storage = Self.readStorage()
+    }
+
+    static func readStorage() -> StorageInfo? {
         let home = URL(fileURLWithPath: NSHomeDirectory())
         let values = try? home.resourceValues(forKeys: [
             .volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey,
@@ -482,7 +492,7 @@ final class SystemModel {
         else {
             return nil
         }
-        return Double(free) / Double(total)
+        return StorageInfo(totalBytes: Int64(total), freeBytes: free)
     }
 
     static func availableBytes() -> Int64 {

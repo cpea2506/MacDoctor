@@ -24,6 +24,7 @@ struct HealthMonitor: View {
                 NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
             ) { _ in
                 model.checkFullDiskAccess()
+                model.refreshStorage()
             }
     }
 }
