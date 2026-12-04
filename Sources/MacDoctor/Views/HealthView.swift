@@ -38,16 +38,7 @@ struct HealthView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 180)
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await model.refreshHealth() }
-                } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
-                }
-                .keyboardShortcut("r")
-                .help("Refresh now")
+                .fixedSize()
             }
         }
     }
@@ -209,7 +200,7 @@ private struct RefreshIntervalPicker: View {
         }
         .pickerStyle(.menu)
         .labelsHidden()
-        .frame(width: 64)
+        .fixedSize()
         .help("Automatic refresh interval")
     }
 }

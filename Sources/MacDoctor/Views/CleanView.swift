@@ -6,6 +6,10 @@ struct CleanView: View {
     @State private var showConfirm = false
     @State private var selection: CleanTarget.ID?
 
+    private var totalSize: String {
+        formatBytes(model.cleanTargets.reduce(0) { $0 + $1.bytes })
+    }
+
     /// True while the "run a scan" or "scanning" screen replaces the results.
     private var showsScanPrompt: Bool {
         model.cleanTargets.isEmpty && (model.isBusy || model.cleanScannedAt == nil)
@@ -50,7 +54,7 @@ struct CleanView: View {
         }
         .navigationTitle("Clean")
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
+            ToolbarItem(placement: .primaryAction) {
                 Button {
                     Task { await model.scanClean() }
                 } label: {
@@ -59,20 +63,15 @@ struct CleanView: View {
                             .controlSize(.small)
                     } else {
                         Label("Scan", systemImage: "arrow.clockwise")
+                            .labelStyle(.titleAndIcon)
                     }
                 }
                 .disabled(model.isBusy)
 
-                Button(role: .destructive) {
-                    showConfirm = true
-                } label: {
-                    Label("Clean", systemImage: "trash")
-                }
-                .disabled(model.cleanTargets.isEmpty || model.isBusy)
             }
         }
         .confirmationDialog(
-            "Delete \(model.cleanTargets.count) items (\(formatBytes(model.cleanTargets.reduce(0) { $0 + $1.bytes })))?",
+            "Delete \(model.cleanTargets.count) items (\(totalSize))?",
             isPresented: $showConfirm,
             titleVisibility: .visible
         ) {
@@ -121,21 +120,36 @@ struct CleanView: View {
         revealInFinder(target.path.path)
     }
 
+    /// The one place to act: what will be deleted, and a clearly labelled button to do it.
     private var footer: some View {
         HStack(spacing: 16) {
-            Text("\(model.cleanTargets.count) targets")
-            if !model.cleanTargets.isEmpty {
-                Text("Double-click to show in Finder")
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(model.cleanTargets.count) items · \(totalSize)")
+                    .font(.callout.weight(.medium))
+                    .monospacedDigit()
+                Text("Double-click a row to show it in Finder")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Spacer()
             if let freed = model.lastFreedMB {
                 Label("Freed \(freed) MB", systemImage: "sparkles")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
+            Button {
+                showConfirm = true
+            } label: {
+                Label("Clean \(totalSize)", systemImage: "trash")
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.red)
+            .controlSize(.large)
+            .disabled(model.cleanTargets.isEmpty || model.isBusy)
+            .keyboardShortcut(.delete, modifiers: .command)
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
         .padding(.horizontal, WindowLayout.pageInset)
-        .padding(.vertical, WindowLayout.barInset)
+        .padding(.vertical, 12)
         .background(.bar)
     }
 }

@@ -98,7 +98,7 @@ struct AppsView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 300)
+                .fixedSize()
             }
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -108,6 +108,7 @@ struct AppsView: View {
                         ProgressView().controlSize(.small)
                     } else {
                         Label("Scan", systemImage: "arrow.clockwise")
+                            .labelStyle(.titleAndIcon)
                     }
                 }
                 .disabled(model.isScanningApps)

@@ -31,23 +31,32 @@ struct CheckDetailView: View {
             } else {
                 ScanPromptView(
                     icon: check.icon, title: check.title, message: check.about,
-                    isScanning: isRunning, actionTitle: "Run Check",
+                    isScanning: isRunning || !check.isSlow, actionTitle: "Run Check",
                     action: { Task { await model.runCheck(check) } })
             }
         }
         .navigationTitle(check.title)
+        // Quick checks refresh on open. A slow one runs once, then waits for the button.
+        .task(id: check.id) {
+            if !check.isSlow || result == nil {
+                await model.runCheck(check)
+            }
+        }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await model.runCheck(check) }
-                } label: {
-                    if isRunning {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Label("Run Check", systemImage: "arrow.clockwise")
+            if check.isSlow {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        Task { await model.runCheck(check) }
+                    } label: {
+                        if isRunning {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Label("Run Check", systemImage: "arrow.clockwise")
+                                .labelStyle(.titleAndIcon)
+                        }
                     }
+                    .disabled(isRunning)
                 }
-                .disabled(isRunning)
             }
         }
     }

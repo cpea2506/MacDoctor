@@ -10,18 +10,49 @@ struct StartupView: View {
         model.startup.first { $0.id == selection }
     }
 
+    /// The one place to act: says what is selected and offers a clearly labelled Remove button.
+    private var actionBar: some View {
+        let broken = model.startup.filter { $0.status == .missing }.count
+        return HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(model.startup.count) items · \(broken) with a missing program")
+                    .font(.callout.weight(.medium))
+                Text(hint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button {
+                pendingRemoval = selected
+            } label: {
+                Label(
+                    selected.map { "Remove “\($0.label)”" } ?? "Remove", systemImage: "minus.circle"
+                )
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.red)
+            .controlSize(.large)
+            .disabled(selected == nil)
+        }
+        .padding(.horizontal, WindowLayout.pageInset)
+        .padding(.vertical, 12)
+        .background(.bar)
+    }
+
+    private var hint: String {
+        guard let selected else {
+            return "Select an item to remove it."
+        }
+        return selected.needsAdmin
+            ? "System-wide: removing asks for your administrator password."
+            : "Removing moves its plist to the Trash."
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if model.startupScannedAt == nil {
-                ScanPromptView(
-                    icon: "power",
-                    title: "Startup items",
-                    message:
-                        "Launch agents and daemons that start at login or boot. Broken ones are flagged.",
-                    isScanning: false,
-                    actionTitle: "Scan Startup Items",
-                    action: { Task { await model.scanStartup() } }
-                )
+                ProgressView("Reading startup items…")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Table(model.startup, selection: $selection) {
                     TableColumn("Item") { item in
@@ -50,40 +81,12 @@ struct StartupView: View {
                     }
                 }
                 Divider()
-                let broken = model.startup.filter { $0.status == .missing }.count
-                HStack {
-                    Text("\(model.startup.count) items · \(broken) with a missing program")
-                    Spacer()
-                    if selected?.needsAdmin == true {
-                        Text("System-wide: removing asks for your administrator password.")
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, WindowLayout.pageInset)
-                .padding(.vertical, WindowLayout.barInset)
-                .background(.bar)
+                actionBar
             }
         }
         .navigationTitle("Startup")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button(role: .destructive) {
-                    pendingRemoval = selected
-                } label: {
-                    Label("Remove", systemImage: "minus.circle")
-                }
-                .disabled(selected == nil)
-                .help("Remove the selected startup item")
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await model.scanStartup() }
-                } label: {
-                    Label("Scan", systemImage: "arrow.clockwise")
-                }
-            }
-        }
+        // Reading a few plists is instant, so the list refreshes itself whenever the page opens.
+        .task { await model.scanStartup() }
         .confirmationDialog(
             "Remove \(pendingRemoval?.label ?? "item")?",
             isPresented: Binding(
