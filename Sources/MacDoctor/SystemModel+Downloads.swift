@@ -54,16 +54,12 @@ extension SystemModel {
         guard !chosen.isEmpty else {
             return
         }
-        let error = await withCheckedContinuation { continuation in
-            NSWorkspace.shared.recycle(chosen.map { URL(fileURLWithPath: $0.path) }) { _, error in
-                continuation.resume(returning: error)
-            }
-        }
+        let error = await Trash.recycle(chosen.map(\.path))
         let wording = RemovalWording(
             .trash,
             subject: RemovalWording.subject(
                 count: chosen.count, size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })))
-        downloadsMessage = error.map { wording.failure($0.localizedDescription) } ?? wording.done
+        downloadsMessage = error.map(wording.failure) ?? wording.done
         await scanDownloads()
     }
 }

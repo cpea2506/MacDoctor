@@ -24,15 +24,11 @@ extension SystemModel {
             appsMessage = "Quit \(app.name) first, then try again."
             return
         }
-        let error = await withCheckedContinuation { continuation in
-            NSWorkspace.shared.recycle([URL(fileURLWithPath: app.path)]) { _, error in
-                continuation.resume(returning: error)
-            }
-        }
+        let error = await Trash.recycle([app.path])
         let wording = RemovalWording(
             .trash, subject: RemovalWording.subject(name: app.name, count: 1))
         if let error {
-            appsMessage = wording.failure(error.localizedDescription)
+            appsMessage = wording.failure(error)
         } else {
             apps.removeAll { $0.id == app.id }
             appsMessage = wording.done
