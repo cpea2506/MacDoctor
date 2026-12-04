@@ -92,7 +92,7 @@ struct ChecksOverviewView: View {
             : "\(attention.count) of \(model.checks.count) need attention"
         return HStack(spacing: 16) {
             Image(systemName: worst.symbol)
-                .font(.system(size: 34))
+                .font(.largeTitle)
                 .foregroundStyle(worst.color)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.title2.bold())

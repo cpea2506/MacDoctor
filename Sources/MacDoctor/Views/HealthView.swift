@@ -67,7 +67,7 @@ struct HealthView: View {
                 systemName: health.verdict == .ok
                     ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
             )
-            .font(.system(size: 30))
+            .font(.largeTitle)
             .foregroundStyle(health.verdict.color)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -77,9 +77,8 @@ struct HealthView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 ForEach(health.slowdownNotes, id: \.self) { note in
-                    Label(note, systemImage: "exclamationmark.circle")
+                    StatusLabel(note, symbol: "exclamationmark.circle", tint: .orange)
                         .font(.callout)
-                        .foregroundStyle(.orange)
                 }
             }
 
@@ -125,7 +124,7 @@ struct HealthView: View {
     private func metric(_ title: String, _ value: String, icon: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 24, height: 24)
 

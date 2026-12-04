@@ -5,9 +5,8 @@ struct MenuBarWarningRow: View {
     let text: String
 
     var body: some View {
-        Label(text, systemImage: "exclamationmark.circle")
+        StatusLabel(text, symbol: "exclamationmark.circle", tint: .orange)
             .font(.callout)
-            .foregroundStyle(.orange)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

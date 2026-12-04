@@ -90,7 +90,7 @@ struct MenuBarView: View {
     private func header(_ health: HealthSnapshot) -> some View {
         HStack(spacing: 12) {
             Image(systemName: health.verdict.menuBarSymbol)
-                .font(.system(size: 28))
+                .font(.title)
                 .foregroundStyle(health.verdict.color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(health.verdict.menuBarTitle).font(.headline)

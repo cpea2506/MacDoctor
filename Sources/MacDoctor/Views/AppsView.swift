@@ -60,13 +60,23 @@ struct AppsView: View {
                     TableColumn("Source", value: \.sourceName) { Text($0.source.rawValue) }.width(
                         80)
                     TableColumn("Chip", value: \.archName) { app in
-                        Text(app.arch.rawValue).foregroundStyle(
-                            app.arch == .intel ? .orange : .primary)
+                        if app.arch == .intel {
+                            StatusLabel(
+                                app.arch.rawValue, symbol: "exclamationmark.triangle.fill",
+                                tint: .orange)
+                        } else {
+                            Text(app.arch.rawValue)
+                        }
                     }
                     .width(100)
                     TableColumn("Last Used", value: \.lastUsedSort) { app in
-                        Text(app.lastUsed?.formatted(.relative(presentation: .named)) ?? "Never")
-                            .foregroundStyle(app.isUnused() ? .orange : .secondary)
+                        let when =
+                            app.lastUsed?.formatted(.relative(presentation: .named)) ?? "Never"
+                        if app.isUnused() {
+                            StatusLabel(when, symbol: "clock.badge.exclamationmark", tint: .orange)
+                        } else {
+                            Text(when).foregroundStyle(.secondary)
+                        }
                     }
                     .width(110)
                     TableColumn("Size", value: \.bytes) { app in

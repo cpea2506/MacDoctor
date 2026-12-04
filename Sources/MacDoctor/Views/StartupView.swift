@@ -105,8 +105,13 @@ struct StartupView: View {
                     }
                     TableColumn("Scope") { Text($0.scope) }.width(100)
                     TableColumn("Status") { item in
-                        Text(item.status.rawValue)
-                            .foregroundStyle(item.status == .missing ? .orange : .secondary)
+                        if item.status == .missing {
+                            StatusLabel(
+                                item.status.rawValue, symbol: "exclamationmark.triangle",
+                                tint: .orange)
+                        } else {
+                            Text(item.status.rawValue).foregroundStyle(.secondary)
+                        }
                     }
                     .width(120)
                 }

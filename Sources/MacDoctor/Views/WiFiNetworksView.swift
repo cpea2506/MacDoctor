@@ -68,8 +68,11 @@ struct WiFiNetworksView: View {
                 Label(row.name, systemImage: "wifi").lineLimit(1)
             }
             TableColumn("Status") { row in
-                Text(row.name == model.wifiConnected ? "Connected now" : "Saved")
-                    .foregroundStyle(row.name == model.wifiConnected ? .green : .secondary)
+                if row.name == model.wifiConnected {
+                    StatusLabel("Connected now", symbol: "checkmark.circle.fill", tint: .green)
+                } else {
+                    Text("Saved").foregroundStyle(.secondary)
+                }
             }
             .width(120)
         }
