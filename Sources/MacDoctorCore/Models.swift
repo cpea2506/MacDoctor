@@ -122,6 +122,35 @@ public enum Verdict: Sendable {
     case critical
 }
 
+/// Space on the startup disk, shown in the banner at the top of every page.
+public struct StorageInfo: Sendable, Equatable {
+    public let totalBytes: Int64
+    public let freeBytes: Int64
+
+    public init(totalBytes: Int64, freeBytes: Int64) {
+        self.totalBytes = totalBytes
+        self.freeBytes = freeBytes
+    }
+
+    public var usedBytes: Int64 { max(0, totalBytes - freeBytes) }
+    public var usedFraction: Double {
+        totalBytes > 0 ? Double(usedBytes) / Double(totalBytes) : 0
+    }
+    /// Computed straight from the free bytes: `1 - usedFraction` rounds 0.10 down to 0.0999….
+    public var freeFraction: Double {
+        totalBytes > 0 ? min(1, max(0, Double(freeBytes) / Double(totalBytes))) : 1
+    }
+
+    public enum Level: Sendable {
+        case healthy, filling, critical
+    }
+
+    /// The same thresholds as the Disk Space check: under 10 percent free is filling, under 5 critical.
+    public var level: Level {
+        freeFraction < 0.05 ? .critical : freeFraction < 0.10 ? .filling : .healthy
+    }
+}
+
 public struct DiskItem: Identifiable, Sendable {
     public let id: UUID
     public let bytes: Int64

@@ -47,6 +47,7 @@
 		8D287A010011B318B6297282 /* SystemParsers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79FC244B977D424914A459E0 /* SystemParsers.swift */; };
 		8E37A986C7D38AC206EACD05 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8510FF4E3978DDE81851D1A1 /* Models.swift */; };
 		8E478D850741DD92BFEE21BD /* RemovalWording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 401E22516F5E3EAAF473E61C /* RemovalWording.swift */; };
+		8FB1BD9F0DA4F9BBEC115AC0 /* StorageBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 593814ED2B91BDEF9B339127 /* StorageBanner.swift */; };
 		90EFD01FFFCE742527E4D604 /* StatusColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C47094B59182BCF2BFB02F4 /* StatusColors.swift */; };
 		91C07F9CEB62E5C8E5ADF4B0 /* ProcessNotesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B91D37E55FAD214C1C0DD6E /* ProcessNotesTests.swift */; };
 		9656289617AAB7FEE22E19B2 /* FileIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0DFB78B8BD80927F69E650 /* FileIconView.swift */; };
@@ -136,6 +137,7 @@
 		4D92C0891A71DC37AAE3798C /* MacDoctorCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MacDoctorCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		4E10E353CC5A560CFB285071 /* StartupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupView.swift; sourceTree = "<group>"; };
 		52E132BB9BD3BDEEAC22D10C /* RemovalWordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemovalWordingTests.swift; sourceTree = "<group>"; };
+		593814ED2B91BDEF9B339127 /* StorageBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageBanner.swift; sourceTree = "<group>"; };
 		5B91D37E55FAD214C1C0DD6E /* ProcessNotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessNotesTests.swift; sourceTree = "<group>"; };
 		6E1DC0BB74AAD957D6A1CE72 /* CommandRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandRunner.swift; sourceTree = "<group>"; };
 		6F58C4D5AC1C95665A609260 /* MenuBarLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarLogicTests.swift; sourceTree = "<group>"; };
@@ -253,6 +255,7 @@
 				9A29643E3FAEC3509B6C8A9F /* Sparkline.swift */,
 				4E10E353CC5A560CFB285071 /* StartupView.swift */,
 				8C47094B59182BCF2BFB02F4 /* StatusColors.swift */,
+				593814ED2B91BDEF9B339127 /* StorageBanner.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -453,6 +456,7 @@
 				176967DC5C44A89107F07098 /* Sparkline.swift in Sources */,
 				025E35F50DBBA1CB3C30E1D8 /* StartupView.swift in Sources */,
 				90EFD01FFFCE742527E4D604 /* StatusColors.swift in Sources */,
+				8FB1BD9F0DA4F9BBEC115AC0 /* StorageBanner.swift in Sources */,
 				FC414C8A3D99FBA4C4FBC818 /* SystemModel+AppActions.swift in Sources */,
 				9F352457394D3F4DE243A915 /* SystemModel+Leftovers.swift in Sources */,
 				516452C4FCC0918A9883050D /* SystemModel+Permissions.swift in Sources */,
