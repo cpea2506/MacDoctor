@@ -1,20 +1,25 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Free space on the startup disk, pinned above every page like the Full Disk Access banner: a
-/// ring for how full the disk is, the free amount large, a bar and a verdict. Click it for Disk.
+/// Free space on the startup disk, pinned above the Disk page: the free amount in large type, a
+/// capacity ring and bar built from the system's own Gauge, and a verdict. Click it for Disk.
+///
+/// Follows Apple's guidelines: it is content, so it sits on a standard fill, not Liquid Glass;
+/// colours are the system's adaptive ones; the verdict is text and an icon as well as colour; and
+/// text keeps the primary colour so its contrast never depends on the tint.
 struct StorageBanner: View {
     let storage: StorageInfo
     let open: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var colors: [Color] {
+    private var tint: Color {
         switch storage.level {
         case .healthy:
-            return [.mint, .cyan]
+            return .green
         case .filling:
-            return [.yellow, .orange]
+            return .orange
         case .critical:
-            return [.orange, .red]
+            return .red
         }
     }
 
@@ -29,10 +34,6 @@ struct StorageBanner: View {
         }
     }
 
-    private var gradient: LinearGradient {
-        LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
-    }
-
     var body: some View {
         Button(action: open) {
             ViewThatFits(in: .horizontal) {
@@ -40,13 +41,9 @@ struct StorageBanner: View {
                 row(showBar: true, showVerdict: false)
                 row(showBar: false, showVerdict: false)
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .glassEffect(
-                .regular.tint(colors[1].opacity(0.16)),
-                in: .rect(cornerRadius: 20)
-            )
-            .contentShape(.rect(cornerRadius: 20))
+            .padding(16)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
         .help("Open Disk")
@@ -55,64 +52,57 @@ struct StorageBanner: View {
         .accessibilityValue(
             "\(formatBytes(storage.freeBytes)) free of \(formatBytes(storage.totalBytes)). \(verdict.text)"
         )
-        .animation(.smooth, value: storage)
+        .accessibilityAddTraits(.isButton)
+        .animation(reduceMotion ? nil : .smooth, value: storage)
     }
 
     private func row(showBar: Bool, showVerdict: Bool) -> some View {
-        HStack(spacing: 18) {
-            ring
-            VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: 16) {
+            Gauge(value: storage.usedFraction) {
+                Text("Used")
+            } currentValueLabel: {
+                Text("\(Int((storage.usedFraction * 100).rounded()))%")
+            }
+            .gaugeStyle(.accessoryCircularCapacity)
+            .tint(tint)
+            .frame(width: 56, height: 56)
+
+            VStack(alignment: .leading, spacing: 2) {
                 Text(formatBytes(storage.freeBytes))
-                    .font(.system(.title, design: .rounded).weight(.bold))
+                    .font(.title.weight(.bold))
+                    .fontDesign(.rounded)
                     .monospacedDigit()
                     .contentTransition(.numericText())
                 Text("free of \(formatBytes(storage.totalBytes))")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 12)
+
+            Spacer(minLength: 16)
+
             if showBar {
-                bar
+                VStack(alignment: .trailing, spacing: 4) {
+                    Gauge(value: storage.usedFraction) { EmptyView() }
+                        .gaugeStyle(.linearCapacity)
+                        .tint(tint)
+                        .frame(width: 200)
+                    Text("\(formatBytes(storage.usedBytes)) used")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
             }
             if showVerdict {
-                Label(verdict.text, systemImage: verdict.symbol)
-                    .font(.callout.weight(.semibold))
-                    .foregroundStyle(colors[1])
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(colors[0].opacity(0.18), in: Capsule())
-            }
-        }
-    }
-
-    private var ring: some View {
-        ZStack {
-            Circle().stroke(.quaternary, lineWidth: 7)
-            Circle()
-                .trim(from: 0, to: storage.usedFraction)
-                .stroke(gradient, style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            Text("\(Int((storage.usedFraction * 100).rounded()))%")
-                .font(.caption.weight(.bold))
-                .monospacedDigit()
-        }
-        .frame(width: 52, height: 52)
-    }
-
-    private var bar: some View {
-        VStack(alignment: .trailing, spacing: 5) {
-            Capsule()
-                .fill(.quaternary)
-                .frame(width: 200, height: 8)
-                .overlay(alignment: .leading) {
-                    Capsule()
-                        .fill(gradient)
-                        .frame(width: max(8, 200 * storage.usedFraction), height: 8)
+                Label {
+                    Text(verdict.text)
+                } icon: {
+                    Image(systemName: verdict.symbol).foregroundStyle(tint)
                 }
-            Text("\(formatBytes(storage.usedBytes)) used")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
+                .font(.callout.weight(.semibold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(tint.opacity(0.15), in: Capsule())
+            }
         }
     }
 }
