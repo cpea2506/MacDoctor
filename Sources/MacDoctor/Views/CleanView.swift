@@ -6,6 +6,11 @@ struct CleanView: View {
     @State private var showConfirm = false
     @State private var selection: CleanTarget.ID?
 
+    /// True while the "run a scan" or "scanning" screen replaces the results.
+    private var showsScanPrompt: Bool {
+        model.cleanTargets.isEmpty && (model.isBusy || model.cleanScannedAt == nil)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if model.cleanTargets.isEmpty {
@@ -37,8 +42,11 @@ struct CleanView: View {
                     reveal(ids)
                 }
             }
-            Divider()
-            footer
+            // The footer belongs to results. It stays hidden while the scan prompt is on screen.
+            if !showsScanPrompt {
+                Divider()
+                footer
+            }
         }
         .navigationTitle("Clean")
         .toolbar {
@@ -126,8 +134,8 @@ struct CleanView: View {
         }
         .font(.caption)
         .foregroundStyle(.secondary)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 6)
+        .padding(.horizontal, WindowLayout.pageInset)
+        .padding(.vertical, WindowLayout.barInset)
         .background(.bar)
     }
 }

@@ -26,7 +26,7 @@ struct FullAccessBanner: View {
                 model.checkFullDiskAccess()
             }
         }
-        .padding(14)
+        .padding(16)
         .glassEffect(
             .regular.tint(.orange.opacity(0.25)),
             in: RoundedRectangle(cornerRadius: 14, style: .continuous))

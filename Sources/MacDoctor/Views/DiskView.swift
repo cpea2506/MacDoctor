@@ -150,7 +150,7 @@ struct DiskView: View {
     }
 
     private func storageHeader(_ disk: DiskReport) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text("\(formatBytes(disk.freeBytes)) available")
                     .font(.title2.bold())
@@ -163,8 +163,8 @@ struct DiskView: View {
                 .progressViewStyle(.linear)
                 .tint(disk.usedFraction > 0.85 ? .red : .accentColor)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
+        .padding(.horizontal, WindowLayout.pageInset)
+        .padding(.vertical, 20)
     }
 
     private var footer: some View {
@@ -190,8 +190,8 @@ struct DiskView: View {
         }
         .font(.caption)
         .foregroundStyle(.secondary)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 6)
+        .padding(.horizontal, WindowLayout.pageInset)
+        .padding(.vertical, WindowLayout.barInset)
         .background(.bar)
     }
 }

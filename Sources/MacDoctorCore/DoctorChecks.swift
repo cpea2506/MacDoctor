@@ -12,11 +12,12 @@ public struct CheckResult: Identifiable, Sendable {
     public let status: CheckStatus
     public let summary: String
     public let details: String
+    public let ranAt: Date
 
     public init(
         id: String, title: String, icon: String, section: String, status: CheckStatus,
         summary: String,
-        details: String
+        details: String, ranAt: Date = Date()
     ) {
         self.id = id
         self.title = title
@@ -25,6 +26,7 @@ public struct CheckResult: Identifiable, Sendable {
         self.status = status
         self.summary = summary
         self.details = details
+        self.ranAt = ranAt
     }
 }
 
@@ -35,6 +37,9 @@ public struct DoctorCheck: Sendable {
     public let icon: String
     public let section: String
     public let about: String
+    /// What to do when the check is not green, and the command that does it (if there is one).
+    public let remedy: String
+    public var remedyCommand: String?
     public let tool: String
     public let args: [String]
     public let parse: @Sendable (String) -> (CheckStatus, String)
@@ -79,65 +84,89 @@ public enum DoctorChecks {
             section: "Security",
             about:
                 "Blocks even root from modifying protected system files. Turning it off is rarely needed and weakens macOS.",
+            remedy:
+                "Restart into Recovery (hold the power button), open Terminal from the Utilities menu and run the command.",
+            remedyCommand: "csrutil enable",
             tool: "csrutil", args: ["status"], parse: sip),
         DoctorCheck(
             id: "gatekeeper", title: "Gatekeeper", icon: "checkmark.shield", section: "Security",
             about:
                 "Checks that apps are signed and notarized before they run. Disabled means any app can launch unchecked.",
+            remedy: "Turn Gatekeeper back on so unsigned apps are checked before they run.",
+            remedyCommand: "sudo spctl --global-enable",
             tool: "spctl", args: ["--status"], parse: gatekeeper),
         DoctorCheck(
             id: "filevault", title: "FileVault", icon: "key.fill", section: "Security",
             about:
                 "Encrypts the whole disk so a lost or stolen Mac cannot be read without your password.",
+            remedy:
+                "Open System Settings > Privacy & Security > FileVault and turn it on. Keep the recovery key somewhere safe.",
             tool: "fdesetup", args: ["status"], parse: fileVault),
         DoctorCheck(
             id: "firewall", title: "Firewall", icon: "flame", section: "Security",
             about:
                 "Blocks unwanted incoming network connections. Off is common on home networks but worth knowing.",
+            remedy: "Open System Settings > Network > Firewall and switch it on.",
             tool: "/usr/libexec/ApplicationFirewall/socketfilterfw", args: ["--getglobalstate"],
             parse: firewall),
         DoctorCheck(
             id: "brew-doctor", title: "Homebrew Doctor", icon: "mug", section: "Software",
             about:
                 "Runs brew doctor: finds broken links, stale tools and config that can break Homebrew builds.",
+            remedy: "Read each warning under Raw output. Updating and cleaning fixes most of them.",
+            remedyCommand: "brew update && brew cleanup",
             tool: "brew", args: ["doctor"], parse: brewDoctor),
         DoctorCheck(
             id: "brew-outdated", title: "Homebrew Updates", icon: "arrow.triangle.2.circlepath",
             section: "Software",
             about: "Formulae and casks with a newer version. Update with brew upgrade.",
+            remedy:
+                "Upgrade everything Homebrew installed. Check the list first if you pin versions.",
+            remedyCommand: "brew upgrade",
             tool: "brew", args: ["outdated", "--quiet"], parse: outdated),
         DoctorCheck(
             id: "mas", title: "App Store Updates", icon: "app.badge", section: "Software",
             about: "Mac App Store apps with updates, via the optional mas tool (brew install mas).",
+            remedy: "Install the pending App Store updates.", remedyCommand: "mas upgrade",
             tool: "mas", args: ["outdated"], parse: outdated),
         DoctorCheck(
             id: "macos", title: "macOS Updates", icon: "apple.logo", section: "Software",
             about:
                 "Asks Apple for pending macOS and security updates. Needs a network connection and can be slow.",
+            remedy: "Open System Settings > General > Software Update, or install from Terminal.",
+            remedyCommand: "softwareupdate -i -a",
             tool: "softwareupdate", args: ["-l"], parse: macOSUpdates),
         DoctorCheck(
             id: "clt", title: "Command Line Tools", icon: "hammer", section: "Software",
             about:
                 "Compilers and developer tools that Homebrew and many build scripts need. Install with xcode-select --install.",
+            remedy: "Install the Apple command line tools. A system dialog will guide you.",
+            remedyCommand: "xcode-select --install",
             tool: "xcode-select", args: ["-p"], parse: commandLineTools),
         DoctorCheck(
             id: "battery", title: "Battery", icon: "battery.75percent", section: "Hardware",
             about:
                 "Cycle count, condition and maximum capacity. Below 80% capacity Apple considers the battery worn.",
+            remedy:
+                "Check System Settings > Battery > Battery Health. A worn battery can be serviced by Apple.",
             tool: "system_profiler", args: ["SPPowerDataType"], parse: battery),
         DoctorCheck(
             id: "smart", title: "Disk SMART", icon: "internaldrive", section: "Hardware",
             about: "The drive's own health report. Anything other than Verified means back up now.",
+            remedy:
+                "Back up now with Time Machine, then contact Apple Support. A failing drive can stop without warning.",
             tool: "diskutil", args: ["info", "/"], parse: smart),
         DoctorCheck(
             id: "uptime", title: "Uptime", icon: "clock", section: "Hardware",
             about:
                 "Long uptime delays security updates and lets memory leaks pile up. A restart clears both.",
+            remedy: "Restart when it suits you. It applies updates and frees leaked memory.",
             tool: "sysctl", args: ["-n", "kern.boottime"], parse: { uptime(from: $0) }),
         DoctorCheck(
             id: "timemachine", title: "Time Machine", icon: "clock.arrow.circlepath",
             section: "Hardware",
             about: "When the last Time Machine backup finished. May need Full Disk Access to read.",
+            remedy: "Open System Settings > General > Time Machine and press Back Up Now.",
             tool: "tmutil", args: ["latestbackup"], parse: { timeMachine(from: $0) }),
     ]
 
