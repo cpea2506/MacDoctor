@@ -26,6 +26,12 @@ public enum SystemParsers {
         pages * pageSize / 1_048_576
     }
 
+    /// Reads `sysctl -n kern.memorystatus_vm_pressure_level` (1 normal, 2 warning, 4 critical).
+    public static func memoryPressure(from text: String) -> MemoryPressure {
+        MemoryPressure(rawValue: Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 1)
+            ?? .normal
+    }
+
     public static func swap(from text: String) -> (total: Int, used: Int) {
         let numbers =
             text

@@ -22,6 +22,45 @@ public struct ProcessSample: Identifiable, Sendable {
     }
 }
 
+/// The kernel's own memory pressure level. This, not the amount of free RAM, says whether the Mac
+/// is short of memory: macOS keeps free RAM low on purpose and uses the rest as cache.
+public enum MemoryPressure: Int, Sendable {
+    case normal = 1
+    case warning = 2
+    case critical = 4
+
+    public var label: String {
+        switch self {
+        case .normal:
+            return "Normal"
+        case .warning:
+            return "Warning"
+        case .critical:
+            return "Critical"
+        }
+    }
+}
+
+public enum ThermalLevel: Int, Sendable {
+    case nominal = 0
+    case fair
+    case serious
+    case critical
+
+    public var message: String? {
+        switch self {
+        case .nominal:
+            return nil
+        case .fair:
+            return "Mac is warming up"
+        case .serious:
+            return "Mac is hot and slowing the CPU down"
+        case .critical:
+            return "Mac is very hot and heavily throttled"
+        }
+    }
+}
+
 public struct HealthSnapshot: Sendable {
     public var loadAverage = "—"
     public var cpuCount = 0
@@ -31,29 +70,30 @@ public struct HealthSnapshot: Sendable {
     public var swapTotalMB = 0
     public var swapUsedMB = 0
     public var pageInsPerSec = 0
+    public var pressure = MemoryPressure.normal
+    public var thermal = ThermalLevel.nominal
+    public var lowPowerMode = false
     public var topCPU: [ProcessSample] = []
     public var topMem: [ProcessSample] = []
 
     public init() {}
 
     public var verdict: Verdict {
-        if pageInsPerSec > 200 {
+        if pressure == .critical || pageInsPerSec > 200 {
             return .critical
         }
-        if compressorMB > 1500 || freeMB < 300 {
-            return .warn
-        }
-        return .ok
+        return pressure == .warning ? .warn : .ok
     }
 
     public var verdictText: String {
+        let biggest = topMem.first.map { "Closing \($0.shortName) would help most." } ?? ""
         switch verdict {
         case .ok:
-            return "OK — memory healthy."
+            return "Memory is healthy. Low free RAM is normal, macOS uses it as cache."
         case .warn:
-            return "RAM nearly full — heavy compression. Free memory."
+            return "Memory is under pressure: macOS is compressing and swapping. \(biggest)"
         case .critical:
-            return "HIGH disk paging — swap thrash. Close the top memory hogs."
+            return "Memory is critically short and the disk is paging hard. \(biggest)"
         }
     }
 }
