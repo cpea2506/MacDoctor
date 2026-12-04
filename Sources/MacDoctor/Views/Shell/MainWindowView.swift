@@ -6,7 +6,7 @@ struct MainWindowView: View {
     @State private var selection: SidebarItem? = MainWindowView.launchSelection
 
     /// Release builds always open on Health. A debug build also reads MACDOCTOR_PAGE, so a script can
-    /// open a page directly to photograph it: "disk", "wi-fi networks", "check:sip", "permission:kTCCServiceAccessibility".
+    /// open a page directly, for screenshots: "disk", "wi-fi networks", "check:sip", "permission:kTCCServiceAccessibility".
     private static var launchSelection: SidebarItem {
         #if DEBUG
             if let page = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]?.lowercased() {
@@ -69,16 +69,14 @@ struct MainWindowView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 250)
                 .navigationTitle("MacDoctor")
         } detail: {
-            // Stacked above the content, never over it, and only in the content column.
             VStack(spacing: 0) {
                 if !model.privacy.hasFullDiskAccess {
                     FullAccessBanner(store: model.privacy)
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, WindowLayout.gap)
                 }
-                // Only the Disk page needs the storage number up top.
                 if selection == .screen(.disk), let storage = model.disk.storage {
-                    StorageBanner(storage: storage, open: { selection = .screen(.disk) })
+                    StorageBanner(storage: storage)
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, WindowLayout.gap)
                 }

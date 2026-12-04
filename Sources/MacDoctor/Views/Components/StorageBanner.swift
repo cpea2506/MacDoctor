@@ -2,14 +2,13 @@ import MacDoctorCore
 import SwiftUI
 
 /// Free space on the startup disk, pinned above the Disk page: the free amount in large type, a
-/// capacity ring and bar built from the system's own Gauge, and a verdict. Click it for Disk.
+/// capacity ring built from the system's own Gauge, and a verdict.
 ///
 /// Follows Apple's guidelines: it is content, so it sits on a standard fill, not Liquid Glass;
 /// colours are the system's adaptive ones; the verdict is text and an icon as well as colour; and
 /// text keeps the primary colour so its contrast never depends on the tint.
 struct StorageBanner: View {
     let storage: StorageInfo
-    let open: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var tint: Color {
@@ -35,27 +34,20 @@ struct StorageBanner: View {
     }
 
     var body: some View {
-        Button(action: open) {
-            ViewThatFits(in: .horizontal) {
-                row(showVerdict: true)
-                row(showVerdict: false)
-            }
-            .padding(WindowLayout.cardPadding)
-            .background(
-                .quaternary,
-                in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous)
-            )
-            .contentShape(
-                RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
+        ViewThatFits(in: .horizontal) {
+            row(showVerdict: true)
+            row(showVerdict: false)
         }
-        .buttonStyle(.plain)
-        .help("Open Disk")
+        .padding(WindowLayout.cardPadding)
+        .background(
+            .quaternary,
+            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous)
+        )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Storage")
         .accessibilityValue(
             "\(formatBytes(storage.freeBytes)) free of \(formatBytes(storage.totalBytes)). \(verdict.text)"
         )
-        .accessibilityAddTraits(.isButton)
         .animation(reduceMotion ? nil : .smooth, value: storage)
     }
 
