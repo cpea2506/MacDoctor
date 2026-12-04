@@ -118,10 +118,13 @@ final class SystemModel {
     func scanStartup() async {
         let agents = await Task.detached { StartupItem.scan() }.value
         // Login items live in System Settings; System Events is the only simple way to list them.
-        let reply = await CommandRunner.run(
+        let reply = await CommandRunner.runChecked(
             "/usr/bin/osascript",
             ["-e", "tell application \"System Events\" to get the name of every login item"])
-        startup = StartupItem.loginItems(fromOsascript: reply) + agents
+        // A failed call (no permission yet) lists nothing, decided by the exit status.
+        let loginItems =
+            reply.exitStatus == 0 ? StartupItem.loginItems(fromOsascript: reply.output) : []
+        startup = loginItems + agents
         startupScannedAt = Date()
     }
 
@@ -141,15 +144,20 @@ final class SystemModel {
             let name = (item.path as NSString).lastPathComponent
             let trash = (NSHomeDirectory() as NSString).appendingPathComponent(
                 ".Trash/\(Int(Date().timeIntervalSince1970))-\(name)")
-            let script = StartupItem.adminRemovalScript(
-                label: item.label, path: item.path, trashPath: trash,
+            let command = StartupItem.adminRemovalCommand(
+                path: item.path, trashPath: trash,
                 domain: item.scope == "Daemon" ? "system" : "gui/\(getuid())",
                 owner: "\(getuid()):\(getgid())")
-            let reply = await CommandRunner.run("/usr/bin/osascript", ["-e", script])
-            if reply.contains("error") {
-                status =
-                    reply.contains("-128")
-                    ? "Cancelled." : item.removalWording.failure("macOS refused.")
+            switch await AdminScript.run(
+                command, prompt: "MacDoctor wants to remove \(item.label).")
+            {
+            case .success:
+                break
+            case .cancelled:
+                status = "Cancelled."
+                return
+            case .failed(let reason):
+                status = item.removalWording.failure(reason)
                 return
             }
         } else {

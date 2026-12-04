@@ -65,12 +65,13 @@ extension SystemModel {
     }
 
     private func runAsAdmin(_ command: String, prompt: String, success: String) async {
-        let reply = await CommandRunner.run(
-            "/usr/bin/osascript", ["-e", AdminScript.shell(command, prompt: prompt)])
-        if reply.contains("error") {
-            actionMessage = reply.contains("-128") ? "Cancelled." : "That did not work."
-        } else {
+        switch await AdminScript.run(command, prompt: prompt) {
+        case .success:
             actionMessage = success
+        case .cancelled:
+            actionMessage = "Cancelled."
+        case .failed(let reason):
+            actionMessage = "That did not work: \(reason)"
         }
     }
 }

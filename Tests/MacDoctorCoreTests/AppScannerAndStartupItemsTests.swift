@@ -27,14 +27,13 @@ struct AppScannerAndStartupItemsTests {
         #expect(!item("Login Item").needsAdmin)
     }
 
-    @Test func adminScriptQuotesPathsAndAsksForPassword() {
-        let script = StartupItem.adminRemovalScript(
-            label: "x", path: "/Library/LaunchDaemons/it's.plist", trashPath: "/t/a.plist",
-            domain: "system",
+    @Test func adminCommandQuotesPaths() {
+        let command = StartupItem.adminRemovalCommand(
+            path: "/Library/LaunchDaemons/it's.plist", trashPath: "/t/a.plist", domain: "system",
             owner: "501:20")
-        #expect(script.hasSuffix("with administrator privileges"))
-        #expect(script.contains("bootout system"))
-        #expect(script.contains(#"'/Library/LaunchDaemons/it'\\''s.plist'"#))
+        #expect(command.contains("bootout system"))
+        #expect(command.contains(#"'/Library/LaunchDaemons/it'\''s.plist'"#))
+        #expect(command.hasSuffix("/usr/sbin/chown 501:20 '/t/a.plist'"))
     }
 
     @Test func loginItemScriptEscapesQuotes() {

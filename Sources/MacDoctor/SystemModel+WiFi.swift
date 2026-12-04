@@ -38,13 +38,17 @@ extension SystemModel {
             .remove,
             subject: RemovalWording.subject(
                 count: chosen.count, singular: "network", plural: "networks"))
-        let script = AdminScript.shell(
+        let outcome = await AdminScript.run(
             WiFiNetworks.removalCommand(device: device, names: chosen),
             prompt: "MacDoctor wants to forget \(chosen.count) Wi-Fi networks.")
-        let reply = await CommandRunner.run("/usr/bin/osascript", ["-e", script], timeout: 120)
-        if reply.contains("error") {
-            wifiMessage =
-                reply.contains("-128") ? "Cancelled." : wording.failure("macOS refused.")
+        switch outcome {
+        case .success:
+            break
+        case .cancelled:
+            wifiMessage = "Cancelled."
+            return
+        case .failed(let reason):
+            wifiMessage = wording.failure(reason)
             return
         }
         await loadWiFi()

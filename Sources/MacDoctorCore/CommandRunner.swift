@@ -4,6 +4,14 @@ public struct CommandResult: Sendable {
     public let output: String
     /// True when the command ran past its time limit and was stopped.
     public let timedOut: Bool
+    /// The process exit status, or -1 when the command could not be started at all.
+    public let exitStatus: Int32
+
+    public init(output: String, timedOut: Bool, exitStatus: Int32) {
+        self.output = output
+        self.timedOut = timedOut
+        self.exitStatus = exitStatus
+    }
 }
 
 /// Runs command-line tools off the main thread and returns combined output.
@@ -60,7 +68,7 @@ public enum CommandRunner {
             do {
                 try process.run()
             } catch {
-                return CommandResult(output: "", timedOut: false)
+                return CommandResult(output: "", timedOut: false, exitStatus: -1)
             }
 
             let state = RunState(process)
@@ -70,7 +78,8 @@ public enum CommandRunner {
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
             return CommandResult(
-                output: String(data: data, encoding: .utf8) ?? "", timedOut: state.timedOut)
+                output: String(data: data, encoding: .utf8) ?? "", timedOut: state.timedOut,
+                exitStatus: process.terminationStatus)
         }.value
     }
 }

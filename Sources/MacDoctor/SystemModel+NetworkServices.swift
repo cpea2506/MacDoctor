@@ -34,13 +34,17 @@ extension SystemModel {
             .remove,
             subject: RemovalWording.subject(
                 count: chosen.count, singular: "service", plural: "services"))
-        let script = AdminScript.shell(
+        let outcome = await AdminScript.run(
             NetworkServices.removalCommand(names: chosen),
             prompt: "MacDoctor wants to remove \(chosen.count) network services.")
-        let reply = await CommandRunner.run("/usr/bin/osascript", ["-e", script], timeout: 120)
-        if reply.contains("error") {
-            networkMessage =
-                reply.contains("-128") ? "Cancelled." : wording.failure("macOS refused.")
+        switch outcome {
+        case .success:
+            break
+        case .cancelled:
+            networkMessage = "Cancelled."
+            return
+        case .failed(let reason):
+            networkMessage = wording.failure(reason)
             return
         }
         await loadNetworkServices()
