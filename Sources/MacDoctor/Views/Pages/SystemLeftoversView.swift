@@ -1,7 +1,7 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Kernel extensions and privileged helpers whose app is gone. Nothing is selected for you, and
+/// Kernel extensions and privileged helpers whose app is gone. Nothing is preselected, and
 /// anything that shares a vendor with an installed or running app is left out.
 struct SystemLeftoversView: View {
     let store: SystemLeftoversStore
@@ -100,15 +100,11 @@ struct SystemLeftoversView: View {
 
     private var bar: some View {
         HStack(spacing: 16) {
-            Text("\(store.rows.count) items")
-                .font(.callout.weight(.medium))
-                .monospacedDigit()
-            Text(
-                store.message
-                    ?? "Only items whose vendor has no installed or running app are listed."
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            BarSummary(
+                title: "\(store.rows.count) items",
+                hint:
+                    "Select an item, then move it to the Trash. Only items with no installed or running app are listed.",
+                result: store.message)
             Spacer()
             Button(selected.isEmpty ? "Move to Trash…" : wording.button) { removeSelection() }
                 .buttonStyle(.glassProminent)

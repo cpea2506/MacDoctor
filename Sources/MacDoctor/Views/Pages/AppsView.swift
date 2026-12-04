@@ -107,13 +107,14 @@ struct AppsView: View {
                     if let path = ids.first { revealInFinder(path) }
                 }
                 HStack(spacing: 16) {
-                    Text("\(store.rows.count) apps · \(totalSize)")
+                    BarSummary(
+                        title: "\(store.rows.count) apps · \(totalSize)",
+                        hint:
+                            "Select an app to move it to the Trash. Built-in apps cannot be removed.",
+                        result: store.message)
+                    Spacer()
                     Text("\(store.rows.filter { $0.isUnused() }.count) unused 90d+")
                     Text("\(store.rows.filter { $0.arch == .intel }.count) Intel-only")
-                    Spacer()
-                    if let message = store.message {
-                        Text(message)
-                    }
                     removeButtons
                 }
                 .font(.caption)

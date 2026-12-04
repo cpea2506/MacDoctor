@@ -115,12 +115,10 @@ struct LeftoversView: View {
     private var bar: some View {
         let total = shown.reduce(0) { $0 + $1.bytes }
         return HStack(spacing: 16) {
-            Text("\(shown.count) items · \(formatBytes(total))")
-                .font(.callout.weight(.medium))
-                .monospacedDigit()
-            Text(store.message ?? "Select items, or press ⌘A for all of them.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            BarSummary(
+                title: "\(shown.count) items · \(formatBytes(total))",
+                hint: "Select items, or press ⌘A for all of them, then move them to the Trash.",
+                result: store.message)
             Spacer()
             Button(selection.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
                 .buttonStyle(.glassProminent)

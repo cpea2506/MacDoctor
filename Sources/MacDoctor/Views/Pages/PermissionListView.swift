@@ -155,12 +155,10 @@ struct PermissionListView: View {
         let all = store.permissions.filter { $0.entry.service == service }
         let missing = all.filter { $0.status == .notFound }.count
         return HStack(spacing: 16) {
-            Text("\(all.count) entries · \(missing) not found")
-                .font(.callout.weight(.medium))
-                .monospacedDigit()
-            Text(store.message ?? "Apps that are not found can be removed here.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            BarSummary(
+                title: "\(all.count) entries · \(missing) not found",
+                hint: "Remove resets every entry whose app is no longer installed.",
+                result: store.message)
             Spacer()
             Button("Open in System Settings") { store.openPrivacySettings(for: service) }
             if store.isRemoving {

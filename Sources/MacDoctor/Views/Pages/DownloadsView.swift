@@ -1,7 +1,7 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Files in Downloads that have gone untouched for 90 days. Nothing is selected for you.
+/// Files in Downloads that have gone untouched for 90 days. Nothing is preselected.
 struct DownloadsView: View {
     let store: DownloadsStore
     @State private var selection: Set<DownloadItem.ID> = []
@@ -118,17 +118,11 @@ struct DownloadsView: View {
 
     private var bar: some View {
         HStack(spacing: 16) {
-            Text(
-                "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))"
-            )
-            .font(.callout.weight(.medium))
-            .monospacedDigit()
-            Text(
-                store.message
-                    ?? "Not touched for \(DownloadsAudit.staleAfterDays) days, plus any macOS installer in Applications. Select what you no longer need."
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            BarSummary(
+                title: "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))",
+                hint:
+                    "Select what you no longer need. Shows files untouched for \(DownloadsAudit.staleAfterDays) days and macOS installers.",
+                result: store.message)
             Spacer()
             Button(selected.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
                 .buttonStyle(.glassProminent)

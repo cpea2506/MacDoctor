@@ -56,7 +56,6 @@ struct CleanView: View {
                     reveal(ids)
                 }
             }
-            // The footer belongs to results. It stays hidden while the scan prompt is on screen.
             if !showsScanPrompt {
                 footer
             }
@@ -134,14 +133,9 @@ struct CleanView: View {
     /// The one place to act: what will be deleted, and a clearly labelled button to do it.
     private var footer: some View {
         HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(store.targets.count) items · \(totalSize)")
-                    .font(.callout.weight(.medium))
-                    .monospacedDigit()
-                Text("Double-click a row to show it in Finder")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            BarSummary(
+                title: "\(store.targets.count) items · \(totalSize)",
+                hint: "Deleting is permanent. Double-click a row to show it in Finder first.")
             Spacer()
             if store.failedCount > 0 {
                 StatusLabel(

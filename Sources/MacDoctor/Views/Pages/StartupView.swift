@@ -54,13 +54,9 @@ struct StartupView: View {
     private var actionBar: some View {
         let broken = store.items.filter { $0.status == .missing }.count
         return HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(store.items.count) items · \(broken) with a missing program")
-                    .font(.callout.weight(.medium))
-                Text(store.message ?? hint)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            BarSummary(
+                title: "\(store.items.count) items · \(broken) with a missing program", hint: hint,
+                result: store.message)
             Spacer()
             Button {
                 if let item = selected { requestRemoval(item) }
