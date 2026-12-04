@@ -38,6 +38,7 @@ struct MacDoctorApp: App {
         Window("MacDoctor", id: "main") {
             MainWindowView(model: model)
         }
+        .commands { PageCommands() }
         .windowToolbarStyle(.unified)
         .windowResizability(.contentMinSize)
         .defaultSize(WindowLayout.size)

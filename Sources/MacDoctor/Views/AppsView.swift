@@ -107,6 +107,17 @@ struct AppsView: View {
             }
         }
         .navigationTitle("Apps")
+        .focusedSceneValue(
+            \.pageActions,
+            PageActions(
+                scanTitle: "Scan Apps",
+                scan: model.isScanningApps ? nil : { Task { await model.scanApps() } },
+                showInFinder: selected.map { app in { revealInFinder(app.path) } },
+                destructiveTitle: selected.map { "Move “\($0.name)” to Trash…" },
+                destructive: selected.flatMap { app in
+                    model.canRemove(app) ? { pendingTrash = app } : nil
+                })
+        )
         .onChange(of: selection) { model.appsMessage = nil }
         .confirmationDialog(
             "Move \(pendingTrash?.name ?? "app") to the Trash?",

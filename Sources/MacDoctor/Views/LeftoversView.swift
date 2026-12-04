@@ -62,6 +62,15 @@ struct LeftoversView: View {
             }
         }
         .navigationTitle("Leftovers")
+        .focusedSceneValue(
+            \.pageActions,
+            PageActions(
+                scanTitle: "Scan for Leftovers",
+                scan: model.isScanningLeftovers ? nil : { Task { await model.scanLeftovers() } },
+                showInFinder: selection.first.map { path in { revealInFinder(path) } },
+                destructiveTitle: "Move \(selection.count) to Trash…",
+                destructive: selection.isEmpty ? nil : { confirmTrash = true })
+        )
         .toolbar {
             if model.leftoversScannedAt != nil, kinds.count > 1 {
                 ToolbarItem(placement: .principal) {

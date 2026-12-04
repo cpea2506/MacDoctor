@@ -8,6 +8,7 @@ struct PermissionListView: View {
     let service: String
     @State private var onlyNotFound = false
     @State private var confirmRemoval = false
+    @State private var selection: PermissionRow.ID?
 
     private var rows: [PermissionRow] {
         model.permissions
@@ -43,6 +44,17 @@ struct PermissionListView: View {
             }
         }
         .navigationTitle(title)
+        .focusedSceneValue(
+            \.pageActions,
+            PageActions(
+                scanTitle: "Reload Permissions", scan: { Task { await model.loadPermissions() } },
+                showInFinder: rows.first { $0.id == selection }.flatMap(finderPath).map { path in
+                    { revealInFinder(path) }
+                },
+                destructiveTitle: "Remove \(model.notFoundCount(for: service)) not found…",
+                destructive: model.notFoundCount(for: service) == 0 || model.isRemovingPermissions
+                    ? nil : { confirmRemoval = true })
+        )
         .task { await model.loadPermissions() }
         .confirmationDialog(
             "Remove \(model.notFoundCount(for: service)) entries from \(title)?",
@@ -73,7 +85,7 @@ struct PermissionListView: View {
     }
 
     private var table: some View {
-        Table(rows) {
+        Table(rows, selection: $selection) {
             TableColumn("App") { row in
                 HStack(spacing: 6) {
                     if let path = row.appPath {
@@ -105,6 +117,14 @@ struct PermissionListView: View {
             .width(120)
         }
         .tableStyle(.inset(alternatesRowBackgrounds: true))
+        .contextMenu(forSelectionType: PermissionRow.ID.self) { ids in
+            if let row = rows.first(where: { $0.id == ids.first }) {
+                ShowInFinderButton(
+                    path: finderPath(row),
+                    reason: row.status == .notFound
+                        ? "this app is no longer on this Mac" : "no file for this entry")
+            }
+        }
         .overlay {
             if model.isLoadingPermissions && model.permissions.isEmpty {
                 ProgressView()
@@ -114,6 +134,12 @@ struct PermissionListView: View {
                     systemImage: "checkmark.seal")
             }
         }
+    }
+
+    /// The app, or the tool for a path-type entry. An app that cannot be found has no file to show.
+    private func finderPath(_ row: PermissionRow) -> String? {
+        let path = row.appPath ?? (row.entry.clientType == 1 ? row.entry.client : nil)
+        return path.flatMap { FileManager.default.fileExists(atPath: $0) ? $0 : nil }
     }
 
     private func name(of row: PermissionRow) -> String {
