@@ -58,7 +58,7 @@ struct LeftoversView: View {
                     }
                     .width(90)
                 }
-                .tableStyle(.inset(alternatesRowBackgrounds: true))
+                .pageTable()
                 .overlay {
                     if shown.isEmpty {
                         ContentUnavailableView("No leftovers found", systemImage: "checkmark.seal")

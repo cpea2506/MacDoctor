@@ -46,7 +46,7 @@ struct CleanView: View {
                     }
                     .width(100)
                 }
-                .tableStyle(.inset(alternatesRowBackgrounds: true))
+                .pageTable()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contextMenu(forSelectionType: CleanTarget.ID.self) { ids in
                     Button("Show in Finder") {

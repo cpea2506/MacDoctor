@@ -117,7 +117,7 @@ struct DiskView: View {
             }
             .width(100)
         }
-        .tableStyle(.inset(alternatesRowBackgrounds: true))
+        .pageTable()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contextMenu(forSelectionType: DiskItem.ID.self) { ids in
             if let item = displayedItems.first(where: { $0.id == ids.first }), isFolder(item.path) {

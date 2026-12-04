@@ -76,7 +76,7 @@ struct WiFiNetworksView: View {
             }
             .width(120)
         }
-        .tableStyle(.inset(alternatesRowBackgrounds: true))
+        .pageTable()
         .overlay {
             if store.saved.isEmpty {
                 ContentUnavailableView("No saved networks", systemImage: "wifi")
