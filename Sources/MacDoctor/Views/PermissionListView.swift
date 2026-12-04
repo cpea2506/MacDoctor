@@ -19,6 +19,13 @@ struct PermissionListView: View {
             }
     }
 
+    private var wording: RemovalWording {
+        RemovalWording(
+            .remove,
+            subject: RemovalWording.subject(
+                count: model.notFoundCount(for: service), singular: "entry", plural: "entries"))
+    }
+
     private var title: String {
         service.isEmpty ? "Privacy permissions" : PermissionServices.name(for: service)
     }
@@ -51,23 +58,24 @@ struct PermissionListView: View {
                 showInFinder: rows.first { $0.id == selection }.flatMap(finderPath).map { path in
                     { revealInFinder(path) }
                 },
-                destructiveTitle: "Remove \(model.notFoundCount(for: service)) not found…",
+                destructiveTitle: wording.button,
                 destructive: model.notFoundCount(for: service) == 0 || model.isRemovingPermissions
                     ? nil : { confirmRemoval = true })
         )
         .task { await model.loadPermissions() }
         .confirmationDialog(
-            "Remove \(model.notFoundCount(for: service)) entries from \(title)?",
+            wording.dialogTitle,
             isPresented: $confirmRemoval, titleVisibility: .visible
         ) {
-            Button("Remove", role: .destructive) {
+            Button(wording.confirm, role: .destructive) {
                 Task { await model.removeStalePermissions(service: service) }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(
-                "These apps can no longer be found, so they lose nothing. Installed apps keep their access. macOS only accepts the reset for a known app, so MacDoctor registers a stand-in app for a moment for each one."
-            )
+                wording.message(
+                    "From \(title). These apps can no longer be found, so they lose nothing, and installed apps keep their access. macOS only accepts the reset for a known app, so MacDoctor registers a stand-in app for a moment for each one."
+                ))
         }
         .toolbar {
             if !model.permissionsAccessDenied {
@@ -162,7 +170,7 @@ struct PermissionListView: View {
             if model.isRemovingPermissions {
                 ProgressView().controlSize(.small)
             }
-            Button("Remove \(missing) not found…") { confirmRemoval = true }
+            Button(wording.button) { confirmRemoval = true }
                 .buttonStyle(.glassProminent)
                 .tint(.red)
                 .disabled(missing == 0 || model.isRemovingPermissions)

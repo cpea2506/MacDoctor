@@ -70,12 +70,11 @@ extension SystemModel {
                 continuation.resume(returning: error)
             }
         }
-        if let error {
-            leftoversMessage =
-                "Could not move everything to the Trash: \(error.localizedDescription)"
-        } else {
-            leftoversMessage = "\(chosen.count) items are in the Trash."
-        }
+        let wording = RemovalWording(
+            .trash,
+            subject: RemovalWording.subject(
+                count: chosen.count, size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })))
+        leftoversMessage = error.map { wording.failure($0.localizedDescription) } ?? wording.done
         await scanLeftovers()
     }
 }

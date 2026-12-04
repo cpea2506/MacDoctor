@@ -116,7 +116,9 @@ final class SystemModel {
                 owner: "\(getuid()):\(getgid())")
             let reply = await CommandRunner.run("/usr/bin/osascript", ["-e", script])
             if reply.contains("error") {
-                status = reply.contains("-128") ? "Cancelled." : "Could not remove \(item.label)."
+                status =
+                    reply.contains("-128")
+                    ? "Cancelled." : item.removalWording.failure("macOS refused.")
                 return
             }
         } else {
@@ -132,11 +134,11 @@ final class SystemModel {
                 try FileManager.default.trashItem(
                     at: URL(fileURLWithPath: item.path), resultingItemURL: nil)
             } catch {
-                status = "Could not remove \(item.label): \(error.localizedDescription)"
+                status = item.removalWording.failure(error.localizedDescription)
                 return
             }
         }
-        status = "Removed \(item.label)."
+        status = item.removalWording.done
         await scanStartup()
     }
 
@@ -437,9 +439,13 @@ final class SystemModel {
         let fileManager = FileManager.default
 
         var failures = 0
+        var deleted = 0
+        var deletedBytes: Int64 = 0
         for target in cleanTargets {
             do {
                 try fileManager.removeItem(at: target.path)
+                deleted += 1
+                deletedBytes += target.bytes
             } catch {
                 failures += 1
             }
@@ -450,8 +456,11 @@ final class SystemModel {
         lastCleanFailures = failures
 
         await scanClean()
-        let freed = "Freed \(lastFreedMB ?? 0) MB."
-        status = failures == 0 ? freed : "\(freed) \(failures) items could not be removed."
+        let done = RemovalWording(
+            .delete,
+            subject: RemovalWording.subject(count: deleted, size: formatBytes(deletedBytes))
+        ).done
+        status = failures == 0 ? done : "\(done) \(failures) could not be deleted."
     }
 
     // MARK: - Helpers

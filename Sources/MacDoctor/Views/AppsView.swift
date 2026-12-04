@@ -27,6 +27,10 @@ struct AppsView: View {
         }
     }
 
+    private func wording(_ app: AppInfo) -> RemovalWording {
+        RemovalWording(.trash, subject: RemovalWording.subject(name: app.name, count: 1))
+    }
+
     private var selected: AppInfo? {
         model.apps.first { $0.id == selection }
     }
@@ -79,7 +83,7 @@ struct AppsView: View {
                         model.canRemove(app)
                     {
                         Divider()
-                        Button("Move to Trash…", role: .destructive) { pendingTrash = app }
+                        Button(wording(app).button, role: .destructive) { pendingTrash = app }
                         if model.moleInstalled {
                             Button("Uninstall with Mole…") {
                                 Task { await model.uninstallWithMole(app) }
@@ -113,28 +117,29 @@ struct AppsView: View {
                 scanTitle: "Scan Apps",
                 scan: model.isScanningApps ? nil : { Task { await model.scanApps() } },
                 showInFinder: selected.map { app in { revealInFinder(app.path) } },
-                destructiveTitle: selected.map { "Move “\($0.name)” to Trash…" },
+                destructiveTitle: selected.map { wording($0).button },
                 destructive: selected.flatMap { app in
                     model.canRemove(app) ? { pendingTrash = app } : nil
                 })
         )
         .onChange(of: selection) { model.appsMessage = nil }
         .confirmationDialog(
-            "Move \(pendingTrash?.name ?? "app") to the Trash?",
+            pendingTrash.map { wording($0).dialogTitle } ?? "Move app to the Trash?",
             isPresented: Binding(
                 get: { pendingTrash != nil }, set: { if !$0 { pendingTrash = nil } }),
             titleVisibility: .visible,
             presenting: pendingTrash
         ) { app in
-            Button("Move to Trash", role: .destructive) {
+            Button(wording(app).confirm, role: .destructive) {
                 Task { await model.moveToTrash(app) }
             }
             Button("Cancel", role: .cancel) {}
-        } message: { _ in
+        } message: { app in
             Text(
-                model.moleInstalled
-                    ? "You can put it back from the Trash. Its settings and caches stay behind. Uninstall with Mole removes those too."
-                    : "You can put it back from the Trash. Its settings and caches stay behind.")
+                wording(app).message(
+                    model.moleInstalled
+                        ? "Its settings and caches stay behind. Uninstall with Mole removes those too."
+                        : "Its settings and caches stay behind."))
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -171,11 +176,13 @@ struct AppsView: View {
                 .disabled(selected.map { !model.canRemove($0) } ?? true)
                 .help("Opens Mole in Terminal. It also removes the app's leftover files.")
             }
-            Button("Move to Trash…") { pendingTrash = selected }
-                .buttonStyle(.glassProminent)
-                .tint(.red)
-                .disabled(selected.map { !model.canRemove($0) } ?? true)
-                .help("Select an app to move it to the Trash. Built-in apps cannot be removed.")
+            Button(selected.map { wording($0).button } ?? "Move to Trash…") {
+                pendingTrash = selected
+            }
+            .buttonStyle(.glassProminent)
+            .tint(.red)
+            .disabled(selected.map { !model.canRemove($0) } ?? true)
+            .help("Select an app to move it to the Trash. Built-in apps cannot be removed.")
         }
         .controlSize(.regular)
     }

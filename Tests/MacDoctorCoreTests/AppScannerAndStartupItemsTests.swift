@@ -42,4 +42,13 @@ struct AppScannerAndStartupItemsTests {
             StartupItem.removeLoginItemScript(name: #"My "App""#)
                 == #"tell application "System Events" to delete login item "My \"App\"""#)
     }
+
+    @Test func startupItemsPickTheirVerb() {
+        func item(_ scope: String) -> StartupItem {
+            StartupItem(label: "Helper", scope: scope, path: "/p", program: "", status: .active)
+        }
+        #expect(item("Login Item").removalWording.button == "Remove “Helper”…")
+        #expect(item("User Agent").removalWording.button == "Move “Helper” to Trash…")
+        #expect(item("Daemon").removalWording.button == "Move “Helper” to Trash…")
+    }
 }

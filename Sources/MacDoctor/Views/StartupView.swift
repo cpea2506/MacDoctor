@@ -56,7 +56,8 @@ struct StartupView: View {
                 pendingRemoval = selected
             } label: {
                 Label(
-                    selected.map { "Remove “\($0.label)”" } ?? "Remove", systemImage: "minus.circle"
+                    selected.map { $0.removalWording.button } ?? "Remove…",
+                    systemImage: "minus.circle"
                 )
             }
             .buttonStyle(.glassProminent)
@@ -109,7 +110,9 @@ struct StartupView: View {
                     if let item = model.startup.first(where: { $0.id == ids.first }) {
                         ShowInFinderButton(
                             path: item.scope == "Login Item" ? nil : item.path)
-                        Button("Remove…", role: .destructive) { pendingRemoval = item }
+                        Button(item.removalWording.button, role: .destructive) {
+                            pendingRemoval = item
+                        }
                     }
                 }
                 actionBar
@@ -123,7 +126,7 @@ struct StartupView: View {
                 showInFinder: selected.flatMap { item in
                     item.scope == "Login Item" ? nil : { revealInFinder(item.path) }
                 },
-                destructiveTitle: selected.map { "Remove “\($0.label)”…" },
+                destructiveTitle: selected.map { $0.removalWording.button },
                 destructive: selected.map { item in { pendingRemoval = item } })
         )
         .toolbar {
@@ -139,24 +142,24 @@ struct StartupView: View {
         // Reading a few plists is instant, so the list refreshes itself whenever the page opens.
         .task { await model.scanStartup() }
         .confirmationDialog(
-            "Remove \(pendingRemoval?.label ?? "item")?",
+            pendingRemoval?.removalWording.dialogTitle ?? "Remove item?",
             isPresented: Binding(
                 get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
             titleVisibility: .visible,
             presenting: pendingRemoval
         ) { item in
-            Button("Remove", role: .destructive) {
+            Button(item.removalWording.confirm, role: .destructive) {
                 Task { await model.removeStartupItem(item) }
             }
             Button("Cancel", role: .cancel) {}
         } message: { item in
             Text(
-                item.scope == "Login Item"
-                    ? "It will no longer open when you log in."
-                    : item.needsAdmin
-                        ? "System-wide item. macOS will ask for your administrator password. The plist moves to the Trash."
-                        : "It is unloaded now and its plist moves to the Trash, so you can put it back."
-            )
+                item.removalWording.message(
+                    item.scope == "Login Item"
+                        ? "It will no longer open when you log in."
+                        : item.needsAdmin
+                            ? "It is a system-wide item, so macOS asks for your administrator password."
+                            : "It is switched off now and its plist is moved."))
         }
     }
 }

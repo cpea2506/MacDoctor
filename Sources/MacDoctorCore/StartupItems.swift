@@ -44,6 +44,13 @@ public struct StartupItem: Identifiable, Sendable {
         return StartupItem(label: label, scope: scope, path: path, program: program, status: status)
     }
 
+    /// Login items are simply removed; an agent or daemon plist goes to the Trash.
+    public var removalWording: RemovalWording {
+        RemovalWording(
+            scope == "Login Item" ? .remove : .trash,
+            subject: RemovalWording.subject(name: label, count: 1))
+    }
+
     /// System-wide agents and daemons live in /Library and need an administrator password to remove.
     public var needsAdmin: Bool {
         scope == "Global Agent" || scope == "Daemon"
