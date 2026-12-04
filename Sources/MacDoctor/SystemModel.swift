@@ -12,6 +12,12 @@ final class SystemModel {
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
     var isScanningDisk = false
+    /// Privacy permissions from the TCC database, and whether MacDoctor was allowed to read it.
+    var permissions: [PermissionRow] = []
+    var permissionsAccessDenied = false
+    var isRemovingPermissions = false
+    var permissionsMessage: String?
+    var isLoadingPermissions = false
     /// Result of the last app removal, shown in the Apps bar.
     var appsMessage: String?
     var isScanningClean = false
@@ -267,12 +273,16 @@ final class SystemModel {
 
     // MARK: - Full Disk Access
 
-    /// TCC protects its own database, so reading it proves access to protected files.
+    /// TCC protects its own database, so actually opening it proves Full Disk Access. The system
+    /// copy exists on every Mac; the per-user copy is often absent. `isReadableFile` would not do:
+    /// the file is mode 644, so it says yes even without access.
     func checkFullDiskAccess() {
-        let tcc = (NSHomeDirectory() as NSString)
-            .appendingPathComponent("Library/Application Support/com.apple.TCC/TCC.db")
+        let fd = open(Self.systemTCCPath, O_RDONLY)
+        let granted = fd >= 0
+        if granted {
+            close(fd)
+        }
         // Only write on change: this runs on every re-focus and a redundant write re-renders every screen.
-        let granted = FileManager.default.isReadableFile(atPath: tcc)
         if granted != hasFullDiskAccess {
             hasFullDiskAccess = granted
         }

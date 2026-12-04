@@ -95,27 +95,6 @@ public enum DoctorChecks {
             remedyCommand: "csrutil enable",
             tool: "csrutil", args: ["status"], parse: sip),
         DoctorCheck(
-            id: "gatekeeper", title: "Gatekeeper", icon: "checkmark.shield", section: "Security",
-            about:
-                "Checks that apps are signed and notarized before they run. Disabled means any app can launch unchecked.",
-            remedy: "Turn Gatekeeper back on so unsigned apps are checked before they run.",
-            remedyCommand: "sudo spctl --global-enable",
-            tool: "spctl", args: ["--status"], parse: gatekeeper),
-        DoctorCheck(
-            id: "filevault", title: "FileVault", icon: "key.fill", section: "Security",
-            about:
-                "Encrypts the whole disk so a lost or stolen Mac cannot be read without your password.",
-            remedy:
-                "Open System Settings > Privacy & Security > FileVault and turn it on. Keep the recovery key somewhere safe.",
-            tool: "fdesetup", args: ["status"], parse: fileVault),
-        DoctorCheck(
-            id: "firewall", title: "Firewall", icon: "flame", section: "Security",
-            about:
-                "Blocks unwanted incoming network connections. Off is common on home networks but worth knowing.",
-            remedy: "Open System Settings > Network > Firewall and switch it on.",
-            tool: "/usr/libexec/ApplicationFirewall/socketfilterfw", args: ["--getglobalstate"],
-            parse: firewall),
-        DoctorCheck(
             id: "brew-doctor", title: "Homebrew Doctor", icon: "mug", section: "Software",
             about:
                 "Runs brew doctor: finds broken links, stale tools and config that can break Homebrew builds.",
@@ -131,31 +110,12 @@ public enum DoctorChecks {
             remedyCommand: "brew upgrade",
             tool: "brew", args: ["outdated", "--quiet"], parse: outdated, isSlow: true),
         DoctorCheck(
-            id: "mas", title: "App Store Updates", icon: "app.badge", section: "Software",
-            about: "Mac App Store apps with updates, via the optional mas tool (brew install mas).",
-            remedy: "Install the pending App Store updates.", remedyCommand: "mas upgrade",
-            tool: "mas", args: ["outdated"], parse: outdated, isSlow: true),
-        DoctorCheck(
-            id: "macos", title: "macOS Updates", icon: "apple.logo", section: "Software",
-            about:
-                "Asks Apple for pending macOS and security updates. Needs a network connection and can be slow.",
-            remedy: "Open System Settings > General > Software Update, or install from Terminal.",
-            remedyCommand: "softwareupdate -i -a",
-            tool: "softwareupdate", args: ["-l"], parse: macOSUpdates, isSlow: true),
-        DoctorCheck(
             id: "clt", title: "Command Line Tools", icon: "hammer", section: "Software",
             about:
                 "Compilers and developer tools that Homebrew and many build scripts need. Install with xcode-select --install.",
             remedy: "Install the Apple command line tools. A system dialog will guide you.",
             remedyCommand: "xcode-select --install",
             tool: "xcode-select", args: ["-p"], parse: commandLineTools),
-        DoctorCheck(
-            id: "battery", title: "Battery", icon: "battery.75percent", section: "Hardware",
-            about:
-                "Cycle count, condition and maximum capacity. Below 80% capacity Apple considers the battery worn.",
-            remedy:
-                "Check System Settings > Battery > Battery Health. A worn battery can be serviced by Apple.",
-            tool: "system_profiler", args: ["SPPowerDataType"], parse: battery),
         DoctorCheck(
             id: "smart", title: "Disk SMART", icon: "internaldrive", section: "Hardware",
             about: "The drive's own health report. Anything other than Verified means back up now.",
@@ -182,33 +142,12 @@ public enum DoctorChecks {
                 "Long uptime delays security updates and lets memory leaks pile up. A restart clears both.",
             remedy: "Restart when it suits you. It applies updates and frees leaked memory.",
             tool: "sysctl", args: ["-n", "kern.boottime"], parse: { uptime(from: $0) }),
-        DoctorCheck(
-            id: "timemachine", title: "Time Machine", icon: "clock.arrow.circlepath",
-            section: "Hardware",
-            about: "When the last Time Machine backup finished. May need Full Disk Access to read.",
-            remedy: "Open System Settings > General > Time Machine and press Back Up Now.",
-            tool: "tmutil", args: ["latestbackup"], parse: { timeMachine(from: $0) }),
     ]
 
     // MARK: - Parsers (pure, tested)
 
     public static func sip(_ text: String) -> (CheckStatus, String) {
         text.contains("enabled") ? (.ok, "Enabled") : (.critical, "Disabled")
-    }
-
-    public static func gatekeeper(_ text: String) -> (CheckStatus, String) {
-        text.contains("assessments enabled") ? (.ok, "Enabled") : (.critical, "Disabled")
-    }
-
-    public static func fileVault(_ text: String) -> (CheckStatus, String) {
-        text.contains("FileVault is On") ? (.ok, "On") : (.warn, "Off. Your disk is not encrypted")
-    }
-
-    public static func firewall(_ text: String) -> (CheckStatus, String) {
-        if text.contains("disabled") {
-            return (.warn, "Off")
-        }
-        return text.contains("enabled") ? (.ok, "On") : (.skipped, "Unknown")
     }
 
     public static func brewDoctor(_ text: String) -> (CheckStatus, String) {
@@ -234,38 +173,9 @@ public enum DoctorChecks {
         return (.warn, "\(lines.count) outdated: \(names.joined(separator: ", "))\(more)")
     }
 
-    public static func macOSUpdates(_ text: String) -> (CheckStatus, String) {
-        if text.contains("No new software available") {
-            return (.ok, "Up to date")
-        }
-        let count = text.split(separator: "\n").filter { $0.hasPrefix("* ") }.count
-        return count == 0
-            ? (.skipped, "Could not check")
-            : (.warn, "\(count) update\(count == 1 ? "" : "s") available")
-    }
-
     public static func commandLineTools(_ text: String) -> (CheckStatus, String) {
         text.hasPrefix("/")
             ? (.ok, text.trimmingCharacters(in: .whitespacesAndNewlines)) : (.warn, "Not installed")
-    }
-
-    public static func battery(_ text: String) -> (CheckStatus, String) {
-        func field(_ label: String) -> String? {
-            text.split(separator: "\n")
-                .first { $0.contains("\(label):") }
-                .map {
-                    $0.split(separator: ":", maxSplits: 1)[1].trimmingCharacters(in: .whitespaces)
-                }
-        }
-        guard let cycles = field("Cycle Count").flatMap(Int.init) else {
-            return (.skipped, "No battery")
-        }
-        let condition = field("Condition") ?? "Unknown"
-        let capacity = field("Maximum Capacity").flatMap { Int($0.filter(\.isNumber)) }
-        let summary =
-            "\(condition) · \(cycles) cycles" + (capacity.map { " · \($0)% capacity" } ?? "")
-        let bad = condition != "Normal" || (capacity ?? 100) < 80 || cycles > 1000
-        return (bad ? .warn : .ok, summary)
     }
 
     public static func smart(_ text: String) -> (CheckStatus, String) {
@@ -321,19 +231,4 @@ public enum DoctorChecks {
         return (days > 14 ? .warn : .ok, summary)
     }
 
-    public static func timeMachine(from text: String, now: Date = Date()) -> (CheckStatus, String) {
-        guard
-            let name = text.split(separator: "\n").last.map({ ($0 as NSString).lastPathComponent }),
-            name.count >= 10, name.first?.isNumber == true
-        else {
-            return (.warn, "No backup found")
-        }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        guard let date = formatter.date(from: String(name.prefix(10))) else {
-            return (.skipped, name)
-        }
-        let days = Int(now.timeIntervalSince(date)) / 86_400
-        return (days > 14 ? .warn : .ok, "Last backup \(days) day\(days == 1 ? "" : "s") ago")
-    }
 }

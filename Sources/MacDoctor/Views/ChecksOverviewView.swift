@@ -23,7 +23,7 @@ struct ChecksOverviewView: View {
                     icon: "stethoscope",
                     title: model.isChecking ? "Running checks…" : "System checkup",
                     message:
-                        "Security, Homebrew, updates, battery, disk health and backups. Everything is read-only.",
+                        "System Integrity Protection, Homebrew, developer tools, disk health and uptime. Everything is read-only.",
                     isScanning: model.isChecking,
                     actionTitle: "Run Checks",
                     action: { Task { await model.runChecks() } })

@@ -17,6 +17,21 @@ struct SidebarView: View {
                 sidebarRow(.apps)
                 sidebarRow(.startup)
             }
+            if !model.permissionServices.isEmpty || model.permissionsAccessDenied {
+                Section("Privacy") {
+                    ForEach(model.permissionServices, id: \.self) { service in
+                        Label(
+                            PermissionServices.name(for: service), systemImage: "lock.shield"
+                        )
+                        .badge(model.notFoundCount(for: service))
+                        .tag(SidebarItem.permission(service))
+                    }
+                    if model.permissionsAccessDenied {
+                        Label("Needs Full Disk Access", systemImage: "lock.shield")
+                            .tag(SidebarItem.permission(""))
+                    }
+                }
+            }
             Section("Doctors") {
                 sidebarRow(.doctors)
             }

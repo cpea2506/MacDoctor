@@ -17,6 +17,8 @@ struct MainWindowView: View {
             StartupView(model: model)
         case .screen(.doctors):
             ChecksOverviewView(model: model, open: { selection = .check($0) })
+        case .permission(let service):
+            PermissionListView(model: model, service: service)
         case .check(let id):
             if let check = DoctorChecks.all.first(where: { $0.id == id }) {
                 CheckDetailView(model: model, check: check)

@@ -29,6 +29,7 @@ struct MacDoctorApp: App {
         NSApplication.shared.activate()
         let model = SystemModel()
         model.startMonitoring()
+        Task { await model.loadPermissions() }
         _model = State(initialValue: model)
     }
 
