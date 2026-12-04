@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint
+        run: swift format lint --strict -r Sources Tests
+
+      - name: Build and test
+        run: |
+          xcodebuild test \
+            -project MacDoctor.xcodeproj \
+            -scheme MacDoctor \
+            -destination 'platform=macOS' \
+            -derivedDataPath build
