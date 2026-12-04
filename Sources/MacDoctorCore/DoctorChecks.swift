@@ -170,6 +170,13 @@ public enum DoctorChecks {
                 "Open Clean to remove caches, then Disk to find the biggest files and folders.",
             tool: "df", args: ["-k", "/System/Volumes/Data"], parse: storage),
         DoctorCheck(
+            id: "snapshots", title: "Local Snapshots", icon: "camera.metering.unknown",
+            section: "Hardware",
+            about:
+                "Time Machine keeps local snapshots on the startup disk. They can look like missing space, but macOS removes them by itself when it needs room, so this only reports how many exist.",
+            remedy: "macOS removes them on its own when it needs space.",
+            tool: "tmutil", args: ["listlocalsnapshots", "/"], parse: snapshots),
+        DoctorCheck(
             id: "uptime", title: "Uptime", icon: "clock", section: "Hardware",
             about:
                 "Long uptime delays security updates and lets memory leaks pile up. A restart clears both.",
@@ -289,6 +296,16 @@ public enum DoctorChecks {
             return (.critical, summary)
         }
         return (freeFraction < 0.10 ? .warn : .ok, summary)
+    }
+
+    public static func snapshots(_ text: String) -> (CheckStatus, String) {
+        guard text.contains("Snapshots for disk") else {
+            return (.skipped, "Not available")
+        }
+        let count = text.split(separator: "\n").filter { $0.hasPrefix("com.apple.") }.count
+        return count == 0
+            ? (.ok, "None")
+            : (.ok, "\(count) held. macOS frees them when it needs space")
     }
 
     public static func uptime(from text: String, now: Date = Date()) -> (CheckStatus, String) {

@@ -34,4 +34,14 @@ struct DoctorChecksTests {
         #expect(DoctorChecks.storage(df(freeKB: 40_000)).0 == .critical)
         #expect(DoctorChecks.storage("").0 == .skipped)
     }
+
+    @Test func snapshotsAreCountedNeverAlarming() {
+        let none = "Snapshots for disk /:\n"
+        let two =
+            "Snapshots for disk /:\ncom.apple.TimeMachine.2026-12-01-1.local\ncom.apple.TimeMachine.2026-12-02-1.local\n"
+        #expect(DoctorChecks.snapshots(none) == (.ok, "None"))
+        #expect(DoctorChecks.snapshots(two).1.hasPrefix("2 held"))
+        #expect(DoctorChecks.snapshots(two).0 == .ok)
+        #expect(DoctorChecks.snapshots("").0 == .skipped)
+    }
 }

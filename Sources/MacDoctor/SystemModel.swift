@@ -382,6 +382,20 @@ final class SystemModel {
             urls += items
         }
 
+        // Xcode rebuilds these on the next build, but not while it is running and using them.
+        let xcodeRunning = NSWorkspace.shared.runningApplications.contains {
+            $0.bundleIdentifier == "com.apple.dt.Xcode"
+        }
+        if !xcodeRunning {
+            let derived = base.appendingPathComponent("Library/Developer/Xcode/DerivedData")
+            if let items = try? fileManager.contentsOfDirectory(
+                at: derived, includingPropertiesForKeys: nil)
+            {
+                urls += items
+            }
+            urls.append(base.appendingPathComponent("Library/Caches/com.apple.dt.Xcode"))
+        }
+
         var targets: [CleanTarget] = []
         for url in urls {
             let size = await Self.size(of: url)
