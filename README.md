@@ -71,9 +71,7 @@ MacDoctor is not sandboxed: it runs system tools (`df`, `du`, `vm_stat`,
 `sqlite3`, `networksetup`, `tccutil` and similar) and scans your disk. It
 has no network code and sends nothing anywhere. The two Homebrew
 checks run `brew`, which may use the network on its own. Actions that need
-administrator rights go through the standard macOS password prompt. If
-[Mole](https://github.com/tw93/Mole) is installed, MacDoctor can hand an app
-uninstall to it.
+administrator rights go through the standard macOS password prompt.
 
 ## Contributing
 

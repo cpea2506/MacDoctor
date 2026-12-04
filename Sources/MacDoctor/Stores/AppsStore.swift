@@ -2,7 +2,7 @@ import AppKit
 import MacDoctorCore
 import Observation
 
-/// Installed apps, and removing one: to the Trash by default, or through Mole when it is installed.
+/// Installed apps, and uninstalling one: the app and, if the user agrees, the files it keeps.
 @Observable
 @MainActor
 final class AppsStore {
@@ -18,10 +18,6 @@ final class AppsStore {
         scannedAt = Date()
     }
 
-    var moleInstalled: Bool {
-        AppRemoval.locateMole() != nil
-    }
-
     func canRemove(_ app: AppInfo) -> Bool {
         app.source != .builtIn
     }
@@ -30,8 +26,43 @@ final class AppsStore {
         NSWorkspace.shared.runningApplications.contains { $0.bundleURL?.path == app.path }
     }
 
-    /// Moves the app bundle to the Trash, which can be undone. Settings and caches stay behind.
-    func moveToTrash(_ app: AppInfo) async {
+    /// Another installed copy shares the bundle identifier, so both use the same settings and data.
+    private func hasOtherCopy(of bundleID: String, besides app: AppInfo) -> Bool {
+        NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID).contains {
+            $0.path != app.path && !$0.path.contains("/.Trash/")
+        }
+    }
+
+    /// What uninstalling the app would remove: the app first, then the files it keeps in ~/Library.
+    func plan(for app: AppInfo) async -> UninstallPlan {
+        var items = [FootprintItem(path: app.path, kind: "App", isExact: true, bytes: app.bytes)]
+        var keptNote: String?
+        if let bundleID = app.bundleID {
+            if hasOtherCopy(of: bundleID, besides: app) {
+                keptNote =
+                    "Another copy of \(app.name) is installed, so its settings and data stay."
+            } else {
+                for var item in AppFootprint.find(bundleID: bundleID, appName: app.name) {
+                    item.bytes = await FileSize.of(URL(fileURLWithPath: item.path))
+                    items.append(item)
+                }
+            }
+        }
+        var homebrewNote: String?
+        if app.source == .homebrew,
+            let token = AppScanner.caskToken(
+                forAppFile: URL(fileURLWithPath: app.path).lastPathComponent)
+        {
+            homebrewNote =
+                "Installed with Homebrew. Run brew uninstall --cask \(token) afterwards so Homebrew forgets it."
+        }
+        return UninstallPlan(app: app, items: items, keptNote: keptNote, homebrewNote: homebrewNote)
+    }
+
+    /// Moves the chosen items to the Trash, which can be undone. Launch agents are stopped first
+    /// so nothing restarts the app's helper while its files are being moved.
+    func uninstall(_ plan: UninstallPlan, paths: Set<String>) async {
+        let app = plan.app
         guard canRemove(app) else {
             return
         }
@@ -39,32 +70,38 @@ final class AppsStore {
             message = "Quit \(app.name) first, then try again."
             return
         }
-        let error = await Trash.recycle([app.path])
+        let chosen = plan.items.filter { paths.contains($0.path) || $0.path == app.path }
+        for agent in chosen where agent.kind == "Launch agent" {
+            _ = await CommandRunner.runChecked(
+                "/bin/launchctl", ["bootout", "gui/\(getuid())", agent.path], timeout: 10)
+        }
+        let error = await Trash.recycle(chosen.map(\.path))
         let wording = RemovalWording(
             .trash, subject: RemovalWording.subject(name: app.name, count: 1))
         if let error {
             message = wording.failure(error)
-        } else {
+        }
+        // A move can succeed for some items and fail for others, so look at the app itself.
+        if !FileManager.default.fileExists(atPath: app.path) {
             rows.removeAll { $0.id == app.id }
-            message = wording.done
+            if error == nil {
+                let extra = chosen.count - 1
+                message =
+                    extra > 0
+                    ? "\(wording.done) \(extra) related \(extra == 1 ? "item" : "items") went with it."
+                    : wording.done
+            }
         }
     }
+}
 
-    /// Opens Terminal on `mo uninstall`. Mole asks for its own confirmation and also removes
-    /// the app's leftover files, so it is shown to the user instead of run silently.
-    func uninstallWithMole(_ app: AppInfo) async {
-        guard canRemove(app), let mole = AppRemoval.locateMole() else {
-            return
-        }
-        let list = await CommandRunner.run(mole, ["uninstall", "--list"], timeout: 30)
-        let name =
-            AppRemoval.moleName(forAppAt: app.path, fromList: list)
-            ?? URL(fileURLWithPath: app.path).deletingPathExtension().lastPathComponent
-        let script = AppRemoval.terminalScript(running: AppRemoval.moleCommand(uninstallName: name))
-        let result = await CommandRunner.runChecked("/usr/bin/osascript", ["-e", script])
-        message =
-            result.exitStatus != 0
-            ? "Could not open Terminal. Allow MacDoctor to control Terminal in System Settings."
-            : "Mole is open in Terminal. Confirm there to finish."
-    }
+/// Everything an uninstall offers to move to the Trash, for the user to review first.
+struct UninstallPlan: Identifiable {
+    let app: AppInfo
+    var id: String { app.id }
+    /// The app first, then its files.
+    let items: [FootprintItem]
+    /// Why the app's files are not listed, when they are shared with another copy.
+    let keptNote: String?
+    let homebrewNote: String?
 }

@@ -13,6 +13,8 @@ struct AppsView: View {
     let store: AppsStore
     @State private var filter: AppFilter = .all
     @State private var selection: AppInfo.ID?
+    /// The uninstall under review, shown as a sheet.
+    @State private var plan: UninstallPlan?
     @State private var sortOrder = [KeyPathComparator(\AppInfo.bytes, order: .reverse)]
 
     private var items: [AppInfo] {
@@ -96,12 +98,7 @@ struct AppsView: View {
                         store.canRemove(app)
                     {
                         Divider()
-                        Button(wording(app).button) { Task { await store.moveToTrash(app) } }
-                        if store.moleInstalled {
-                            Button("Uninstall with Mole…") {
-                                Task { await store.uninstallWithMole(app) }
-                            }
-                        }
+                        Button(wording(app).button) { review(app) }
                     }
                 } primaryAction: { ids in
                     if let path = ids.first { revealInFinder(path) }
@@ -115,7 +112,7 @@ struct AppsView: View {
                     Spacer()
                     Text("\(store.rows.filter { $0.isUnused() }.count) unused 90d+")
                     Text("\(store.rows.filter { $0.arch == .intel }.count) Intel-only")
-                    removeButtons
+                    removeButton
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -131,10 +128,15 @@ struct AppsView: View {
                 showInFinder: selected.map { app in { revealInFinder(app.path) } },
                 destructiveTitle: selected.map { wording($0).button },
                 destructive: selected.flatMap { app in
-                    store.canRemove(app) ? { Task { await store.moveToTrash(app) } } : nil
+                    store.canRemove(app) ? { review(app) } : nil
                 })
         )
         .onChange(of: selection) { store.message = nil }
+        .sheet(item: $plan) { plan in
+            UninstallSheet(plan: plan, wording: wording(plan.app)) { paths in
+                Task { await store.uninstall(plan, paths: paths) }
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Show", selection: $filter) {
@@ -160,24 +162,21 @@ struct AppsView: View {
         }
     }
 
-    /// Acts on the selected app. Built-in apps are protected, so their buttons stay disabled.
-    private var removeButtons: some View {
-        HStack(spacing: 8) {
-            if store.moleInstalled {
-                Button("Uninstall with Mole…") {
-                    if let app = selected { Task { await store.uninstallWithMole(app) } }
-                }
-                .disabled(selected.map { !store.canRemove($0) } ?? true)
-                .help("Opens Mole in Terminal. It also removes the app's leftover files.")
-            }
-            Button(selected.map { wording($0).button } ?? "Move to Trash…") {
-                if let app = selected { Task { await store.moveToTrash(app) } }
-            }
-            .buttonStyle(.glassProminent)
-            .tint(.red)
-            .disabled(selected.map { !store.canRemove($0) } ?? true)
-            .help("Select an app to move it to the Trash. Built-in apps cannot be removed.")
+    /// Opens the review sheet. Built-in apps are protected, so their button stays disabled.
+    private var removeButton: some View {
+        Button(selected.map { wording($0).button } ?? "Move to Trash…") {
+            if let app = selected { review(app) }
         }
+        .buttonStyle(.glassProminent)
+        .tint(.red)
         .controlSize(.regular)
+        .disabled(selected.map { !store.canRemove($0) } ?? true)
+        .help(
+            "Select an app to review what moving it to the Trash removes. Built-in apps cannot be removed."
+        )
+    }
+
+    private func review(_ app: AppInfo) {
+        Task { plan = await store.plan(for: app) }
     }
 }
