@@ -20,6 +20,7 @@ struct SidebarView: View {
             }
             Section("Stale Data") {
                 sidebarRow(.wifi)
+                sidebarRow(.downloads)
             }
             if !model.permissionServices.isEmpty || model.permissionsAccessDenied {
                 Section("Privacy") {
