@@ -145,7 +145,6 @@ public struct DiskReport: Sendable {
     public var usedFraction: Double = 0
     public var bigFiles: [DiskItem] = []
     public var homeFolders: [DiskItem] = []
-    public var apps: [DiskItem] = []
 
     public init() {}
 }

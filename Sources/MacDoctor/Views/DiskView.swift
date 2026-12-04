@@ -5,7 +5,6 @@ import SwiftUI
 private enum DiskFilter: String, CaseIterable, Identifiable {
     case files = "Files"
     case folders = "Folders"
-    case apps = "Apps"
     case deep = "Deep"
 
     var id: String {
@@ -32,8 +31,6 @@ struct DiskView: View {
             return model.disk?.bigFiles ?? []
         case .folders:
             return model.disk?.homeFolders ?? []
-        case .apps:
-            return model.disk?.apps ?? []
         case .deep:
             return model.deepFolders
         }
@@ -148,7 +145,7 @@ struct DiskView: View {
                 title: filter == .deep ? "Deep analysis" : "No scan yet",
                 message: filter == .deep
                     ? "Looks inside your home folder and Library to find where space really goes."
-                    : "Reads volume usage, the largest home folders, big files, and installed apps.",
+                    : "Reads volume usage, the largest home folders and the big files.",
                 isScanning: false,
                 actionTitle: filter == .deep ? "Deep Analyze" : "Scan Now",
                 action: { Task { await scan() } }
@@ -264,8 +261,6 @@ struct DiskView: View {
             label = "files over 1 GB"
         case .folders:
             label = "home folders"
-        case .apps:
-            label = "apps"
         case .deep:
             label = "deep folders"
         }
@@ -273,7 +268,7 @@ struct DiskView: View {
         return HStack(spacing: 16) {
             Text(trail.isEmpty ? "\(tableItems.count) \(label)" : "\(children.count) items inside")
             Text(
-                filter == .files || filter == .apps
+                filter == .files
                     ? "Double-click to show in Finder"
                     : "Double-click a folder to open it")
             Spacer()

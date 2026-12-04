@@ -6,6 +6,16 @@ struct LeftoversView: View {
     let model: SystemModel
     @State private var selection: Set<LeftoverItem.ID> = []
     @State private var confirmTrash = false
+    /// Nil shows every kind.
+    @State private var kind: String?
+
+    private var kinds: [String] {
+        Array(Set(model.leftovers.map(\.kind))).sorted()
+    }
+
+    private var shown: [LeftoverItem] {
+        model.leftovers.filter { kind == nil || $0.kind == kind }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -19,7 +29,7 @@ struct LeftoversView: View {
                     actionTitle: "Scan for Leftovers",
                     action: { Task { await model.scanLeftovers() } })
             } else {
-                Table(model.leftovers, selection: $selection) {
+                Table(shown, selection: $selection) {
                     TableColumn("Item") { item in
                         HStack(spacing: 6) {
                             FileIconView(path: item.path, size: 16)
@@ -37,7 +47,7 @@ struct LeftoversView: View {
                 }
                 .tableStyle(.inset(alternatesRowBackgrounds: true))
                 .overlay {
-                    if model.leftovers.isEmpty {
+                    if shown.isEmpty {
                         ContentUnavailableView("No leftovers found", systemImage: "checkmark.seal")
                     }
                 }
@@ -53,6 +63,16 @@ struct LeftoversView: View {
         }
         .navigationTitle("Leftovers")
         .toolbar {
+            if model.leftoversScannedAt != nil, kinds.count > 1 {
+                ToolbarItem(placement: .principal) {
+                    Picker("Kind", selection: $kind) {
+                        Text("All kinds").tag(String?.none)
+                        ForEach(kinds, id: \.self) { Text($0).tag(String?.some($0)) }
+                    }
+                    .pickerStyle(.menu)
+                    .fixedSize()
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     Task { await model.scanLeftovers() }
@@ -85,9 +105,9 @@ struct LeftoversView: View {
     }
 
     private var bar: some View {
-        let total = model.leftovers.reduce(0) { $0 + $1.bytes }
+        let total = shown.reduce(0) { $0 + $1.bytes }
         return HStack(spacing: 16) {
-            Text("\(model.leftovers.count) items · \(formatBytes(total))")
+            Text("\(shown.count) items · \(formatBytes(total))")
                 .font(.callout.weight(.medium))
                 .monospacedDigit()
             Text(model.leftoversMessage ?? "Select items, or press ⌘A for all of them.")

@@ -1,10 +1,40 @@
 import MacDoctorCore
 import SwiftUI
 
+private enum StartupFilter: String, CaseIterable, Identifiable {
+    case all = "All"
+    case loginItems = "Login items"
+    case agents = "Agents"
+    case system = "System-wide"
+    case missing = "Missing"
+
+    var id: String { rawValue }
+
+    func includes(_ item: StartupItem) -> Bool {
+        switch self {
+        case .all:
+            return true
+        case .loginItems:
+            return item.scope == "Login Item"
+        case .agents:
+            return item.scope == "User Agent"
+        case .system:
+            return item.needsAdmin
+        case .missing:
+            return item.status == .missing
+        }
+    }
+}
+
 struct StartupView: View {
     let model: SystemModel
+    @State private var filter: StartupFilter = .all
     @State private var selection: StartupItem.ID?
     @State private var pendingRemoval: StartupItem?
+
+    private var shown: [StartupItem] {
+        model.startup.filter(filter.includes)
+    }
 
     private var selected: StartupItem? {
         model.startup.first { $0.id == selection }
@@ -52,7 +82,7 @@ struct StartupView: View {
                 ProgressView("Reading startup items…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Table(model.startup, selection: $selection) {
+                Table(shown, selection: $selection) {
                     TableColumn("Item") { item in
                         VStack(alignment: .leading) {
                             Text(item.label).lineLimit(1)
@@ -70,6 +100,11 @@ struct StartupView: View {
                     .width(120)
                 }
                 .tableStyle(.inset(alternatesRowBackgrounds: true))
+                .overlay {
+                    if shown.isEmpty {
+                        ContentUnavailableView("Nothing here", systemImage: "power")
+                    }
+                }
                 .contextMenu(forSelectionType: StartupItem.ID.self) { ids in
                     if let item = model.startup.first(where: { $0.id == ids.first }) {
                         if item.scope != "Login Item" {
@@ -82,6 +117,16 @@ struct StartupView: View {
             }
         }
         .navigationTitle("Startup")
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("Show", selection: $filter) {
+                    ForEach(StartupFilter.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
+        }
         // Reading a few plists is instant, so the list refreshes itself whenever the page opens.
         .task { await model.scanStartup() }
         .confirmationDialog(
