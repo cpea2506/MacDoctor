@@ -11,6 +11,7 @@
 		019B14D83AD481A12A0FC422 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22E1E72CC72E916DAF99B6 /* SidebarView.swift */; };
 		025E35F50DBBA1CB3C30E1D8 /* StartupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E10E353CC5A560CFB285071 /* StartupView.swift */; };
 		04DCCCF44CEFBDD9766B5E9E /* ProcessGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C60AF49AFD9CDBDD1E3E46B /* ProcessGuard.swift */; };
+		04F9529058B3A55B283E74FA /* WiFiNetworksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F926AEA0769FD54A2EF5352 /* WiFiNetworksView.swift */; };
 		0AA144EE0BC229B2A613C217 /* PageActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4882CED86132608C451EE53F /* PageActions.swift */; };
 		0F03D722C2949FF7D7211E39 /* AppScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C905AD166D97352C209A75E8 /* AppScanner.swift */; };
 		176967DC5C44A89107F07098 /* Sparkline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A29643E3FAEC3509B6C8A9F /* Sparkline.swift */; };
@@ -28,6 +29,7 @@
 		39067EFEC6AE37FC6D7FFAA1 /* NudgeTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A30EE327B7826AF0804269C /* NudgeTracker.swift */; };
 		3B28A227DC39FE160D3CB84E /* MacDoctorCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 4D92C0891A71DC37AAE3798C /* MacDoctorCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		406BAACDAB85C0F18FB69BD2 /* MacDoctorCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D92C0891A71DC37AAE3798C /* MacDoctorCore.framework */; };
+		43224ABF453199FB82000461 /* SystemModel+WiFi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF51FB9E2C27A8150D53E88 /* SystemModel+WiFi.swift */; };
 		4691FAFB022A5C3E2E95642C /* CheckAttentionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3F28CE04154B128607F831 /* CheckAttentionRow.swift */; };
 		4C38FA52502053578135D05B /* PageCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8516EF2E312A9AF40EED38D /* PageCommands.swift */; };
 		516452C4FCC0918A9883050D /* SystemModel+Permissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 843CD2604994267380D3B903 /* SystemModel+Permissions.swift */; };
@@ -37,6 +39,7 @@
 		5CF3E85654ED57D60226EDCE /* NudgeDelivery.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC2DBE4C4323D37599CADAA9 /* NudgeDelivery.swift */; };
 		5DEFA932A2E47E2D79722DC3 /* StartupItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B985196A9EA377D01C9F0F /* StartupItems.swift */; };
 		6317C7CAF168603B183707A0 /* AppRemoval.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC9FBCF5D2F9A52EC5907A2 /* AppRemoval.swift */; };
+		679EE7FB8AC56BE24273FA4B /* WiFiNetworksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AA36423FE6CD0D7A75B2355 /* WiFiNetworksTests.swift */; };
 		69EDAED7BA953893144F1954 /* ChecksOverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AEA9BCBE5C1591384C5FD79 /* ChecksOverviewView.swift */; };
 		6C361C35F4ACF9674985A968 /* CommandRunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EC5F3389D8A352FDE44980A /* CommandRunnerTests.swift */; };
 		6E8F76B8DF910098E5B7F31C /* ProcessNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100D73561F0B6D55B57D798F /* ProcessNotes.swift */; };
@@ -71,6 +74,7 @@
 		E7D771326FF9B291B301C17A /* GlassBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58B31D33305FEE5997A8AAA /* GlassBar.swift */; };
 		EE28CA62517FBFA0426A3EB3 /* MacDoctorCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D92C0891A71DC37AAE3798C /* MacDoctorCore.framework */; };
 		F0BAE5AA5B303981331570BF /* RemovalWordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52E132BB9BD3BDEEAC22D10C /* RemovalWordingTests.swift */; };
+		F1E92B7AE506F233B8614F69 /* WiFiNetworks.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00D240ED539DDB6627281A /* WiFiNetworks.swift */; };
 		F5D83A72A7AD56AF1BB5AA78 /* DoctorChecksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48B860B471DC570AE06AF0B4 /* DoctorChecksTests.swift */; };
 		FC414C8A3D99FBA4C4FBC818 /* SystemModel+AppActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6F5A3A96DE31177FE92500C /* SystemModel+AppActions.swift */; };
 /* End PBXBuildFile section */
@@ -124,6 +128,8 @@
 		141DCAB97CAD0594D110B5D1 /* AppScannerAndStartupItemsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppScannerAndStartupItemsTests.swift; sourceTree = "<group>"; };
 		1AEA9BCBE5C1591384C5FD79 /* ChecksOverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecksOverviewView.swift; sourceTree = "<group>"; };
 		1B5DF651DA3BA0D54EA63F4B /* MenuBarHeavyProcessRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarHeavyProcessRow.swift; sourceTree = "<group>"; };
+		1CF51FB9E2C27A8150D53E88 /* SystemModel+WiFi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SystemModel+WiFi.swift"; sourceTree = "<group>"; };
+		1F926AEA0769FD54A2EF5352 /* WiFiNetworksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiNetworksView.swift; sourceTree = "<group>"; };
 		21964ECAE992C084555266C6 /* Leftovers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Leftovers.swift; sourceTree = "<group>"; };
 		23066B1F8E07A4FF85B22027 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		267B250FEC87648AEC84D61C /* SidebarSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSelection.swift; sourceTree = "<group>"; };
@@ -138,6 +144,7 @@
 		4E10E353CC5A560CFB285071 /* StartupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupView.swift; sourceTree = "<group>"; };
 		52E132BB9BD3BDEEAC22D10C /* RemovalWordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemovalWordingTests.swift; sourceTree = "<group>"; };
 		593814ED2B91BDEF9B339127 /* StorageBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageBanner.swift; sourceTree = "<group>"; };
+		5AA36423FE6CD0D7A75B2355 /* WiFiNetworksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiNetworksTests.swift; sourceTree = "<group>"; };
 		5B91D37E55FAD214C1C0DD6E /* ProcessNotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessNotesTests.swift; sourceTree = "<group>"; };
 		6E1DC0BB74AAD957D6A1CE72 /* CommandRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandRunner.swift; sourceTree = "<group>"; };
 		6F58C4D5AC1C95665A609260 /* MenuBarLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarLogicTests.swift; sourceTree = "<group>"; };
@@ -176,6 +183,7 @@
 		D79932786DB7DF680E53E1C3 /* AppsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppsView.swift; sourceTree = "<group>"; };
 		D96AF8BED3C01C1AF7CF5537 /* SystemParsersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemParsersTests.swift; sourceTree = "<group>"; };
 		DA0DFB78B8BD80927F69E650 /* FileIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileIconView.swift; sourceTree = "<group>"; };
+		DD00D240ED539DDB6627281A /* WiFiNetworks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiNetworks.swift; sourceTree = "<group>"; };
 		E664B3FDCFF5B33300897287 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		EC2DBE4C4323D37599CADAA9 /* NudgeDelivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NudgeDelivery.swift; sourceTree = "<group>"; };
 		EDC2EB9BAC31F912EE62E94C /* PermissionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionListView.swift; sourceTree = "<group>"; };
@@ -256,6 +264,7 @@
 				4E10E353CC5A560CFB285071 /* StartupView.swift */,
 				8C47094B59182BCF2BFB02F4 /* StatusColors.swift */,
 				593814ED2B91BDEF9B339127 /* StorageBanner.swift */,
+				1F926AEA0769FD54A2EF5352 /* WiFiNetworksView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -271,6 +280,7 @@
 				A4B462B032AED385FD1F0EF6 /* SystemModel+Leftovers.swift */,
 				843CD2604994267380D3B903 /* SystemModel+Permissions.swift */,
 				9D0D0DE100E0101DAA650530 /* SystemModel+QuickActions.swift */,
+				1CF51FB9E2C27A8150D53E88 /* SystemModel+WiFi.swift */,
 				77C4F2549CE872A05FDAB152 /* Views */,
 			);
 			name = MacDoctor;
@@ -295,6 +305,7 @@
 				401E22516F5E3EAAF473E61C /* RemovalWording.swift */,
 				F6B985196A9EA377D01C9F0F /* StartupItems.swift */,
 				79FC244B977D424914A459E0 /* SystemParsers.swift */,
+				DD00D240ED539DDB6627281A /* WiFiNetworks.swift */,
 			);
 			name = MacDoctorCore;
 			path = Sources/MacDoctorCore;
@@ -314,6 +325,7 @@
 				5B91D37E55FAD214C1C0DD6E /* ProcessNotesTests.swift */,
 				52E132BB9BD3BDEEAC22D10C /* RemovalWordingTests.swift */,
 				D96AF8BED3C01C1AF7CF5537 /* SystemParsersTests.swift */,
+				5AA36423FE6CD0D7A75B2355 /* WiFiNetworksTests.swift */,
 			);
 			name = MacDoctorCoreTests;
 			path = Tests/MacDoctorCoreTests;
@@ -461,7 +473,9 @@
 				9F352457394D3F4DE243A915 /* SystemModel+Leftovers.swift in Sources */,
 				516452C4FCC0918A9883050D /* SystemModel+Permissions.swift in Sources */,
 				74136DEAE595158588699316 /* SystemModel+QuickActions.swift in Sources */,
+				43224ABF453199FB82000461 /* SystemModel+WiFi.swift in Sources */,
 				CE1315F5A1878449B9592B8A /* SystemModel.swift in Sources */,
+				04F9529058B3A55B283E74FA /* WiFiNetworksView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -480,6 +494,7 @@
 				91C07F9CEB62E5C8E5ADF4B0 /* ProcessNotesTests.swift in Sources */,
 				F0BAE5AA5B303981331570BF /* RemovalWordingTests.swift in Sources */,
 				D6835AEF2445F3B4A5633CB9 /* SystemParsersTests.swift in Sources */,
+				679EE7FB8AC56BE24273FA4B /* WiFiNetworksTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -502,6 +517,7 @@
 				8E478D850741DD92BFEE21BD /* RemovalWording.swift in Sources */,
 				5DEFA932A2E47E2D79722DC3 /* StartupItems.swift in Sources */,
 				8D287A010011B318B6297282 /* SystemParsers.swift in Sources */,
+				F1E92B7AE506F233B8614F69 /* WiFiNetworks.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

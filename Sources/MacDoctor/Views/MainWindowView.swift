@@ -15,6 +15,8 @@ struct MainWindowView: View {
             AppsView(model: model)
         case .screen(.leftovers):
             LeftoversView(model: model)
+        case .screen(.wifi):
+            WiFiNetworksView(model: model)
         case .screen(.startup):
             StartupView(model: model)
         case .screen(.doctors):

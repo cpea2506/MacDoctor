@@ -7,6 +7,7 @@ enum MainScreen: String, CaseIterable, Identifiable {
     case apps = "Apps"
     case leftovers = "Leftovers"
     case startup = "Startup"
+    case wifi = "Wi-Fi Networks"
     case doctors = "Overview"
 
     var id: String {
@@ -27,6 +28,8 @@ enum MainScreen: String, CaseIterable, Identifiable {
             return "tray.full"
         case .startup:
             return "power"
+        case .wifi:
+            return "wifi"
         case .doctors:
             return "stethoscope"
         }

@@ -12,6 +12,13 @@ final class SystemModel {
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
     var isScanningDisk = false
+    /// Wi-Fi networks this Mac remembers, and which one it is connected to now.
+    var wifiNetworks: [String] = []
+    var wifiConnected: String?
+    var wifiDevice: String?
+    var wifiLoaded = false
+    var isLoadingWiFi = false
+    var wifiMessage: String?
     /// Space on the startup disk. Refreshed every half minute and on re-focus: a cheap volume read.
     var storage: StorageInfo?
     /// Privacy permissions from the TCC database, and whether MacDoctor was allowed to read it.
