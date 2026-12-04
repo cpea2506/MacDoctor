@@ -30,8 +30,6 @@ final class HealthStore {
 
     private var lastPageSample: (pages: Int, at: Date)?
 
-    // MARK: - Monitoring
-
     /// Samples health for the whole app, not for one window: the menu bar needs it with every window
     /// closed. Fast while something live is on screen, slow while only the menu bar icon shows,
     /// and paused when nothing needs it.
@@ -62,89 +60,131 @@ final class HealthStore {
         return menuBarShown ? 10 : nil
     }
 
+    /// One health sample: read the system, publish the result, then react to it.
     func refreshHealth() async {
-        async let vmOut = CommandRunner.run("/usr/bin/vm_stat", [])
-        async let sysOut = CommandRunner.run(
-            "/usr/sbin/sysctl",
-            [
-                "-n", "vm.loadavg", "vm.swapusage", "hw.pagesize",
-                "kern.memorystatus_vm_pressure_level", "kern.boottime",
-            ])
-        async let psOut = CommandRunner.run("/bin/ps", ["-Ao", "pid,uid,%cpu,rss,comm"])
-
-        let vmText = await vmOut
-        let sysLines = (await sysOut).split(separator: "\n", omittingEmptySubsequences: false)
-        let loadText = sysLines.first.map(String.init) ?? ""
-        let swapText = sysLines.count > 1 ? String(sysLines[1]) : ""
-        func line(_ index: Int) -> String {
-            sysLines.indices.contains(index) ? String(sysLines[index]) : ""
-        }
-        let pageSize = Int(line(2).trimmingCharacters(in: .whitespaces)) ?? 16_384
-        let processes = SystemParsers.processes(from: await psOut)
-
-        var snapshot = HealthSnapshot()
-        snapshot.loadAverage = SystemParsers.loadAverage(from: loadText)
-        snapshot.cpuCount = ProcessInfo.processInfo.activeProcessorCount
-        snapshot.pressure = SystemParsers.memoryPressure(from: line(3))
-        snapshot.thermal =
-            ThermalLevel(rawValue: ProcessInfo.processInfo.thermalState.rawValue) ?? .nominal
-        snapshot.lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
-        let uptime = DoctorChecks.uptime(from: line(4))
-        snapshot.uptimeSummary = uptime.0 == .skipped ? nil : uptime.1
-        snapshot.restartSuggested = uptime.0 == .warn
-        snapshot.diskFreeFraction = DiskStore.diskFreeFraction()
-        snapshot.freeMB = SystemParsers.megabytes(
-            SystemParsers.value(after: "Pages free:", in: vmText),
-            pageSize: pageSize
-        )
-        snapshot.compressorMB = SystemParsers.megabytes(
-            SystemParsers.value(after: "occupied by compressor:", in: vmText),
-            pageSize: pageSize
-        )
-        snapshot.wiredMB = SystemParsers.megabytes(
-            SystemParsers.value(after: "Pages wired down:", in: vmText),
-            pageSize: pageSize
-        )
-        (snapshot.swapTotalMB, snapshot.swapUsedMB) = SystemParsers.swap(from: swapText)
-        snapshot.topCPU = Array(processes.sorted { $0.cpu > $1.cpu }.prefix(8))
-        snapshot.topMem = Array(processes.sorted { $0.rssKB > $1.rssKB }.prefix(8))
-        snapshot.suggestion =
-            snapshot.topMem.first {
-                ProcessGuard.canQuit(
-                    $0, currentUID: getuid(), ownPID: ProcessInfo.processInfo.processIdentifier)
-            }?.shortName
-
-        // Page-in rate comes from the delta since the previous sample, so no sleep is needed.
-        let pages = SystemParsers.value(after: "Pageins:", in: vmText)
+        let readings = await Self.readSystem()
         let now = Date()
-        if let last = lastPageSample, now > last.at {
-            let elapsed = now.timeIntervalSince(last.at)
-            snapshot.pageInsPerSec = max(0, Int(Double(pages - last.pages) / elapsed))
-        }
-        lastPageSample = (pages, now)
+        var snapshot = Self.makeSnapshot(from: readings)
+        snapshot.pageInsPerSec = pageInRate(vmStat: readings.vmStat, now: now)
 
         self.snapshot = snapshot
         lastUpdated = now
+        postNudgesIfEnabled(for: snapshot, now: now)
+        recordPageIns(snapshot.pageInsPerSec)
+    }
 
-        if UserDefaults.standard.bool(forKey: "nudges") {
-            for nudge in nudgeTracker.evaluate(snapshot, now: now) {
-                NudgeDelivery.post(nudge)
+    /// The values `sysctl` is asked for, in the order it prints them.
+    private enum SysctlKey: Int, CaseIterable {
+        case loadAverage, swapUsage, pageSize, memoryPressure, bootTime
+
+        var name: String {
+            switch self {
+            case .loadAverage: "vm.loadavg"
+            case .swapUsage: "vm.swapusage"
+            case .pageSize: "hw.pagesize"
+            case .memoryPressure: "kern.memorystatus_vm_pressure_level"
+            case .bootTime: "kern.boottime"
             }
         }
+    }
 
-        pageInHistory.append(Double(snapshot.pageInsPerSec))
+    /// What the system tools printed, before any of it is interpreted.
+    private struct Readings {
+        let vmStat: String
+        let sysctlLines: [String]
+        let processes: [ProcessSample]
+
+        func sysctl(_ key: SysctlKey) -> String {
+            sysctlLines.indices.contains(key.rawValue) ? sysctlLines[key.rawValue] : ""
+        }
+    }
+
+    /// Runs the three tools at the same time.
+    private static func readSystem() async -> Readings {
+        async let vmStat = CommandRunner.run("/usr/bin/vm_stat", [])
+        async let sysctl = CommandRunner.run(
+            "/usr/sbin/sysctl", ["-n"] + SysctlKey.allCases.map(\.name))
+        async let ps = CommandRunner.run("/bin/ps", ["-Ao", "pid,uid,%cpu,rss,comm"])
+
+        return Readings(
+            vmStat: await vmStat,
+            sysctlLines: (await sysctl).split(separator: "\n", omittingEmptySubsequences: false)
+                .map(String.init),
+            processes: SystemParsers.processes(from: await ps))
+    }
+
+    /// Everything except the page-in rate, which needs the previous sample.
+    private static func makeSnapshot(from readings: Readings) -> HealthSnapshot {
+        let info = ProcessInfo.processInfo
+        let vmStat = readings.vmStat
+        let pageSize =
+            Int(readings.sysctl(.pageSize).trimmingCharacters(in: .whitespaces)) ?? 16_384
+        func megabytes(after label: String) -> Int {
+            SystemParsers.megabytes(
+                SystemParsers.value(after: label, in: vmStat), pageSize: pageSize)
+        }
+
+        var snapshot = HealthSnapshot()
+        snapshot.loadAverage = SystemParsers.loadAverage(from: readings.sysctl(.loadAverage))
+        snapshot.cpuCount = info.activeProcessorCount
+        snapshot.pressure = SystemParsers.memoryPressure(from: readings.sysctl(.memoryPressure))
+        snapshot.thermal = ThermalLevel(rawValue: info.thermalState.rawValue) ?? .nominal
+        snapshot.lowPowerMode = info.isLowPowerModeEnabled
+        snapshot.diskFreeFraction = DiskStore.diskFreeFraction()
+
+        let (uptimeStatus, uptimeText) = DoctorChecks.uptime(from: readings.sysctl(.bootTime))
+        snapshot.uptimeSummary = uptimeStatus == .skipped ? nil : uptimeText
+        snapshot.restartSuggested = uptimeStatus == .warn
+
+        snapshot.freeMB = megabytes(after: "Pages free:")
+        snapshot.compressorMB = megabytes(after: "occupied by compressor:")
+        snapshot.wiredMB = megabytes(after: "Pages wired down:")
+        (snapshot.swapTotalMB, snapshot.swapUsedMB) = SystemParsers.swap(
+            from: readings.sysctl(.swapUsage))
+
+        snapshot.topCPU = Array(readings.processes.sorted { $0.cpu > $1.cpu }.prefix(8))
+        snapshot.topMem = Array(readings.processes.sorted { $0.rssKB > $1.rssKB }.prefix(8))
+        // The advice names the biggest memory user the user could actually close.
+        snapshot.suggestion = snapshot.topMem.first { Self.canQuit($0) }?.shortName
+        return snapshot
+    }
+
+    /// Page-ins per second since the previous sample, so no sleep is needed to measure it.
+    private func pageInRate(vmStat: String, now: Date) -> Int {
+        let pages = SystemParsers.value(after: "Pageins:", in: vmStat)
+        defer { lastPageSample = (pages, now) }
+        guard let last = lastPageSample, now > last.at else {
+            return 0
+        }
+        let elapsed = now.timeIntervalSince(last.at)
+        return max(0, Int(Double(pages - last.pages) / elapsed))
+    }
+
+    private func postNudgesIfEnabled(for snapshot: HealthSnapshot, now: Date) {
+        guard UserDefaults.standard.bool(forKey: "nudges") else {
+            return
+        }
+        for nudge in nudgeTracker.evaluate(snapshot, now: now) {
+            NudgeDelivery.post(nudge)
+        }
+    }
+
+    /// Keeps the last 60 samples for the sparkline.
+    private func recordPageIns(_ rate: Int) {
+        pageInHistory.append(Double(rate))
         if pageInHistory.count > 60 {
             pageInHistory.removeFirst(pageInHistory.count - 60)
         }
     }
-    func canQuit(_ sample: ProcessSample) -> Bool {
+
+    static func canQuit(_ sample: ProcessSample) -> Bool {
         ProcessGuard.canQuit(
             sample, currentUID: getuid(), ownPID: ProcessInfo.processInfo.processIdentifier)
     }
 
     /// Asks the app to quit first. Force Quit is offered only after this.
     func quit(_ sample: ProcessSample) {
-        guard canQuit(sample) else {
+        guard Self.canQuit(sample) else {
             return
         }
         quitRequested.insert(sample.id)
@@ -157,7 +197,7 @@ final class HealthStore {
     }
 
     func forceQuit(_ sample: ProcessSample) {
-        guard canQuit(sample) else {
+        guard Self.canQuit(sample) else {
             return
         }
         quitRequested.remove(sample.id)
