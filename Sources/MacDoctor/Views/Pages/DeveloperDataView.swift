@@ -75,7 +75,7 @@ struct DeveloperDataView: View {
                         [DeveloperDataKind.deviceSupport, .archives, .buildFolders, .backups],
                         id: \.self
                     ) {
-                        Text($0.rawValue).tag(DeveloperDataKind?.some($0))
+                        Text($0.shortName).tag(DeveloperDataKind?.some($0))
                     }
                 }
                 .pickerStyle(.segmented)
@@ -168,5 +168,17 @@ struct DeveloperDataView: View {
                 .disabled(removable.isEmpty)
         }
         .glassBar()
+    }
+}
+
+extension DeveloperDataKind {
+    /// Short enough for five segments in the toolbar at the minimum window width.
+    fileprivate var shortName: String {
+        switch self {
+        case .deviceSupport: "Devices"
+        case .buildFolders: "Builds"
+        case .backups: "Backups"
+        default: rawValue
+        }
     }
 }
