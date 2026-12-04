@@ -120,9 +120,7 @@ struct PermissionListView: View {
         .contextMenu(forSelectionType: PermissionRow.ID.self) { ids in
             if let row = rows.first(where: { $0.id == ids.first }) {
                 ShowInFinderButton(
-                    path: finderPath(row),
-                    reason: row.status == .notFound
-                        ? "this app is no longer on this Mac" : "no file for this entry")
+                    path: finderPath(row))
             }
         }
         .overlay {

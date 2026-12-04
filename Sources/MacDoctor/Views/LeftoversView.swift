@@ -75,10 +75,11 @@ struct LeftoversView: View {
             if model.leftoversScannedAt != nil, kinds.count > 1 {
                 ToolbarItem(placement: .principal) {
                     Picker("Kind", selection: $kind) {
-                        Text("All kinds").tag(String?.none)
+                        Text("All").tag(String?.none)
                         ForEach(kinds, id: \.self) { Text($0).tag(String?.some($0)) }
                     }
-                    .pickerStyle(.menu)
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                     .fixedSize()
                 }
             }

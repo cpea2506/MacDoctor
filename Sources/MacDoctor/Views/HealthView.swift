@@ -190,7 +190,7 @@ struct HealthView: View {
         .contextMenu(forSelectionType: ProcessSample.ID.self) { ids in
             if let sample = rows.first(where: { $0.id == ids.first }) {
                 ShowInFinderButton(
-                    path: sample.name, reason: "no file: part of macOS itself")
+                    path: sample.name)
             }
         }
     }
