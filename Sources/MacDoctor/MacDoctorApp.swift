@@ -65,86 +65,109 @@ enum SidebarItem: Hashable {
 struct ContentView: View {
     @State private var doctor = Doctor()
     @State private var selection: SidebarItem? = .screen(.health)
-    @Environment(\.scenePhase) private var scenePhase
 
-    /// Poll only while the Health tab is on screen and the app is not hidden.
-    private var isMonitoring: Bool {
-        selection == .screen(.health) && scenePhase != .background
+    @ViewBuilder private var detailContent: some View {
+        switch selection {
+        case .screen(.disk):
+            DiskView(doctor: doctor)
+        case .screen(.clean):
+            CleanView(doctor: doctor)
+        case .screen(.apps):
+            AppsView(doctor: doctor)
+        case .screen(.startup):
+            StartupView(doctor: doctor)
+        case .screen(.doctors):
+            DoctorsView(doctor: doctor)
+        case .check(let id):
+            if let check = DoctorChecks.all.first(where: { $0.id == id }) {
+                CheckDetailView(doctor: doctor, check: check)
+            }
+        default:
+            HealthView(doctor: doctor)
+        }
     }
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $selection) {
-                Section("Monitor") {
-                    sidebarRow(.health)
-                    sidebarRow(.disk)
-                    sidebarRow(.clean)
-                }
-                Section("Inventory") {
-                    sidebarRow(.apps)
-                    sidebarRow(.startup)
-                }
-                Section("Doctors") {
-                    sidebarRow(.doctors)
-                }
-                ForEach(["Security", "Software", "Hardware"], id: \.self) { group in
-                    Section(group) {
-                        ForEach(DoctorChecks.all.filter { $0.section == group }, id: \.id) { check in
-                            CheckSidebarRow(check: check, result: doctor.checks.first { $0.id == check.id })
-                                .tag(SidebarItem.check(check.id))
-                        }
-                    }
-                }
-            }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 230)
-            .listStyle(.sidebar)
-            .navigationTitle("MacDoctor")
+            SidebarView(doctor: doctor, selection: $selection)
+                .navigationSplitViewColumnWidth(min: 200, ideal: 230)
+                .navigationTitle("MacDoctor")
         } detail: {
-            Group {
-                switch selection {
-                case .screen(.disk):
-                    DiskView(doctor: doctor)
-                case .screen(.clean):
-                    CleanView(doctor: doctor)
-                case .screen(.apps):
-                    AppsView(doctor: doctor)
-                case .screen(.startup):
-                    StartupView(doctor: doctor)
-                case .screen(.doctors):
-                    DoctorsView(doctor: doctor)
-                case .check(let id):
-                    if let check = DoctorChecks.all.first(where: { $0.id == id }) {
-                        CheckDetailView(doctor: doctor, check: check)
-                    }
-                default:
-                    HealthView(doctor: doctor)
-                }
-            }
-            // Pinned to the top of the content column only, never over the sidebar.
-            .safeAreaInset(edge: .top, spacing: 0) {
+            // Stacked above the content, never over it, and only in the content column.
+            VStack(spacing: 0) {
                 if !doctor.hasFullDiskAccess {
                     FullAccessBanner(doctor: doctor)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
                 }
+                detailContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            // Anchor to the top edge even when the page below is empty or short.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .navigationSplitViewStyle(.balanced)
         .frame(minWidth: WindowLayout.minSize.width, minHeight: WindowLayout.minSize.height)
-        .task(id: isMonitoring) {
-            guard isMonitoring else {
-                return
+        .background(HealthMonitor(doctor: doctor, isHealthSelected: selection == .screen(.health)))
+    }
+}
+
+/// Polls health while the Health screen is showing. It owns `scenePhase` on purpose: reading it in
+/// ContentView re-rendered the whole sidebar on every focus change, which made the icons blink.
+private struct HealthMonitor: View {
+    let doctor: Doctor
+    let isHealthSelected: Bool
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .task(id: isHealthSelected && scenePhase != .background) {
+                guard isHealthSelected && scenePhase != .background else {
+                    return
+                }
+                doctor.checkFullDiskAccess()
+                while !Task.isCancelled {
+                    await doctor.refreshHealth()
+                    try? await Task.sleep(for: .seconds(doctor.refreshInterval))
+                }
             }
-            doctor.checkFullDiskAccess()
-            while !Task.isCancelled {
-                await doctor.refreshHealth()
-                try? await Task.sleep(for: .seconds(doctor.refreshInterval))
+            // Re-check after the user comes back from System Settings.
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                doctor.checkFullDiskAccess()
+            }
+    }
+}
+
+/// The sidebar is its own view so it only redraws when the doctor results or the selection change.
+private struct SidebarView: View {
+    let doctor: Doctor
+    @Binding var selection: SidebarItem?
+
+    var body: some View {
+        List(selection: $selection) {
+            Section("Monitor") {
+                sidebarRow(.health)
+                sidebarRow(.disk)
+                sidebarRow(.clean)
+            }
+            Section("Inventory") {
+                sidebarRow(.apps)
+                sidebarRow(.startup)
+            }
+            Section("Doctors") {
+                sidebarRow(.doctors)
+            }
+            ForEach(["Security", "Software", "Hardware"], id: \.self) { group in
+                Section(group) {
+                    ForEach(DoctorChecks.all.filter { $0.section == group }, id: \.id) { check in
+                        CheckSidebarRow(check: check, result: doctor.checks.first { $0.id == check.id })
+                            .tag(SidebarItem.check(check.id))
+                    }
+                }
             }
         }
-        // Re-check after the user comes back from System Settings.
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            doctor.checkFullDiskAccess()
-        }
+        .listStyle(.sidebar)
     }
 }
 
