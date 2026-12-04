@@ -55,12 +55,13 @@ struct DeveloperDataTests {
         #expect(DeveloperData.backupDetail(infoPlist: [:]).name == "Unknown device")
     }
 
-    @Test func onlyDeviceSupportAndArchivesGoToTheTrash() {
+    @Test func deviceSupportArchivesAndBuildFoldersGoToTheTrash() {
         func item(_ kind: DeveloperDataKind) -> DeveloperItem {
             DeveloperItem(path: "/x", kind: kind, bytes: 1, modified: nil, detail: nil)
         }
         #expect(item(.deviceSupport).movesToTrash)
         #expect(item(.archives).movesToTrash)
+        #expect(item(.buildFolders).movesToTrash)
         #expect(!item(.simulators).movesToTrash)
         #expect(!item(.backups).movesToTrash)
     }

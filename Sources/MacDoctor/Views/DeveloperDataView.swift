@@ -59,7 +59,10 @@ struct DeveloperDataView: View {
             ToolbarItem(placement: .principal) {
                 Picker("Kind", selection: $kind) {
                     Text("All").tag(DeveloperDataKind?.none)
-                    ForEach([DeveloperDataKind.deviceSupport, .archives, .backups], id: \.self) {
+                    ForEach(
+                        [DeveloperDataKind.deviceSupport, .archives, .buildFolders, .backups],
+                        id: \.self
+                    ) {
                         Text($0.rawValue).tag(DeveloperDataKind?.some($0))
                     }
                 }
@@ -92,7 +95,7 @@ struct DeveloperDataView: View {
         } message: {
             Text(
                 wording.message(
-                    "Xcode downloads device support again when you reconnect a device, but it also keeps symbols that crash reports can use. Archives may hold builds you never released."
+                    "Xcode downloads device support again when you reconnect a device, but it also keeps symbols that crash reports can use. Archives may hold builds you never released. Build folders come back with an install or a build."
                 ))
         }
         .confirmationDialog(

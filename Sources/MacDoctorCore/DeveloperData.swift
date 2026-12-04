@@ -3,6 +3,7 @@ import Foundation
 public enum DeveloperDataKind: String, CaseIterable, Sendable {
     case deviceSupport = "Device support"
     case archives = "Archives"
+    case buildFolders = "Build folders"
     case simulators = "Simulators"
     case backups = "iPhone backups"
 }
@@ -27,10 +28,11 @@ public struct DeveloperItem: Identifiable, Sendable {
         self.detail = detail
     }
 
+    /// Build folders are dependencies and build output of projects untouched for 60 days.
     /// Backups are never offered for removal here: one may be the only copy of a device. Simulators
     /// are removed through simctl, not the Trash, so they have their own button.
     public var movesToTrash: Bool {
-        kind == .deviceSupport || kind == .archives
+        kind == .deviceSupport || kind == .archives || kind == .buildFolders
     }
 }
 
