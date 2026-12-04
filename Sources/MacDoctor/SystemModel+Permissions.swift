@@ -48,7 +48,7 @@ extension SystemModel {
         let ids = Set(
             entries.filter { $0.clientType == 0 && !$0.client.hasPrefix("com.apple.") }.map(
                 \.client))
-        let found = await lookUpInstalled(ids)
+        let found = await InstalledApps.lookUp(ids)
 
         permissions = entries.map { entry in
             let status = PermissionAudit.status(
@@ -57,36 +57,6 @@ extension SystemModel {
             return PermissionRow(entry: entry, status: status, appPath: found.paths[entry.client])
         }
         permissionsAccessDenied = denied && entries.isEmpty
-    }
-
-    /// Finds installed apps by bundle identifier with two independent lookups: LaunchServices first,
-    /// then Spotlight for whatever it missed. Used wherever "is this app still here?" matters.
-    func lookUpInstalled(_ ids: Set<String>) async -> (
-        paths: [String: String], spotlight: Set<String>
-    ) {
-        var paths: [String: String] = [:]
-        for id in ids {
-            if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
-                paths[id] = url.path
-            }
-        }
-        return (paths, await spotlightFound(ids.filter { paths[$0] == nil }))
-    }
-
-    /// One `mdfind` for all the identifiers LaunchServices missed, mapped back through each app's Info.plist.
-    private func spotlightFound(_ ids: [String]) async -> Set<String> {
-        guard !ids.isEmpty else {
-            return []
-        }
-        let output = await CommandRunner.run(
-            "/usr/bin/mdfind", [PermissionAudit.spotlightQuery(ids: ids)], timeout: 30)
-        var found: Set<String> = []
-        for line in output.split(separator: "\n") {
-            if let id = Bundle(path: String(line))?.bundleIdentifier {
-                found.insert(id)
-            }
-        }
-        return found
     }
 
     /// Opens the matching Privacy & Security pane, where the − button removes an entry.

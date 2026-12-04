@@ -10,14 +10,14 @@ extension SystemModel {
             "/usr/sbin/networksetup", ["-listnetworkserviceorder"], timeout: 20)
         let services = NetworkServices.parse(output)
         let owners = Set(services.compactMap(\.ownerBundleID))
-        let found = await lookUpInstalled(owners)
+        let found = await InstalledApps.lookUp(owners)
         networkServices = services
         staleNetworkServices = Set(
             services.filter { service in
                 guard let owner = service.ownerBundleID else {
                     return false
                 }
-                return found.paths[owner] == nil && !found.spotlight.contains(owner)
+                return !found.isInstalled(owner)
             }.map(\.name))
         networkLoaded = true
     }

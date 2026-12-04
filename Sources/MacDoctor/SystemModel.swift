@@ -459,7 +459,7 @@ final class SystemModel {
 
         var targets: [CleanTarget] = []
         for url in urls {
-            let size = await Self.size(of: url)
+            let size = await FileSize.of(url)
             if size > 0 {
                 targets.append(CleanTarget(path: url, bytes: size))
             }
@@ -503,12 +503,6 @@ final class SystemModel {
     }
 
     // MARK: - Helpers
-
-    static func size(of url: URL) async -> Int64 {
-        let output = await CommandRunner.run("/usr/bin/du", ["-sk", url.path])
-        let kb = output.split(separator: "\t").first.flatMap { Int64($0) } ?? 0
-        return kb * 1024
-    }
 
     /// Share of the startup disk that is free, from two cheap volume reads (no process is spawned).
     static func diskFreeFraction() -> Double? {

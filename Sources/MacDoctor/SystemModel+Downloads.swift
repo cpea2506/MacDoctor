@@ -32,7 +32,7 @@ extension SystemModel {
             items.append(
                 DownloadItem(
                     path: url.path, kind: DownloadsAudit.kind(forName: url.lastPathComponent),
-                    bytes: await Self.size(of: url), lastTouched: touched, lastOpened: opened))
+                    bytes: await FileSize.of(url), lastTouched: touched, lastOpened: opened))
         }
         // macOS installers live in /Applications and are listed whatever their age.
         for url in DownloadsAudit.macOSInstallers(in: URL(fileURLWithPath: "/Applications")) {
@@ -41,7 +41,7 @@ extension SystemModel {
                 .contentModificationDate ?? Date()
             items.append(
                 DownloadItem(
-                    path: url.path, kind: .installers, bytes: await Self.size(of: url),
+                    path: url.path, kind: .installers, bytes: await FileSize.of(url),
                     lastTouched: modified, lastOpened: nil))
         }
         downloads = items.sorted { $0.bytes > $1.bytes }

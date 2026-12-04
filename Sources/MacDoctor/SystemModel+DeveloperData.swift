@@ -19,7 +19,7 @@ extension SystemModel {
                 .contentModificationDate
             items.append(
                 DeveloperItem(
-                    path: url.path, kind: kind, bytes: await Self.size(of: url),
+                    path: url.path, kind: kind, bytes: await FileSize.of(url),
                     modified: modified, detail: url.deletingLastPathComponent().lastPathComponent))
         }
 
@@ -30,7 +30,7 @@ extension SystemModel {
                 items.append(
                     DeveloperItem(
                         path: folder.url.path, kind: .buildFolders,
-                        bytes: await Self.size(of: folder.url), modified: folder.lastActivity,
+                        bytes: await FileSize.of(folder.url), modified: folder.lastActivity,
                         detail: "\(folder.label) in \(folder.project.lastPathComponent)"))
             }
         }
@@ -46,7 +46,7 @@ extension SystemModel {
             let detail = DeveloperData.backupDetail(infoPlist: plist)
             items.append(
                 DeveloperItem(
-                    path: url.path, kind: .backups, bytes: await Self.size(of: url),
+                    path: url.path, kind: .backups, bytes: await FileSize.of(url),
                     modified: detail.date, detail: detail.name))
         }
 

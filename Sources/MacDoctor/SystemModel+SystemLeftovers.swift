@@ -9,7 +9,7 @@ extension SystemModel {
         defer { isScanningSystemLeftovers = false }
 
         let fileManager = FileManager.default
-        let installed = await installedBundleIDs()
+        let installed = await InstalledApps.allBundleIDs()
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         // A kernel extension that is loaded right now is in use, whatever its vendor.
         let loaded = await CommandRunner.run(
@@ -31,7 +31,7 @@ extension SystemModel {
             items.append(
                 SystemLeftover(
                     path: path, kind: .kernelExtension, bundleID: id,
-                    bytes: await Self.size(of: URL(fileURLWithPath: path)), launchDaemonPlist: nil))
+                    bytes: await FileSize.of(URL(fileURLWithPath: path)), launchDaemonPlist: nil))
         }
 
         let helpers =
@@ -45,7 +45,7 @@ extension SystemModel {
             items.append(
                 SystemLeftover(
                     path: path, kind: .privilegedHelper, bundleID: name,
-                    bytes: await Self.size(of: URL(fileURLWithPath: path)),
+                    bytes: await FileSize.of(URL(fileURLWithPath: path)),
                     launchDaemonPlist: fileManager.fileExists(atPath: plist) ? plist : nil))
         }
 
