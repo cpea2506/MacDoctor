@@ -3,3 +3,6 @@
 .codegraph/
 .DS_Store
 xcuserdata/
+build/
+DerivedData/
+*.xcuserstate
