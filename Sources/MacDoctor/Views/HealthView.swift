@@ -15,6 +15,16 @@ struct HealthView: View {
     @State private var sort: TopMetric = .cpu
     @State private var selection: ProcessSample.ID?
 
+    private var selectedProcess: ProcessSample? {
+        rows.first { $0.id == selection }
+    }
+
+    /// Where the program of a process lives. Kernel and virtual processes have no file.
+    private func executablePath(_ sample: ProcessSample) -> String? {
+        sample.name.hasPrefix("/") && FileManager.default.fileExists(atPath: sample.name)
+            ? sample.name : nil
+    }
+
     private var rows: [ProcessSample] {
         sort == .cpu ? model.health.topCPU : model.health.topMem
     }
@@ -28,6 +38,14 @@ struct HealthView: View {
             statusBar
         }
         .navigationTitle("Health")
+        .focusedSceneValue(
+            \.pageActions,
+            PageActions(
+                scanTitle: "Refresh Now", scan: { Task { await model.refreshHealth() } },
+                showInFinder: selectedProcess.flatMap(executablePath).map { path in
+                    { revealInFinder(path) }
+                })
+        )
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Sort", selection: $sort) {
@@ -169,6 +187,12 @@ struct HealthView: View {
         }
         .tableStyle(.inset(alternatesRowBackgrounds: true))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contextMenu(forSelectionType: ProcessSample.ID.self) { ids in
+            if let sample = rows.first(where: { $0.id == ids.first }) {
+                ShowInFinderButton(
+                    path: sample.name, reason: "no file: part of macOS itself")
+            }
+        }
     }
 
     private func cpuColor(_ cpu: Double) -> Color {

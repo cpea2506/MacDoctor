@@ -51,6 +51,12 @@ struct ChecksOverviewView: View {
             }
         }
         .navigationTitle("Overview")
+        .focusedSceneValue(
+            \.pageActions,
+            PageActions(
+                scanTitle: "Run Checks",
+                scan: model.isChecking ? nil : { Task { await model.runChecks() } })
+        )
         .task {
             if model.checks.isEmpty {
                 await model.runChecks()

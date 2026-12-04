@@ -32,5 +32,8 @@ struct MenuBarHeavyProcessRow: View {
             }
         }
         .controlSize(.small)
+        .contextMenu {
+            ShowInFinderButton(path: sample.name, reason: "no file: part of macOS itself")
+        }
     }
 }

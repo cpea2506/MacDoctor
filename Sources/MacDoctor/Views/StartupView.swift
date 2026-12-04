@@ -107,9 +107,9 @@ struct StartupView: View {
                 }
                 .contextMenu(forSelectionType: StartupItem.ID.self) { ids in
                     if let item = model.startup.first(where: { $0.id == ids.first }) {
-                        if item.scope != "Login Item" {
-                            Button("Show in Finder") { revealInFinder(item.path) }
-                        }
+                        ShowInFinderButton(
+                            path: item.scope == "Login Item" ? nil : item.path,
+                            reason: "login items are not files")
                         Button("Remove…", role: .destructive) { pendingRemoval = item }
                     }
                 }
@@ -117,6 +117,16 @@ struct StartupView: View {
             }
         }
         .navigationTitle("Startup")
+        .focusedSceneValue(
+            \.pageActions,
+            PageActions(
+                scanTitle: "Rescan Startup Items", scan: { Task { await model.scanStartup() } },
+                showInFinder: selected.flatMap { item in
+                    item.scope == "Login Item" ? nil : { revealInFinder(item.path) }
+                },
+                destructiveTitle: selected.map { "Remove “\($0.label)”…" },
+                destructive: selected.map { item in { pendingRemoval = item } })
+        )
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Show", selection: $filter) {

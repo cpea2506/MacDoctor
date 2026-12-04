@@ -67,6 +67,13 @@ struct DiskView: View {
             }
         }
         .navigationTitle("Disk")
+        .focusedSceneValue(
+            \.pageActions,
+            PageActions(
+                scanTitle: filter == .deep ? "Deep Analyze" : "Rescan Disk",
+                scan: isScanning ? nil : { Task { await scan() } },
+                showInFinder: selection.map { id in { reveal([id]) } })
+        )
         .onChange(of: filter) { trail = [] }
         .onChange(of: model.diskScannedAt) { trail = [] }
         .toolbar {

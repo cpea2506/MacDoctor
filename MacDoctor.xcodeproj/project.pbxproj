@@ -11,6 +11,7 @@
 		019B14D83AD481A12A0FC422 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22E1E72CC72E916DAF99B6 /* SidebarView.swift */; };
 		025E35F50DBBA1CB3C30E1D8 /* StartupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E10E353CC5A560CFB285071 /* StartupView.swift */; };
 		04DCCCF44CEFBDD9766B5E9E /* ProcessGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C60AF49AFD9CDBDD1E3E46B /* ProcessGuard.swift */; };
+		0AA144EE0BC229B2A613C217 /* PageActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4882CED86132608C451EE53F /* PageActions.swift */; };
 		0F03D722C2949FF7D7211E39 /* AppScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C905AD166D97352C209A75E8 /* AppScanner.swift */; };
 		176967DC5C44A89107F07098 /* Sparkline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A29643E3FAEC3509B6C8A9F /* Sparkline.swift */; };
 		1CE1980F5DE2CE7D67CDC604 /* SidebarSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 267B250FEC87648AEC84D61C /* SidebarSelection.swift */; };
@@ -28,6 +29,7 @@
 		3B28A227DC39FE160D3CB84E /* MacDoctorCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 4D92C0891A71DC37AAE3798C /* MacDoctorCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		406BAACDAB85C0F18FB69BD2 /* MacDoctorCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D92C0891A71DC37AAE3798C /* MacDoctorCore.framework */; };
 		4691FAFB022A5C3E2E95642C /* CheckAttentionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3F28CE04154B128607F831 /* CheckAttentionRow.swift */; };
+		4C38FA52502053578135D05B /* PageCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8516EF2E312A9AF40EED38D /* PageCommands.swift */; };
 		516452C4FCC0918A9883050D /* SystemModel+Permissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 843CD2604994267380D3B903 /* SystemModel+Permissions.swift */; };
 		52C72029DADFBFE6A6A8C2A8 /* MenuBarLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F58C4D5AC1C95665A609260 /* MenuBarLogicTests.swift */; };
 		5BC9333CEBEAA2F11675AABC /* DoctorChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD429A9F5A928ED746A280C1 /* DoctorChecks.swift */; };
@@ -56,6 +58,7 @@
 		A3A90A7371A2DCF34459D98E /* MainWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05849EBE3DFF9785FC68B7DD /* MainWindowView.swift */; };
 		A43E553571F5D0CDD261CC3B /* Leftovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21964ECAE992C084555266C6 /* Leftovers.swift */; };
 		C362E5715F95736B1E237D6F /* DiskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB08F0FA62B3F28AEF9351B8 /* DiskView.swift */; };
+		C39F009948AA8289CFD96FEC /* ShowInFinderButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97944AC0112F4696151BAEA3 /* ShowInFinderButton.swift */; };
 		C4F0B79DDBA207E99EB3CAA0 /* AppRemovalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A81324AF3CF4D63FEC1D2A7 /* AppRemovalTests.swift */; };
 		C949C584F0DF165D44EF94BC /* CommandRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E1DC0BB74AAD957D6A1CE72 /* CommandRunner.swift */; };
 		CE1315F5A1878449B9592B8A /* SystemModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ADC25F79CB2DA52216CE9FA /* SystemModel.swift */; };
@@ -124,6 +127,7 @@
 		31C8C73D70CEBCE3F9147C20 /* MacDoctor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacDoctor.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		390E906E95F9997B0BC97C97 /* HealthMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthMonitor.swift; sourceTree = "<group>"; };
 		3A6D2866952699971630DCD2 /* MacDoctorCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacDoctorCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4882CED86132608C451EE53F /* PageActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageActions.swift; sourceTree = "<group>"; };
 		48B860B471DC570AE06AF0B4 /* DoctorChecksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoctorChecksTests.swift; sourceTree = "<group>"; };
 		4ADC25F79CB2DA52216CE9FA /* SystemModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemModel.swift; sourceTree = "<group>"; };
 		4D92C0891A71DC37AAE3798C /* MacDoctorCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MacDoctorCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -144,6 +148,7 @@
 		8C60AF49AFD9CDBDD1E3E46B /* ProcessGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessGuard.swift; sourceTree = "<group>"; };
 		8EB3A1A7E10E0BD9A529C33B /* LeftoversView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeftoversView.swift; sourceTree = "<group>"; };
 		94D336F9F2E275745E888D48 /* NudgeTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NudgeTrackerTests.swift; sourceTree = "<group>"; };
+		97944AC0112F4696151BAEA3 /* ShowInFinderButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowInFinderButton.swift; sourceTree = "<group>"; };
 		9A29643E3FAEC3509B6C8A9F /* Sparkline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sparkline.swift; sourceTree = "<group>"; };
 		9A81324AF3CF4D63FEC1D2A7 /* AppRemovalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRemovalTests.swift; sourceTree = "<group>"; };
 		9D0D0DE100E0101DAA650530 /* SystemModel+QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SystemModel+QuickActions.swift"; sourceTree = "<group>"; };
@@ -154,6 +159,7 @@
 		AC75B0BF5D41D2C0FFA7DC0E /* FullAccessBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullAccessBanner.swift; sourceTree = "<group>"; };
 		AD429A9F5A928ED746A280C1 /* DoctorChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoctorChecks.swift; sourceTree = "<group>"; };
 		B58B31D33305FEE5997A8AAA /* GlassBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassBar.swift; sourceTree = "<group>"; };
+		B8516EF2E312A9AF40EED38D /* PageCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageCommands.swift; sourceTree = "<group>"; };
 		BB22E1E72CC72E916DAF99B6 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		C24C69BC39440FC97FC3BAB1 /* MenuBarWarningRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarWarningRow.swift; sourceTree = "<group>"; };
 		C547E9BF9929AD654838635A /* AdminScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminScript.swift; sourceTree = "<group>"; };
@@ -232,10 +238,12 @@
 				1B5DF651DA3BA0D54EA63F4B /* MenuBarHeavyProcessRow.swift */,
 				E664B3FDCFF5B33300897287 /* MenuBarView.swift */,
 				C24C69BC39440FC97FC3BAB1 /* MenuBarWarningRow.swift */,
+				4882CED86132608C451EE53F /* PageActions.swift */,
 				EDC2EB9BAC31F912EE62E94C /* PermissionListView.swift */,
 				A4D55EDDEDB86AB21D7A9B7D /* RevealInFinder.swift */,
 				F4B30232C8693D5EDEB95C6C /* ScanPromptView.swift */,
 				23066B1F8E07A4FF85B22027 /* SettingsView.swift */,
+				97944AC0112F4696151BAEA3 /* ShowInFinderButton.swift */,
 				267B250FEC87648AEC84D61C /* SidebarSelection.swift */,
 				BB22E1E72CC72E916DAF99B6 /* SidebarView.swift */,
 				9A29643E3FAEC3509B6C8A9F /* Sparkline.swift */,
@@ -250,6 +258,7 @@
 			children = (
 				745DA333E7F668117E2E7DCB /* MacDoctorApp.swift */,
 				EC2DBE4C4323D37599CADAA9 /* NudgeDelivery.swift */,
+				B8516EF2E312A9AF40EED38D /* PageCommands.swift */,
 				4ADC25F79CB2DA52216CE9FA /* SystemModel.swift */,
 				C6F5A3A96DE31177FE92500C /* SystemModel+AppActions.swift */,
 				A4B462B032AED385FD1F0EF6 /* SystemModel+Leftovers.swift */,
@@ -426,10 +435,13 @@
 				2BF9438E3A590A46E26B31D4 /* MenuBarView.swift in Sources */,
 				9C73927E4CCC53F0CAA7D899 /* MenuBarWarningRow.swift in Sources */,
 				5CF3E85654ED57D60226EDCE /* NudgeDelivery.swift in Sources */,
+				0AA144EE0BC229B2A613C217 /* PageActions.swift in Sources */,
+				4C38FA52502053578135D05B /* PageCommands.swift in Sources */,
 				21450AB2A2E1D2F41A6D5246 /* PermissionListView.swift in Sources */,
 				33AEF9E265D4AFF2DC413296 /* RevealInFinder.swift in Sources */,
 				D52768ADBA9E02319879F3F6 /* ScanPromptView.swift in Sources */,
 				D2C61DA41484BEA301455FBF /* SettingsView.swift in Sources */,
+				C39F009948AA8289CFD96FEC /* ShowInFinderButton.swift in Sources */,
 				1CE1980F5DE2CE7D67CDC604 /* SidebarSelection.swift in Sources */,
 				019B14D83AD481A12A0FC422 /* SidebarView.swift in Sources */,
 				176967DC5C44A89107F07098 /* Sparkline.swift in Sources */,

@@ -36,6 +36,12 @@ struct CheckDetailView: View {
             }
         }
         .navigationTitle(check.title)
+        .focusedSceneValue(
+            \.pageActions,
+            PageActions(
+                scanTitle: "Run Check",
+                scan: check.isSlow && !isRunning ? { Task { await model.runCheck(check) } } : nil)
+        )
         // Quick checks refresh on open. A slow one runs once, then waits for the button.
         .task(id: check.id) {
             if !check.isSlow || result == nil {

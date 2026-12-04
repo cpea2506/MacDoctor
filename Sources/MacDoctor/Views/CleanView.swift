@@ -56,6 +56,16 @@ struct CleanView: View {
             }
         }
         .navigationTitle("Clean")
+        .focusedSceneValue(
+            \.pageActions,
+            PageActions(
+                scanTitle: "Scan for Caches",
+                scan: model.isScanningClean ? nil : { Task { await model.scanClean() } },
+                showInFinder: selection.map { id in { reveal([id]) } },
+                destructiveTitle: "Clean \(totalSize)…",
+                destructive: model.cleanTargets.isEmpty || model.isScanningClean
+                    ? nil : { showConfirm = true })
+        )
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -158,7 +168,6 @@ struct CleanView: View {
             .tint(.red)
             .controlSize(.large)
             .disabled(model.cleanTargets.isEmpty || model.isScanningClean)
-            .keyboardShortcut(.delete, modifiers: .command)
         }
         .glassBar()
     }
