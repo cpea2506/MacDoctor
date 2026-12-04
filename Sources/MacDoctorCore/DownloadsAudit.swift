@@ -41,6 +41,24 @@ public enum DownloadsAudit {
         }
     }
 
+    /// macOS installer apps in `applications`, such as "Install macOS Sequoia.app". They are about
+    /// 12 GB each, and macOS downloads one again when it is needed, so a leftover is worth a look
+    /// whatever its age. The folder is a parameter so tests can use a temporary one.
+    public static func macOSInstallers(in applications: URL, fileManager: FileManager = .default)
+        -> [URL]
+    {
+        let names = (try? fileManager.contentsOfDirectory(atPath: applications.path)) ?? []
+        return
+            names
+            .filter {
+                $0.hasSuffix(".app")
+                    && ($0.hasPrefix("Install macOS") || $0.hasPrefix("Install OS X")
+                        || $0.hasPrefix("Install Mac OS X"))
+            }
+            .sorted()
+            .map { applications.appendingPathComponent($0) }
+    }
+
     /// Browsers and the system write these while a download is still running.
     public static func isInProgress(_ name: String) -> Bool {
         ["download", "crdownload", "part", "partial", "opdownload"]
