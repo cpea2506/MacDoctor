@@ -12,6 +12,12 @@ final class SystemModel {
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
     var isScanningDisk = false
+    /// Old Xcode and device data, and how many simulators are unavailable.
+    var developerItems: [DeveloperItem] = []
+    var unavailableSimulators = 0
+    var developerScannedAt: Date?
+    var isScanningDeveloper = false
+    var developerMessage: String?
     /// Files in ~/Downloads that nothing has touched for 90 days.
     var downloads: [DownloadItem] = []
     var downloadsScannedAt: Date?
