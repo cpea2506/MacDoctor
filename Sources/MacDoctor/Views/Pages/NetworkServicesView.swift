@@ -87,14 +87,11 @@ struct NetworkServicesView: View {
 
     private var bar: some View {
         HStack(spacing: 16) {
-            Text(
-                "\(store.entries.count) services · \(store.stale.count) not found"
-            )
-            .font(.callout.weight(.medium))
-            .monospacedDigit()
-            Text(store.message ?? "Only services whose app is gone can be removed.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            BarSummary(
+                title: "\(store.entries.count) services · \(store.stale.count) not found",
+                hint:
+                    "Select services marked not found, then remove them. Others cannot be removed.",
+                result: store.message)
             Spacer()
             Button(removable.isEmpty ? "Remove Services…" : wording.button) {
                 confirmRemoval = true

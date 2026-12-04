@@ -89,15 +89,11 @@ struct WiFiNetworksView: View {
 
     private var bar: some View {
         HStack(spacing: 16) {
-            Text("\(store.saved.count) saved networks")
-                .font(.callout.weight(.medium))
-                .monospacedDigit()
-            Text(
-                store.message
-                    ?? "Select networks you no longer use, or press ⌘A for all of them."
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            BarSummary(
+                title: "\(store.saved.count) saved networks",
+                hint:
+                    "Select networks you no longer use, or press ⌘A for all of them, then remove them.",
+                result: store.message)
             Spacer()
             Button(removable.isEmpty ? "Remove Networks…" : wording.button) {
                 confirmRemoval = true

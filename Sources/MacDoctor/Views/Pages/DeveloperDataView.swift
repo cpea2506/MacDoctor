@@ -145,18 +145,11 @@ struct DeveloperDataView: View {
 
     private var bar: some View {
         HStack(spacing: 16) {
-            Text(
-                "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))"
-            )
-            .font(.callout.weight(.medium))
-            .monospacedDigit()
-            Text(
-                store.message
-                    ?? "iPhone backups are only listed. Remove them in Finder under Manage Backups, so you never lose the only copy."
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .lineLimit(2)
+            BarSummary(
+                title: "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))",
+                hint:
+                    "Select items to trash. iPhone backups are only listed: remove them in Finder under Manage Backups.",
+                result: store.message)
             Spacer()
             if store.unavailableSimulators > 0 {
                 Button(simulatorWording.button) { confirmSimulators = true }

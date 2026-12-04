@@ -291,38 +291,19 @@ struct DiskView: View {
         }
         let scanned = filter == .deep ? store.deepScannedAt : store.scannedAt
         return HStack(spacing: 16) {
-            if let item = selected {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text((item.path as NSString).lastPathComponent)
-                        .font(.callout.weight(.medium))
-                        .lineLimit(1)
-                    Text(
-                        "\(item.sizeText) · \((item.path as NSString).abbreviatingWithTildeInPath)"
-                    )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+            BarSummary(
+                title: selected.map { ($0.path as NSString).lastPathComponent }
+                    ?? (trail.isEmpty
+                        ? "\(tableItems.count) \(label)" : "\(children.count) items inside"),
+                hint: selected.map {
+                    "\($0.sizeText) · \(($0.path as NSString).abbreviatingWithTildeInPath)"
                 }
-            } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(
-                        trail.isEmpty
-                            ? "\(tableItems.count) \(label)" : "\(children.count) items inside"
-                    )
-                    .font(.callout.weight(.medium))
-                    Text(
-                        filter == .files
-                            ? "Double-click to show in Finder" : "Double-click a folder to open it"
-                    )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-            }
+                    ?? (filter == .files
+                        ? "Select a file to move it to the Trash. Double-click to show it in Finder."
+                        : "Select an item to move it to the Trash. Double-click a folder to open it."),
+                result: store.message)
             Spacer()
-            if let message = store.message {
-                Text(message).font(.caption).foregroundStyle(.secondary)
-            } else if let scanned {
+            if let scanned {
                 Text("Scanned \(scanned.formatted(date: .omitted, time: .standard))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
