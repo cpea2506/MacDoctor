@@ -1,0 +1,4 @@
+.build/
+*.app
+.codegraph/
+.DS_Store
