@@ -20,6 +20,7 @@ struct DiskView: View {
     @State private var trail: [String] = []
     @State private var children: [DiskItem] = []
     @State private var isLoadingFolder = false
+    @State private var sortOrder = [KeyPathComparator(\DiskItem.bytes, order: .reverse)]
 
     private var isScanning: Bool {
         filter == .deep ? store.isDeepScanning : store.isScanning
@@ -37,7 +38,29 @@ struct DiskView: View {
     }
 
     private var displayedItems: [DiskItem] {
-        trail.isEmpty ? tableItems : children
+        (trail.isEmpty ? tableItems : children).sorted(using: sortOrder)
+    }
+
+    private var selected: DiskItem? {
+        displayedItems.first { $0.id == selection }
+    }
+
+    private func wording(_ item: DiskItem) -> RemovalWording {
+        let name = (item.path as NSString).lastPathComponent
+        return RemovalWording(.trash, subject: RemovalWording.subject(name: name, count: 1))
+    }
+
+    private func canTrash(_ item: DiskItem) -> Bool {
+        DiskGuard.canTrash(item.path)
+    }
+
+    private func moveToTrash(_ item: DiskItem) {
+        Task {
+            if await store.moveToTrash(item) {
+                children.removeAll { $0.id == item.id }
+                selection = nil
+            }
+        }
     }
 
     private var showsTable: Bool {
@@ -67,8 +90,13 @@ struct DiskView: View {
             PageActions(
                 scanTitle: filter == .deep ? "Deep Analyze" : "Rescan Disk",
                 scan: isScanning ? nil : { Task { await scan() } },
-                showInFinder: selection.map { id in { reveal([id]) } })
+                showInFinder: selection.map { id in { reveal([id]) } },
+                destructiveTitle: selected.map { wording($0).button },
+                destructive: selected.flatMap { item in
+                    canTrash(item) ? { moveToTrash(item) } : nil
+                })
         )
+        .onChange(of: selection) { store.message = nil }
         .onChange(of: filter) { trail = [] }
         .onChange(of: store.scannedAt) { trail = [] }
         .toolbar {
@@ -101,16 +129,20 @@ struct DiskView: View {
     }
 
     private var table: some View {
-        Table(displayedItems, selection: $selection) {
-            TableColumn("Name") { item in
+        Table(displayedItems, selection: $selection, sortOrder: $sortOrder) {
+            TableColumn("Name", value: \.path) { item in
                 HStack(spacing: 6) {
                     FileIconView(path: item.path, size: 14)
-                    Text(trail.isEmpty ? item.path : (item.path as NSString).lastPathComponent)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                    Text(
+                        trail.isEmpty
+                            ? (item.path as NSString).abbreviatingWithTildeInPath
+                            : (item.path as NSString).lastPathComponent
+                    )
+                    .lineLimit(1)
+                    .truncationMode(.middle)
                 }
             }
-            TableColumn("Size") { item in
+            TableColumn("Size", value: \.bytes) { item in
                 Text(item.sizeText)
                     .monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -125,6 +157,10 @@ struct DiskView: View {
             }
             Button("Show in Finder") {
                 reveal(ids)
+            }
+            if let item = displayedItems.first(where: { $0.id == ids.first }), canTrash(item) {
+                Divider()
+                Button(wording(item).button) { moveToTrash(item) }
             }
         } primaryAction: { ids in
             open(ids)
@@ -221,8 +257,8 @@ struct DiskView: View {
             } label: {
                 Image(systemName: "chevron.left")
             }
-            .help("Back")
-            .keyboardShortcut(.leftArrow, modifiers: .command)
+            .help("Enclosing folder (⌘↑)")
+            .keyboardShortcut(.upArrow, modifiers: .command)
 
             Button(filter.rawValue) { goTo(0) }
                 .buttonStyle(.link)
@@ -250,18 +286,51 @@ struct DiskView: View {
         }
         let scanned = filter == .deep ? store.deepScannedAt : store.scannedAt
         return HStack(spacing: 16) {
-            Text(trail.isEmpty ? "\(tableItems.count) \(label)" : "\(children.count) items inside")
-            Text(
-                filter == .files
-                    ? "Double-click to show in Finder"
-                    : "Double-click a folder to open it")
-            Spacer()
-            if let scanned {
-                Text("Scanned \(scanned.formatted(date: .omitted, time: .standard))")
+            if let item = selected {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text((item.path as NSString).lastPathComponent)
+                        .font(.callout.weight(.medium))
+                        .lineLimit(1)
+                    Text(
+                        "\(item.sizeText) · \((item.path as NSString).abbreviatingWithTildeInPath)"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(
+                        trail.isEmpty
+                            ? "\(tableItems.count) \(label)" : "\(children.count) items inside"
+                    )
+                    .font(.callout.weight(.medium))
+                    Text(
+                        filter == .files
+                            ? "Double-click to show in Finder" : "Double-click a folder to open it"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
             }
+            Spacer()
+            if let message = store.message {
+                Text(message).font(.caption).foregroundStyle(.secondary)
+            } else if let scanned {
+                Text("Scanned \(scanned.formatted(date: .omitted, time: .standard))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Button(selected.map { wording($0).button } ?? "Move to Trash…") {
+                if let item = selected { moveToTrash(item) }
+            }
+            .buttonStyle(.glassProminent)
+            .tint(.red)
+            .controlSize(.large)
+            .disabled(selected.map { !canTrash($0) } ?? true)
+            .help("Select a file or folder to move it to the Trash. Top-level folders stay.")
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .infoBar()
+        .glassBar()
     }
 }
