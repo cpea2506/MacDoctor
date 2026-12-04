@@ -1,0 +1,300 @@
+import AppKit
+import Foundation
+import MacDoctorCore
+import Observation
+
+/// Collects system state and runs the safe cleanup. All models and parsers live in
+/// `MacDoctorCore`; this class only does I/O and publishes results to SwiftUI.
+@Observable
+@MainActor
+final class Doctor {
+    var health = HealthSnapshot()
+    var disk: DiskReport?
+    var cleanTargets: [CleanTarget] = []
+    var isBusy = false
+    var status = "Ready."
+    var lastFreedMB: Int?
+    var hasFullDiskAccess = false
+    var lastUpdated = Date()
+    var diskScannedAt: Date?
+    var cleanScannedAt: Date?
+
+    /// Folders found by the deep analysis, largest first.
+    var deepFolders: [DiskItem] = []
+    var deepScannedAt: Date?
+    var isDeepScanning = false
+
+    /// Seconds between automatic health samples while the Health tab is visible.
+    var refreshInterval: TimeInterval = 3
+
+    /// Recent page-in rates, oldest first. Drawn as a sparkline.
+    var pageInHistory: [Double] = []
+
+    private var lastPageSample: (pages: Int, at: Date)?
+
+    private static let cacheSubdirs = [
+        "Cache", "Code Cache", "GPUCache", "DawnGraphiteCache", "DawnWebGPUCache",
+        "GPUPersistentCache", "GraphiteDawnCache", "Service Worker", "Shared Dictionary",
+        "VideoDecodeStats", "Crashpad", "logs", "blob_storage",
+    ]
+
+    /// Results of the read-only system checks, in `DoctorChecks.all` order.
+    var checks: [CheckResult] = []
+    var checksRanAt: Date?
+    var isChecking = false
+
+    var apps: [AppInfo] = []
+    var appsScannedAt: Date?
+    var isScanningApps = false
+    var startup: [StartupItem] = []
+    var startupScannedAt: Date?
+
+    func scanApps() async {
+        isScanningApps = true
+        defer { isScanningApps = false }
+        apps = await AppScanner.scan()
+        appsScannedAt = Date()
+    }
+
+    func scanStartup() async {
+        let agents = await Task.detached { StartupItem.scan() }.value
+        // Login items live in System Settings; System Events is the only simple way to list them.
+        let reply = await Shell.run(
+            "/usr/bin/osascript", ["-e", "tell application \"System Events\" to get the name of every login item"])
+        startup = StartupItem.loginItems(fromOsascript: reply) + agents
+        startupScannedAt = Date()
+    }
+
+    // MARK: - Checks
+
+    var runningChecks: Set<String> = []
+
+    func runCheck(_ check: DoctorCheck) async {
+        runningChecks.insert(check.id)
+        defer { runningChecks.remove(check.id) }
+        let result = await check.run()
+        let order = DoctorChecks.all.map(\.id)
+        checks = (checks.filter { $0.id != check.id } + [result])
+            .sorted { order.firstIndex(of: $0.id)! < order.firstIndex(of: $1.id)! }
+    }
+
+    func runChecks() async {
+        isChecking = true
+        defer { isChecking = false }
+        checks = []
+        let order = DoctorChecks.all.map(\.id)
+        await withTaskGroup(of: CheckResult.self) { group in
+            for check in DoctorChecks.all {
+                group.addTask { await check.run() }
+            }
+            for await result in group {
+                checks.append(result)
+                checks.sort { order.firstIndex(of: $0.id)! < order.firstIndex(of: $1.id)! }
+            }
+        }
+        checksRanAt = Date()
+    }
+
+    // MARK: - Health
+
+    func refreshHealth() async {
+        async let vmOut = Shell.run("/usr/bin/vm_stat", [])
+        async let sysOut = Shell.run("/usr/sbin/sysctl", ["-n", "vm.loadavg", "vm.swapusage", "hw.pagesize"])
+        async let psOut = Shell.run("/bin/ps", ["-Ao", "pid,%cpu,rss,comm"])
+
+        let vmText = await vmOut
+        let sysLines = (await sysOut).split(separator: "\n", omittingEmptySubsequences: false)
+        let loadText = sysLines.first.map(String.init) ?? ""
+        let swapText = sysLines.count > 1 ? String(sysLines[1]) : ""
+        let pageSize = Int(sysLines.last?.trimmingCharacters(in: .whitespaces) ?? "") ?? 16_384
+        let processes = SystemParsers.processes(from: await psOut)
+
+        var snapshot = HealthSnapshot()
+        snapshot.loadAverage = SystemParsers.loadAverage(from: loadText)
+        snapshot.cpuCount = ProcessInfo.processInfo.activeProcessorCount
+        snapshot.freeMB = SystemParsers.megabytes(
+            SystemParsers.value(after: "Pages free:", in: vmText),
+            pageSize: pageSize
+        )
+        snapshot.compressorMB = SystemParsers.megabytes(
+            SystemParsers.value(after: "occupied by compressor:", in: vmText),
+            pageSize: pageSize
+        )
+        snapshot.wiredMB = SystemParsers.megabytes(
+            SystemParsers.value(after: "Pages wired down:", in: vmText),
+            pageSize: pageSize
+        )
+        (snapshot.swapTotalMB, snapshot.swapUsedMB) = SystemParsers.swap(from: swapText)
+        snapshot.topCPU = Array(processes.sorted { $0.cpu > $1.cpu }.prefix(8))
+        snapshot.topMem = Array(processes.sorted { $0.rssKB > $1.rssKB }.prefix(8))
+
+        // Page-in rate comes from the delta since the previous sample, so no sleep is needed.
+        let pages = SystemParsers.value(after: "Pageins:", in: vmText)
+        let now = Date()
+        if let last = lastPageSample, now > last.at {
+            let elapsed = now.timeIntervalSince(last.at)
+            snapshot.pageInsPerSec = max(0, Int(Double(pages - last.pages) / elapsed))
+        }
+        lastPageSample = (pages, now)
+
+        health = snapshot
+        lastUpdated = now
+        status = snapshot.verdictText
+
+        pageInHistory.append(Double(snapshot.pageInsPerSec))
+        if pageInHistory.count > 60 {
+            pageInHistory.removeFirst(pageInHistory.count - 60)
+        }
+    }
+
+    // MARK: - Full Disk Access
+
+    /// TCC protects its own database, so reading it proves access to protected files.
+    func checkFullDiskAccess() {
+        let tcc = (NSHomeDirectory() as NSString)
+            .appendingPathComponent("Library/Application Support/com.apple.TCC/TCC.db")
+        hasFullDiskAccess = FileManager.default.isReadableFile(atPath: tcc)
+    }
+
+    func requestFullDiskAccess() {
+        // The pre-Ventura `com.apple.preference.security` pane no longer deep-links.
+        let url = URL(
+            string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"
+        )
+        guard let url else {
+            return
+        }
+        NSWorkspace.shared.open(url)
+    }
+
+    // MARK: - Disk
+
+    func refreshDisk() async {
+        isBusy = true
+        defer { isBusy = false }
+
+        let home = NSHomeDirectory()
+
+        async let dfOut = Shell.run("/bin/df", ["-k", "/System/Volumes/Data"])
+        async let homeOut = Shell.run("/usr/bin/du", ["-k", "-d1", home])
+        async let filesOut = Shell.run(
+            "/usr/bin/find",
+            [home, "-xdev", "-type", "f", "-size", "+1G", "-exec", "du", "-k", "{}", "+"]
+        )
+        async let appsOut = Shell.run("/bin/sh", ["-c", "du -k -s /Applications/* 2>/dev/null"])
+
+        var report = DiskReport()
+        SystemParsers.parseVolume(await dfOut, into: &report)
+        report.homeFolders = SystemParsers.diskItems(from: await homeOut)
+        report.bigFiles = SystemParsers.diskItems(from: await filesOut)
+        report.apps = SystemParsers.diskItems(from: await appsOut)
+
+        disk = report
+        diskScannedAt = Date()
+        status = "Disk scanned."
+    }
+
+    /// Deeper pass: nested folders under home and inside Library, where space actually hides.
+    func deepAnalyze() async {
+        isDeepScanning = true
+        defer { isDeepScanning = false }
+
+        let home = NSHomeDirectory()
+        let library = (home as NSString).appendingPathComponent("Library")
+
+        async let homeOut = Shell.run("/usr/bin/du", ["-kx", "-d", "2", home])
+        async let libraryOut = Shell.run("/usr/bin/du", ["-kx", "-d", "3", library])
+
+        var byPath: [String: DiskItem] = [:]
+        let homeItems = SystemParsers.deepItems(from: await homeOut, root: home)
+        let libraryItems = SystemParsers.deepItems(from: await libraryOut, root: library)
+        for item in homeItems + libraryItems {
+            byPath[item.path] = item
+        }
+
+        deepFolders = byPath.values
+            .sorted { $0.bytes > $1.bytes }
+            .prefix(300)
+            .map { $0 }
+        deepScannedAt = Date()
+        status = "Deep analysis: \(deepFolders.count) folders."
+    }
+
+    // MARK: - Clean
+
+    func scanClean() async {
+        isBusy = true
+        defer { isBusy = false }
+
+        let fileManager = FileManager.default
+        let base = fileManager.homeDirectoryForCurrentUser
+        var urls: [URL] = []
+
+        let logs = base.appendingPathComponent("Library/Logs")
+        if let items = try? fileManager.contentsOfDirectory(at: logs, includingPropertiesForKeys: nil) {
+            urls += items
+        }
+
+        for app in ["discord", "Slack"] {
+            let dir = base.appendingPathComponent("Library/Application Support/\(app)")
+            for subdir in Self.cacheSubdirs {
+                let url = dir.appendingPathComponent(subdir)
+                if fileManager.fileExists(atPath: url.path) {
+                    urls.append(url)
+                }
+            }
+            if let items = try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+                urls += items.filter { $0.lastPathComponent.hasPrefix("StaleCookies-") }
+            }
+        }
+
+        let aerials = base.appendingPathComponent("Library/Application Support/com.apple.wallpaper/aerials")
+        if let items = try? fileManager.contentsOfDirectory(at: aerials, includingPropertiesForKeys: nil) {
+            urls += items
+        }
+
+        var targets: [CleanTarget] = []
+        for url in urls {
+            let size = await Self.size(of: url)
+            if size > 0 {
+                targets.append(CleanTarget(path: url, bytes: size))
+            }
+        }
+
+        cleanTargets = targets.sorted { $0.bytes > $1.bytes }
+        cleanScannedAt = Date()
+        status = cleanTargets.isEmpty ? "Nothing to clean." : "\(cleanTargets.count) safe targets."
+    }
+
+    func clean() async {
+        isBusy = true
+        defer { isBusy = false }
+
+        let before = Self.availableBytes()
+        let fileManager = FileManager.default
+
+        for target in cleanTargets {
+            try? fileManager.removeItem(at: target.path)
+        }
+
+        let after = Self.availableBytes()
+        lastFreedMB = Int(max(0, after - before) / 1_048_576)
+        status = "Freed \(lastFreedMB ?? 0) MB."
+
+        await scanClean()
+    }
+
+    // MARK: - Helpers
+
+    static func size(of url: URL) async -> Int64 {
+        let output = await Shell.run("/usr/bin/du", ["-sk", url.path])
+        let kb = output.split(separator: "\t").first.flatMap { Int64($0) } ?? 0
+        return kb * 1024
+    }
+
+    static func availableBytes() -> Int64 {
+        let home = URL(fileURLWithPath: NSHomeDirectory())
+        let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return values?.volumeAvailableCapacityForImportantUsage ?? 0
+    }
+}
