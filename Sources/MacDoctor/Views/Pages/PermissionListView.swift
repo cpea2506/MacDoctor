@@ -112,7 +112,7 @@ struct PermissionListView: View {
                     Text(row.status.label).foregroundStyle(.secondary)
                 }
             }
-            .width(80)
+            .width(120)
             TableColumn("Last Changed") { row in
                 Text(row.entry.lastModified.formatted(.relative(presentation: .named)))
                     .foregroundStyle(.secondary)
@@ -147,7 +147,7 @@ struct PermissionListView: View {
         if let path = row.appPath {
             return URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
         }
-        return (row.entry.client as NSString).lastPathComponent
+        return row.entry.displayName
     }
 
     private var bar: some View {

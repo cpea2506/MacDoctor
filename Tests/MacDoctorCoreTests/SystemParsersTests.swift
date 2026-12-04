@@ -107,6 +107,15 @@ struct SystemParsersTests {
         #expect(snapshot.verdict == .critical)
     }
 
+    @Test func verdictTextNamesOnlyAnAppYouCanClose() {
+        var snapshot = HealthSnapshot()
+        snapshot.pressure = .warning
+        snapshot.suggestion = "Safari"
+        #expect(snapshot.verdictText.contains("Closing Safari would help most."))
+        snapshot.suggestion = nil
+        #expect(!snapshot.verdictText.contains("Closing"))
+    }
+
     @Test func childrenDropTheFolderItself() {
         let text =
             "100\t/Users/me/Library/Caches/a\n40\t/Users/me/Library/Caches/b\n150\t/Users/me/Library/Caches\n"
