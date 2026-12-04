@@ -35,7 +35,11 @@ final class DiskStore {
         var fresh = DiskReport()
         SystemParsers.parseVolume(await dfOut, into: &fresh)
         fresh.homeFolders = SystemParsers.diskItems(from: await homeOut)
-        fresh.bigFiles = SystemParsers.diskItems(from: await filesOut)
+        // `find -size` tests the length on paper, so a sparse file can pass it while using almost
+        // no space. `du` reports space used, so keep only what really takes over 1 GB.
+        fresh.bigFiles = SystemParsers.diskItems(from: await filesOut).filter {
+            $0.bytes >= 1 << 30
+        }
 
         report = fresh
         scannedAt = Date()
