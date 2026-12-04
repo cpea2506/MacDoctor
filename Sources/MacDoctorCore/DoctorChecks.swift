@@ -144,12 +144,60 @@ public enum DoctorChecks {
             remedy: "macOS removes them on its own when it needs space.",
             tool: "tmutil", args: ["listlocalsnapshots", "/"], parse: snapshots),
         DoctorCheck(
+            id: "spotlight", title: "Spotlight Index", icon: "magnifyingglass",
+            section: "Software",
+            about:
+                "Spotlight search needs its index. With indexing off, new files are never found and Finder search stays empty.",
+            remedy:
+                "Turn indexing on. macOS rebuilds the index in the background, which uses the processor and disk for a while.",
+            remedyCommand: "sudo mdutil -i on /",
+            tool: "mdutil", args: ["-s", "/"], parse: spotlight),
+        DoctorCheck(
+            id: "quarantine", title: "Download History", icon: "arrow.down.circle",
+            section: "Security",
+            about:
+                "macOS keeps a database of every file you have downloaded. It only grows, so a large one is old history, not a fault.",
+            remedy:
+                "Forget the history. Files and their quarantine flags are not touched. Quit browsers and mail apps first.",
+            remedyCommand:
+                "sqlite3 ~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2 \"DELETE FROM LSQuarantineEvent; VACUUM;\"",
+            tool: "du", args: ["-k", quarantineDatabase], parse: downloadHistory),
+        DoctorCheck(
             id: "uptime", title: "Uptime", icon: "clock", section: "Hardware",
             about:
                 "Long uptime delays security updates and lets memory leaks pile up. A restart clears both.",
             remedy: "Restart when it suits you. It applies updates and frees leaked memory.",
             tool: "sysctl", args: ["-n", "kern.boottime"], parse: { uptime(from: $0) }),
     ]
+
+    /// Where macOS keeps the list of downloads.
+    static let quarantineDatabase =
+        NSHomeDirectory() + "/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2"
+
+    /// From `mdutil -s /`: whether Spotlight is indexing the startup volume.
+    public static func spotlight(_ text: String) -> (CheckStatus, String) {
+        if text.contains("Indexing disabled") || text.contains("Indexing and searching disabled") {
+            return (.warn, "Indexing is off, so search will not find new files")
+        }
+        return text.contains("Indexing enabled")
+            ? (.ok, "Indexing is on")
+            : (.skipped, "Not available")
+    }
+
+    /// From `du -k` on the download history database. Above 50 MB it is worth clearing.
+    public static func downloadHistory(_ text: String) -> (CheckStatus, String) {
+        guard
+            let kilobytes = text.split(separator: "\n").lazy
+                .compactMap({ $0.split(separator: "\t").first.flatMap { Int($0) } }).first
+        else {
+            return (.skipped, "No history found")
+        }
+        let megabytes = Double(kilobytes) / 1024
+        let size = megabytes < 1 ? "under 1 MB" : String(format: "%.0f MB", megabytes)
+        return megabytes > 50
+            ? (.warn, "\(size) of download history")
+            : (.ok, "\(size) of download history")
+    }
 
     public static func sip(_ text: String) -> (CheckStatus, String) {
         text.contains("enabled") ? (.ok, "Enabled") : (.critical, "Disabled")

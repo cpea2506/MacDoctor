@@ -54,4 +54,19 @@ struct DoctorChecksTests {
         let two = output + output
         #expect(DoctorChecks.pendingRemovals(two).1 == "2 extensions wait for a restart")
     }
+
+    @Test func spotlightReportsWhetherIndexingIsOn() {
+        #expect(DoctorChecks.spotlight("/System/Volumes/Data:\n\tIndexing enabled.").0 == .ok)
+        #expect(DoctorChecks.spotlight("/:\n\tIndexing disabled.").0 == .warn)
+        #expect(DoctorChecks.spotlight("/:\n\tIndexing and searching disabled.").0 == .warn)
+        #expect(DoctorChecks.spotlight("").0 == .skipped)
+    }
+
+    @Test func downloadHistoryWarnsOnlyWhenLarge() {
+        #expect(
+            DoctorChecks.downloadHistory("512\t/x/QuarantineEventsV2").1.hasPrefix("under 1 MB"))
+        #expect(DoctorChecks.downloadHistory("20480\t/x/Q") == (.ok, "20 MB of download history"))
+        #expect(DoctorChecks.downloadHistory("102400\t/x/Q").0 == .warn)
+        #expect(DoctorChecks.downloadHistory("du: /x/Q: No such file or directory").0 == .skipped)
+    }
 }
