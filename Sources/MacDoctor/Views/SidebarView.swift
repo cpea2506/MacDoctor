@@ -18,6 +18,9 @@ struct SidebarView: View {
                 sidebarRow(.leftovers)
                 sidebarRow(.startup)
             }
+            Section("Stale Data") {
+                sidebarRow(.wifi)
+            }
             if !model.permissionServices.isEmpty || model.permissionsAccessDenied {
                 Section("Privacy") {
                     ForEach(model.permissionServices, id: \.self) { service in
