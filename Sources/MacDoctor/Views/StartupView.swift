@@ -108,8 +108,7 @@ struct StartupView: View {
                 .contextMenu(forSelectionType: StartupItem.ID.self) { ids in
                     if let item = model.startup.first(where: { $0.id == ids.first }) {
                         ShowInFinderButton(
-                            path: item.scope == "Login Item" ? nil : item.path,
-                            reason: "login items are not files")
+                            path: item.scope == "Login Item" ? nil : item.path)
                         Button("Remove…", role: .destructive) { pendingRemoval = item }
                     }
                 }
