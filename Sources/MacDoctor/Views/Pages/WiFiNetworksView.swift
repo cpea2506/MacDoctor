@@ -4,13 +4,13 @@ import SwiftUI
 /// Every Wi-Fi network this Mac remembers. There are no last-used dates to go by, so you choose by
 /// name; the network you are connected to is never removed.
 struct WiFiNetworksView: View {
-    let model: SystemModel
+    let store: WiFiStore
     @State private var selection: Set<String> = []
     @State private var confirmRemoval = false
 
     /// What a remove would act on: the selection without the connected network.
     private var removable: Set<String> {
-        selection.subtracting([model.wifiConnected].compactMap { $0 })
+        selection.subtracting([store.connectedName].compactMap { $0 })
     }
 
     private var wording: RemovalWording {
@@ -22,10 +22,10 @@ struct WiFiNetworksView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !model.wifiLoaded {
+            if !store.isLoaded {
                 ProgressView("Reading saved networks…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if model.wifiDevice == nil {
+            } else if store.adapter == nil {
                 ContentUnavailableView("No Wi-Fi on this Mac", systemImage: "wifi.slash")
             } else {
                 table
@@ -33,12 +33,12 @@ struct WiFiNetworksView: View {
             }
         }
         .navigationTitle("Wi-Fi Networks")
-        .task { await model.loadWiFi() }
+        .task { await store.load() }
         .focusedSceneValue(
             \.pageActions,
             PageActions(
                 scanTitle: "Reload Networks",
-                scan: model.isLoadingWiFi ? nil : { Task { await model.loadWiFi() } },
+                scan: store.isLoading ? nil : { Task { await store.load() } },
                 destructiveTitle: removable.isEmpty ? "Remove Networks…" : wording.button,
                 destructive: removable.isEmpty ? nil : { confirmRemoval = true })
         )
@@ -49,7 +49,7 @@ struct WiFiNetworksView: View {
         ) {
             let names = removable
             selection = []
-            Task { await model.removeWiFi(names) }
+            Task { await store.remove(names) }
         }
     }
 
@@ -59,7 +59,7 @@ struct WiFiNetworksView: View {
     }
 
     private var rows: [Row] {
-        model.wifiNetworks.map(Row.init)
+        store.saved.map(Row.init)
     }
 
     private var table: some View {
@@ -68,7 +68,7 @@ struct WiFiNetworksView: View {
                 Label(row.name, systemImage: "wifi").lineLimit(1)
             }
             TableColumn("Status") { row in
-                if row.name == model.wifiConnected {
+                if row.name == store.connectedName {
                     StatusLabel("Connected now", symbol: "checkmark.circle.fill", tint: .green)
                 } else {
                     Text("Saved").foregroundStyle(.secondary)
@@ -78,7 +78,7 @@ struct WiFiNetworksView: View {
         }
         .tableStyle(.inset(alternatesRowBackgrounds: true))
         .overlay {
-            if model.wifiNetworks.isEmpty {
+            if store.saved.isEmpty {
                 ContentUnavailableView("No saved networks", systemImage: "wifi")
             }
         }
@@ -89,11 +89,11 @@ struct WiFiNetworksView: View {
 
     private var bar: some View {
         HStack(spacing: 16) {
-            Text("\(model.wifiNetworks.count) saved networks")
+            Text("\(store.saved.count) saved networks")
                 .font(.callout.weight(.medium))
                 .monospacedDigit()
             Text(
-                model.wifiMessage
+                store.message
                     ?? "Select networks you no longer use, or press ⌘A for all of them."
             )
             .font(.caption)
