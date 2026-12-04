@@ -2,9 +2,9 @@ import MacDoctorCore
 import SwiftUI
 
 /// Review before an uninstall: the app and the files it keeps, each with a size and a checkbox.
-/// Files named after the app's bundle identifier start checked; files matched only by the app's
-/// name start unchecked, because they might belong to something else. Everything goes to the
-/// Trash, so the user can put it back.
+/// Files named after the app's bundle identifier or exactly like the app start checked, so the
+/// main data goes with the app. Name matches start unchecked only when another installed app has
+/// the same name. Everything goes to the Trash, so the user can put it back.
 struct UninstallSheet: View {
     let plan: UninstallPlan
     let wording: RemovalWording
@@ -17,7 +17,8 @@ struct UninstallSheet: View {
         self.plan = plan
         self.wording = wording
         self.confirm = confirm
-        _selected = State(initialValue: Set(plan.items.filter(\.isExact).map(\.path)))
+        let preselected = plan.items.filter { $0.isExact || plan.nameMatchesAreSafe }
+        _selected = State(initialValue: Set(preselected.map(\.path)))
     }
 
     private var chosenBytes: Int64 {
@@ -73,7 +74,7 @@ struct UninstallSheet: View {
                     Text((item.path as NSString).abbreviatingWithTildeInPath)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                    Text(item.isExact ? item.kind : "\(item.kind) · matched by name")
+                    Text(item.isExact ? item.kind : "\(item.kind) · named like the app")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

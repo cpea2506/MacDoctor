@@ -48,6 +48,9 @@ final class AppsStore {
                 }
             }
         }
+        // A folder named exactly like the app is its own data, unless another installed app shares
+        // the name; then it could be that app's, so it is offered but not checked.
+        let nameIsShared = rows.contains { $0.name == app.name && $0.path != app.path }
         var homebrewNote: String?
         if app.source == .homebrew,
             let token = AppScanner.caskToken(
@@ -56,7 +59,9 @@ final class AppsStore {
             homebrewNote =
                 "Installed with Homebrew. Run brew uninstall --cask \(token) afterwards so Homebrew forgets it."
         }
-        return UninstallPlan(app: app, items: items, keptNote: keptNote, homebrewNote: homebrewNote)
+        return UninstallPlan(
+            app: app, items: items, nameMatchesAreSafe: !nameIsShared, keptNote: keptNote,
+            homebrewNote: homebrewNote)
     }
 
     /// Moves the chosen items to the Trash, which can be undone. Launch agents are stopped first
@@ -101,6 +106,8 @@ struct UninstallPlan: Identifiable {
     var id: String { app.id }
     /// The app first, then its files.
     let items: [FootprintItem]
+    /// Whether files matched by the app's name can start checked.
+    let nameMatchesAreSafe: Bool
     /// Why the app's files are not listed, when they are shared with another copy.
     let keptNote: String?
     let homebrewNote: String?

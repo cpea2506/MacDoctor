@@ -47,7 +47,7 @@ struct AppFootprintTests {
         #expect(items.map { ($0.path as NSString).lastPathComponent } == ["org.example.App.plist"])
     }
 
-    @Test func matchesByNameButDoesNotPreselectIt() throws {
+    @Test func findsDataNamedLikeTheAppAndMarksItAsAMatchByName() throws {
         let home = try makeHome(["Application Support/Example/db", "Logs/Example/log"])
         defer { try? FileManager.default.removeItem(at: home) }
         let items = AppFootprint.find(

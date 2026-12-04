@@ -6,8 +6,9 @@ public struct FootprintItem: Identifiable, Sendable {
     public let path: String
     /// "App", "Settings", "Cache" and so on, shown beside the path.
     public let kind: String
-    /// True when the name carries the app's bundle identifier, so it is certainly the app's own.
-    /// A match by the app's display name is only likely, so it is offered but not preselected.
+    /// True when the name carries the app's bundle identifier. False when it only matches the
+    /// app's display name exactly, which is almost always the app's own data but can collide with
+    /// another app of the same name, so the caller decides whether to preselect it.
     public let isExact: Bool
     public var bytes: Int64
 
