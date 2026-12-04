@@ -2,7 +2,7 @@ import MacDoctorCore
 import SwiftUI
 
 struct MainWindowView: View {
-    @State private var model = SystemModel()
+    let model: SystemModel
     @State private var selection: SidebarItem? = .screen(.health)
 
     @ViewBuilder private var detailContent: some View {

@@ -2,12 +2,14 @@ import Foundation
 
 public struct ProcessSample: Identifiable, Sendable {
     public let id: Int
+    public let uid: UInt32
     public let cpu: Double
     public let rssKB: Int
     public let name: String
 
-    public init(id: Int, cpu: Double, rssKB: Int, name: String) {
+    public init(id: Int, uid: UInt32 = 0, cpu: Double, rssKB: Int, name: String) {
         self.id = id
+        self.uid = uid
         self.cpu = cpu
         self.rssKB = rssKB
         self.name = name
@@ -73,6 +75,10 @@ public struct HealthSnapshot: Sendable {
     public var pressure = MemoryPressure.normal
     public var thermal = ThermalLevel.nominal
     public var lowPowerMode = false
+    /// Share of the startup disk that is free, 0 to 1. Nil until it has been read.
+    public var diskFreeFraction: Double?
+    public var uptimeSummary: String?
+    public var restartSuggested = false
     public var topCPU: [ProcessSample] = []
     public var topMem: [ProcessSample] = []
 
@@ -83,6 +89,18 @@ public struct HealthSnapshot: Sendable {
             return .critical
         }
         return pressure == .warning ? .warn : .ok
+    }
+
+    /// Causes of slowness other than memory: heat and Low Power Mode. Empty when there are none.
+    public var slowdownNotes: [String] {
+        var notes: [String] = []
+        if let message = thermal.message {
+            notes.append(message)
+        }
+        if lowPowerMode {
+            notes.append("Low Power Mode is on, which slows your Mac to save energy")
+        }
+        return notes
     }
 
     public var verdictText: String {

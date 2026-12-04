@@ -54,19 +54,11 @@ public struct StartupItem: Identifiable, Sendable {
     public static func adminRemovalScript(
         label: String, path: String, trashPath: String, domain: String, owner: String
     ) -> String {
-        func quoted(_ text: String) -> String {
-            "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
-        }
-        func applescript(_ text: String) -> String {
-            text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(
-                of: "\"", with: "\\\"")
-        }
+        let quote = AdminScript.quote
         let shell =
-            "/bin/launchctl bootout \(domain) \(quoted(path)); /bin/mv \(quoted(path)) \(quoted(trashPath)); "
-            + "/usr/sbin/chown \(owner) \(quoted(trashPath))"
-        return
-            "do shell script \"\(applescript(shell))\" with prompt \"\(applescript("MacDoctor wants to remove \(label)."))\" "
-            + "with administrator privileges"
+            "/bin/launchctl bootout \(domain) \(quote(path)); /bin/mv \(quote(path)) \(quote(trashPath)); "
+            + "/usr/sbin/chown \(owner) \(quote(trashPath))"
+        return AdminScript.shell(shell, prompt: "MacDoctor wants to remove \(label).")
     }
 
     /// AppleScript that deletes one login item. Quotes and backslashes in the name are escaped.

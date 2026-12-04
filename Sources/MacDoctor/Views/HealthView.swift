@@ -58,7 +58,7 @@ struct HealthView: View {
                 Text(health.verdictText)
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                ForEach(slowdownNotes(health), id: \.self) { note in
+                ForEach(health.slowdownNotes, id: \.self) { note in
                     Label(note, systemImage: "exclamationmark.circle")
                         .font(.callout)
                         .foregroundStyle(.orange)
@@ -84,18 +84,6 @@ struct HealthView: View {
         )
         .padding(.horizontal, WindowLayout.pageInset)
         .padding(.top, 20)
-    }
-
-    /// Causes of slowness that are not memory: heat and Low Power Mode. Shown only when true.
-    private func slowdownNotes(_ health: HealthSnapshot) -> [String] {
-        var notes: [String] = []
-        if let thermal = health.thermal.message {
-            notes.append(thermal)
-        }
-        if health.lowPowerMode {
-            notes.append("Low Power Mode is on, which slows your Mac to save energy")
-        }
-        return notes
     }
 
     private var metricsStrip: some View {

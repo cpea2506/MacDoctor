@@ -36,13 +36,15 @@ struct SystemParsersTests {
 
     @Test func processesSkipHeaderAndKeepSpacedNames() {
         let text = """
-              PID  %CPU    RSS COMM
-              501  72.5  204800 /Applications/Web App.app/Contents/MacOS/Web App
-              502   1.0    8192 /usr/libexec/foo
+              PID   UID  %CPU    RSS COMM
+              501   501  72.5  204800 /Applications/Web App.app/Contents/MacOS/Web App
+              502     0   1.0    8192 /usr/libexec/foo
             """
         let samples = SystemParsers.processes(from: text)
         #expect(samples.count == 2)
         #expect(samples[0].id == 501)
+        #expect(samples[0].uid == 501)
+        #expect(samples[1].uid == 0)
         #expect(samples[0].cpu == 72.5)
         #expect(samples[0].rssKB == 204_800)
         #expect(samples[0].shortName == "Web App")

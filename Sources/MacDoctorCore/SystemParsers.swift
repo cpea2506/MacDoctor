@@ -45,15 +45,17 @@ public enum SystemParsers {
     public static func processes(from text: String) -> [ProcessSample] {
         var result: [ProcessSample] = []
         for line in text.split(separator: "\n").dropFirst() {
-            let parts = line.split(separator: " ", maxSplits: 3, omittingEmptySubsequences: true)
-            guard parts.count == 4 else {
+            let parts = line.split(separator: " ", maxSplits: 4, omittingEmptySubsequences: true)
+            guard parts.count == 5 else {
                 continue
             }
-            guard let pid = Int(parts[0]), let cpu = Double(parts[1]), let rss = Int(parts[2])
+            guard let pid = Int(parts[0]), let uid = UInt32(parts[1]), let cpu = Double(parts[2]),
+                let rss = Int(parts[3])
             else {
                 continue
             }
-            result.append(ProcessSample(id: pid, cpu: cpu, rssKB: rss, name: String(parts[3])))
+            result.append(
+                ProcessSample(id: pid, uid: uid, cpu: cpu, rssKB: rss, name: String(parts[4])))
         }
         return result
     }
