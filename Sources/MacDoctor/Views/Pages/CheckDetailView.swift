@@ -84,10 +84,10 @@ struct CheckDetailView: View {
             }
             Spacer()
         }
-        .padding(20)
+        .padding(WindowLayout.cardPadding)
         .background(
             result.status.color.opacity(0.10),
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
     }
 
     private var remedySection: some View {

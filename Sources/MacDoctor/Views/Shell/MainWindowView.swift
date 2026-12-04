@@ -74,13 +74,13 @@ struct MainWindowView: View {
                 if !model.privacy.hasFullDiskAccess {
                     FullAccessBanner(store: model.privacy)
                         .padding(.horizontal, WindowLayout.pageInset)
-                        .padding(.vertical, 12)
+                        .padding(.vertical, WindowLayout.gap)
                 }
                 // Only the Disk page needs the storage number up top.
                 if selection == .screen(.disk), let storage = model.disk.storage {
                     StorageBanner(storage: storage, open: { selection = .screen(.disk) })
                         .padding(.horizontal, WindowLayout.pageInset)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, WindowLayout.gap)
                 }
                 detailContent
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

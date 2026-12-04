@@ -26,9 +26,9 @@ struct FullAccessBanner: View {
                 store.checkFullDiskAccess()
             }
         }
-        .padding(16)
+        .padding(WindowLayout.cardPadding)
         .glassEffect(
             .regular.tint(.orange.opacity(0.25)),
-            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
     }
 }

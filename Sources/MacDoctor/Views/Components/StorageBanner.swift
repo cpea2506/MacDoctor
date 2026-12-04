@@ -37,13 +37,16 @@ struct StorageBanner: View {
     var body: some View {
         Button(action: open) {
             ViewThatFits(in: .horizontal) {
-                row(showBar: true, showVerdict: true)
-                row(showBar: true, showVerdict: false)
-                row(showBar: false, showVerdict: false)
+                row(showVerdict: true)
+                row(showVerdict: false)
             }
-            .padding(16)
-            .background(.quaternary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(WindowLayout.cardPadding)
+            .background(
+                .quaternary,
+                in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous)
+            )
+            .contentShape(
+                RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
         }
         .buttonStyle(.plain)
         .help("Open Disk")
@@ -56,7 +59,7 @@ struct StorageBanner: View {
         .animation(reduceMotion ? nil : .smooth, value: storage)
     }
 
-    private func row(showBar: Bool, showVerdict: Bool) -> some View {
+    private func row(showVerdict: Bool) -> some View {
         HStack(spacing: 16) {
             Gauge(value: storage.usedFraction) {
                 Text("Used")
@@ -73,25 +76,15 @@ struct StorageBanner: View {
                     .fontDesign(.rounded)
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                Text("free of \(formatBytes(storage.totalBytes))")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                Text(
+                    "free of \(formatBytes(storage.totalBytes)) · \(formatBytes(storage.usedBytes)) used"
+                )
+                .font(.callout)
+                .foregroundStyle(.secondary)
             }
 
             Spacer(minLength: 16)
 
-            if showBar {
-                VStack(alignment: .trailing, spacing: 4) {
-                    Gauge(value: storage.usedFraction) { EmptyView() }
-                        .gaugeStyle(.linearCapacity)
-                        .tint(tint)
-                        .frame(width: 200)
-                    Text("\(formatBytes(storage.usedBytes)) used")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
-            }
             if showVerdict {
                 Label {
                     Text(verdict.text)

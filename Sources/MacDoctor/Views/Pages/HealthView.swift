@@ -93,14 +93,13 @@ struct HealthView: View {
                     .accessibilityLabel("Page-in rate trend")
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 18)
+        .padding(WindowLayout.cardPadding)
         .background(
             health.verdict.color.opacity(0.10),
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous)
         )
         .padding(.horizontal, WindowLayout.pageInset)
-        .padding(.top, 20)
+        .padding(.top, WindowLayout.gap)
     }
 
     private var metricsStrip: some View {
@@ -117,8 +116,7 @@ struct HealthView: View {
             metric("Page-ins", "\(health.pageInsPerSec)/s", icon: "bolt.fill")
         }
         .padding(.horizontal, WindowLayout.pageInset)
-        .padding(.top, 20)
-        .padding(.bottom, 20)
+        .padding(.vertical, WindowLayout.gap)
     }
 
     private func metric(_ title: String, _ value: String, icon: String) -> some View {

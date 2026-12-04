@@ -6,6 +6,11 @@ enum WindowLayout {
     static let size = CGSize(width: 1120, height: 820)
     /// Side margin shared by every page.
     static let pageInset: CGFloat = 24
+    /// Padding inside every card and banner.
+    static let cardPadding: CGFloat = 16
+    /// Vertical gap between stacked blocks: banners, bars, strips.
+    static let gap: CGFloat = 12
+    static let cardRadius: CGFloat = 16
     static let minSize = CGSize(width: 860, height: 560)
 }
 
