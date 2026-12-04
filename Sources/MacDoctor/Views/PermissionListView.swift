@@ -106,8 +106,11 @@ struct PermissionListView: View {
             }
             TableColumn("Access") { Text($0.entry.accessLabel) }.width(70)
             TableColumn("Status") { row in
-                Text(row.status.label)
-                    .foregroundStyle(row.status == .notFound ? .orange : .secondary)
+                if row.status == .notFound {
+                    StatusLabel(row.status.label, symbol: "questionmark.circle", tint: .orange)
+                } else {
+                    Text(row.status.label).foregroundStyle(.secondary)
+                }
             }
             .width(80)
             TableColumn("Last Changed") { row in

@@ -70,7 +70,7 @@ struct CheckDetailView: View {
     private func verdictCard(_ result: CheckResult) -> some View {
         HStack(spacing: 16) {
             Image(systemName: result.status.symbol)
-                .font(.system(size: 34))
+                .font(.largeTitle)
                 .foregroundStyle(result.status.color)
             VStack(alignment: .leading, spacing: 4) {
                 Text(result.status.label)

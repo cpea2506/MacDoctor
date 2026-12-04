@@ -19,12 +19,13 @@ struct NetworkServicesView: View {
                 count: removable.count, singular: "service", plural: "services"))
     }
 
-    private func status(_ service: NetworkService) -> (text: String, color: Color) {
+    @ViewBuilder private func status(_ service: NetworkService) -> some View {
         if model.staleNetworkServices.contains(service.name) {
-            return ("App not found", .orange)
+            StatusLabel("App not found", symbol: "questionmark.circle", tint: .orange)
+        } else {
+            Text(service.ownerBundleID == nil ? "Built-in" : "App installed")
+                .foregroundStyle(.secondary)
         }
-        return service.ownerBundleID == nil
-            ? ("Built-in", .secondary) : ("App installed", .secondary)
     }
 
     var body: some View {
@@ -74,7 +75,7 @@ struct NetworkServicesView: View {
                     .truncationMode(.middle)
             }
             TableColumn("Status") { service in
-                Text(status(service).text).foregroundStyle(status(service).color)
+                status(service)
             }
             .width(120)
         }

@@ -144,12 +144,11 @@ struct CleanView: View {
             }
             Spacer()
             if model.lastCleanFailures > 0 {
-                Label(
+                StatusLabel(
                     "\(model.lastCleanFailures) could not be deleted",
-                    systemImage: "exclamationmark.triangle"
+                    symbol: "exclamationmark.triangle", tint: .orange
                 )
                 .font(.callout)
-                .foregroundStyle(.orange)
                 .help("They are in use or protected. Quit the app that owns them and scan again.")
             }
             if let freed = model.lastFreedMB {
