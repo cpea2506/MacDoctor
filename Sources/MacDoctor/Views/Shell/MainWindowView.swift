@@ -39,7 +39,7 @@ struct MainWindowView: View {
         case .screen(.leftovers):
             LeftoversView(model: model)
         case .screen(.wifi):
-            WiFiNetworksView(model: model)
+            WiFiNetworksView(store: model.wifi)
         case .screen(.downloads):
             DownloadsView(model: model)
         case .screen(.developerData):

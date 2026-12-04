@@ -8,6 +8,7 @@ import Observation
 @Observable
 @MainActor
 final class SystemModel {
+    let wifi = WiFiStore()
     var health = HealthSnapshot()
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
@@ -34,13 +35,6 @@ final class SystemModel {
     var downloadsScannedAt: Date?
     var isScanningDownloads = false
     var downloadsMessage: String?
-    /// Wi-Fi networks this Mac remembers, and which one it is connected to now.
-    var wifiNetworks: [String] = []
-    var wifiConnected: String?
-    var wifiDevice: String?
-    var wifiLoaded = false
-    var isLoadingWiFi = false
-    var wifiMessage: String?
     /// Space on the startup disk. Refreshed every half minute and on re-focus: a cheap volume read.
     var storage: StorageInfo?
     /// Privacy permissions from the TCC database, and whether MacDoctor was allowed to read it.
