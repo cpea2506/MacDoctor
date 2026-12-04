@@ -1,3 +1,4 @@
+import AppKit
 import MacDoctorCore
 import SwiftUI
 
@@ -16,6 +17,10 @@ struct DiskView: View {
     let model: SystemModel
     @State private var filter: DiskFilter = .files
     @State private var selection: DiskItem.ID?
+    /// Folders opened by double-clicking, outermost first. Empty means the scan list itself.
+    @State private var trail: [String] = []
+    @State private var children: [DiskItem] = []
+    @State private var isLoadingFolder = false
 
     private var isScanning: Bool {
         filter == .deep ? model.isDeepScanning : model.isScanningDisk
@@ -34,8 +39,12 @@ struct DiskView: View {
         }
     }
 
+    private var displayedItems: [DiskItem] {
+        trail.isEmpty ? tableItems : children
+    }
+
     private var showsTable: Bool {
-        filter == .deep ? !model.deepFolders.isEmpty : model.disk != nil
+        !trail.isEmpty || (filter == .deep ? !model.deepFolders.isEmpty : model.disk != nil)
     }
 
     var body: some View {
@@ -46,13 +55,23 @@ struct DiskView: View {
             }
 
             if showsTable {
+                if !trail.isEmpty {
+                    breadcrumb
+                }
                 table
+                    .overlay {
+                        if isLoadingFolder {
+                            ProgressView()
+                        }
+                    }
                 footer
             } else {
                 placeholder
             }
         }
         .navigationTitle("Disk")
+        .onChange(of: filter) { trail = [] }
+        .onChange(of: model.diskScannedAt) { trail = [] }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Show", selection: $filter) {
@@ -83,11 +102,11 @@ struct DiskView: View {
     }
 
     private var table: some View {
-        Table(tableItems, selection: $selection) {
+        Table(displayedItems, selection: $selection) {
             TableColumn("Name") { item in
                 HStack(spacing: 6) {
                     FileIconView(path: item.path, size: 14)
-                    Text(item.path)
+                    Text(trail.isEmpty ? item.path : (item.path as NSString).lastPathComponent)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
@@ -102,11 +121,14 @@ struct DiskView: View {
         .tableStyle(.inset(alternatesRowBackgrounds: true))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contextMenu(forSelectionType: DiskItem.ID.self) { ids in
+            if let item = displayedItems.first(where: { $0.id == ids.first }), isFolder(item.path) {
+                Button("Open Folder") { open(ids) }
+            }
             Button("Show in Finder") {
                 reveal(ids)
             }
         } primaryAction: { ids in
-            reveal(ids)
+            open(ids)
         }
     }
 
@@ -143,10 +165,78 @@ struct DiskView: View {
     }
 
     private func reveal(_ ids: Set<DiskItem.ID>) {
-        guard let id = ids.first, let item = tableItems.first(where: { $0.id == id }) else {
+        guard let id = ids.first, let item = displayedItems.first(where: { $0.id == id }) else {
             return
         }
         revealInFinder(item.path)
+    }
+
+    /// A plain folder, not a file and not an app or other package, which is opened as one item.
+    private func isFolder(_ path: String) -> Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory)
+            && isDirectory.boolValue && !NSWorkspace.shared.isFilePackage(atPath: path)
+    }
+
+    /// Double-click: step into a folder, or show a file in Finder.
+    private func open(_ ids: Set<DiskItem.ID>) {
+        guard let id = ids.first, let item = displayedItems.first(where: { $0.id == id }) else {
+            return
+        }
+        if isFolder(item.path) {
+            trail.append(item.path)
+            Task { await loadCurrentFolder() }
+        } else {
+            revealInFinder(item.path)
+        }
+    }
+
+    private func loadCurrentFolder() async {
+        guard let path = trail.last else {
+            return
+        }
+        isLoadingFolder = true
+        children = []
+        let items = await model.listFolder(path)
+        // Ignore the answer if the person has already moved on to another folder.
+        if trail.last == path {
+            children = items
+            isLoadingFolder = false
+        }
+    }
+
+    private func goTo(_ depth: Int) {
+        trail = Array(trail.prefix(depth))
+        if trail.isEmpty {
+            children = []
+            isLoadingFolder = false
+        } else {
+            Task { await loadCurrentFolder() }
+        }
+    }
+
+    private var breadcrumb: some View {
+        HStack(spacing: 6) {
+            Button {
+                goTo(trail.count - 1)
+            } label: {
+                Image(systemName: "chevron.left")
+            }
+            .help("Back")
+            .keyboardShortcut(.leftArrow, modifiers: .command)
+
+            Button(filter.rawValue) { goTo(0) }
+                .buttonStyle(.link)
+            ForEach(Array(trail.enumerated()), id: \.offset) { index, path in
+                Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
+                Button((path as NSString).lastPathComponent) { goTo(index + 1) }
+                    .buttonStyle(.link)
+                    .disabled(index == trail.count - 1)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, WindowLayout.pageInset)
+        .padding(.vertical, 8)
     }
 
     private func storageHeader(_ disk: DiskReport) -> some View {
@@ -181,8 +271,11 @@ struct DiskView: View {
         }
         let scanned = filter == .deep ? model.deepScannedAt : model.diskScannedAt
         return HStack(spacing: 16) {
-            Text("\(tableItems.count) \(label)")
-            Text("Double-click to show in Finder")
+            Text(trail.isEmpty ? "\(tableItems.count) \(label)" : "\(children.count) items inside")
+            Text(
+                filter == .files || filter == .apps
+                    ? "Double-click to show in Finder"
+                    : "Double-click a folder to open it")
             Spacer()
             if let scanned {
                 Text("Scanned \(scanned.formatted(date: .omitted, time: .standard))")
