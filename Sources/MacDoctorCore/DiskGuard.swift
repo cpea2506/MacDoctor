@@ -5,8 +5,12 @@ import Foundation
 /// sits inside them is offered.
 public enum DiskGuard {
     public static func canTrash(_ path: String, home: String = NSHomeDirectory()) -> Bool {
-        let parts = URL(fileURLWithPath: path).standardized.pathComponents
-        let homeParts = URL(fileURLWithPath: home).standardized.pathComponents
+        guard DeletionGuard.rejection(for: path, home: home) == nil else {
+            return false
+        }
+        // Judge the real location, so a symlinked folder cannot lead out of the home folder.
+        let parts = URL(fileURLWithPath: DeletionGuard.effectivePath(path)).pathComponents
+        let homeParts = URL(fileURLWithPath: home).resolvingSymlinksInPath().pathComponents
         guard parts.count > homeParts.count + 1, parts.starts(with: homeParts) else {
             return false
         }

@@ -1,3 +1,4 @@
+import Foundation
 import MacDoctorCore
 import Testing
 
@@ -17,5 +18,23 @@ struct DiskGuardTests {
         #expect(!DiskGuard.canTrash("/Users/other/Movies/big.mov", home: home))
         #expect(!DiskGuard.canTrash("/Users/me/../other/x/y", home: home))
         #expect(!DiskGuard.canTrash("/Applications/Safari.app", home: home))
+    }
+
+    @Test func doesNotFollowASymlinkedFolderOutOfHome() throws {
+        let fileManager = FileManager.default
+        let root = fileManager.temporaryDirectory.appendingPathComponent(
+            "disk-\(UUID().uuidString)")
+        let outside = root.appendingPathComponent("outside/data")
+        let home = root.appendingPathComponent("home")
+        try fileManager.createDirectory(at: outside, withIntermediateDirectories: true)
+        try fileManager.createDirectory(
+            at: home.appendingPathComponent("Library"), withIntermediateDirectories: true)
+        defer { try? fileManager.removeItem(at: root) }
+        // ~/Library/Caches is redirected to a folder outside home.
+        try fileManager.createSymbolicLink(
+            atPath: home.appendingPathComponent("Library/Caches").path,
+            withDestinationPath: root.appendingPathComponent("outside").path)
+        let path = home.appendingPathComponent("Library/Caches/data/file").path
+        #expect(!DiskGuard.canTrash(path, home: home.path))
     }
 }
