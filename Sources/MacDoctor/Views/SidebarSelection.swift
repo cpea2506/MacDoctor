@@ -10,6 +10,7 @@ enum MainScreen: String, CaseIterable, Identifiable {
     case wifi = "Wi-Fi Networks"
     case downloads = "Downloads"
     case developerData = "Developer Data"
+    case networkServices = "Network Services"
     case doctors = "Overview"
 
     var id: String {
@@ -36,6 +37,8 @@ enum MainScreen: String, CaseIterable, Identifiable {
             return "arrow.down.circle"
         case .developerData:
             return "wrench.and.screwdriver"
+        case .networkServices:
+            return "network"
         case .doctors:
             return "stethoscope"
         }
