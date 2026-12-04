@@ -106,4 +106,12 @@ struct SystemParsersTests {
         snapshot.pageInsPerSec = 500
         #expect(snapshot.verdict == .critical)
     }
+
+    @Test func childrenDropTheFolderItself() {
+        let text =
+            "100\t/Users/me/Library/Caches/a\n40\t/Users/me/Library/Caches/b\n150\t/Users/me/Library/Caches\n"
+        let items = SystemParsers.children(of: "/Users/me/Library/Caches", from: text)
+        #expect(items.map(\.path) == ["/Users/me/Library/Caches/a", "/Users/me/Library/Caches/b"])
+        #expect(SystemParsers.children(of: "/Users/me/Library/Caches/", from: text).count == 2)
+    }
 }

@@ -316,6 +316,12 @@ final class SystemModel {
         status = "Disk scanned."
     }
 
+    /// What is directly inside one folder, largest first. Used to drill down from the Disk list.
+    func listFolder(_ path: String) async -> [DiskItem] {
+        let output = await CommandRunner.run("/usr/bin/du", ["-kx", "-d1", path], timeout: 120)
+        return SystemParsers.children(of: path, from: output)
+    }
+
     /// Deeper pass: nested folders under home and inside Library, where space actually hides.
     func deepAnalyze() async {
         isDeepScanning = true

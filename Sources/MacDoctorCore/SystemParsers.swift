@@ -92,6 +92,13 @@ public enum SystemParsers {
         return items.sorted { $0.bytes > $1.bytes }
     }
 
+    /// The entries directly inside `folder` from `du -k -d1 <folder>`. du also prints the folder's own
+    /// total as the last line, which is dropped, so the list holds only what is inside.
+    public static func children(of folder: String, from text: String) -> [DiskItem] {
+        let own = folder.hasSuffix("/") && folder.count > 1 ? String(folder.dropLast()) : folder
+        return diskItems(from: text).filter { $0.path != own }
+    }
+
     /// Keeps only entries at least `minimumDepth` levels below `root`, so deep
     /// analysis lists what is inside folders instead of repeating the folders.
     public static func deepItems(from text: String, root: String, minimumDepth: Int = 2)
