@@ -5,6 +5,7 @@ import SwiftUI
 struct DownloadsView: View {
     let store: DownloadsStore
     @State private var selection: Set<DownloadItem.ID> = []
+    @State private var query = ""
     @State private var kind: DownloadKind?
 
     /// Moves the selection to the Trash at once: the Trash is the undo, so no alert asks first.
@@ -15,7 +16,7 @@ struct DownloadsView: View {
     }
 
     private var shown: [DownloadItem] {
-        store.rows.filter { kind == nil || $0.kind == kind }
+        store.rows.filter { kind == nil || $0.kind == kind }.matching(query) { [$0.path] }
     }
 
     private var selected: [DownloadItem] {
@@ -40,6 +41,8 @@ struct DownloadsView: View {
             }
         }
         .navigationTitle("Downloads")
+        .searchable(text: $query, prompt: "Search")
+        .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
         .focusedSceneValue(
             \.pageActions,

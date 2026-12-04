@@ -6,6 +6,7 @@ import SwiftUI
 struct WiFiNetworksView: View {
     let store: WiFiStore
     @State private var selection: Set<String> = []
+    @State private var query = ""
     @State private var confirmRemoval = false
 
     /// What a remove would act on: the selection without the connected network.
@@ -33,6 +34,8 @@ struct WiFiNetworksView: View {
             }
         }
         .navigationTitle("Wi-Fi Networks")
+        .searchable(text: $query, prompt: "Search")
+        .onChange(of: query) { selection.formIntersection(rows.map(\.id)) }
         .task { await store.load() }
         .focusedSceneValue(
             \.pageActions,
@@ -59,7 +62,7 @@ struct WiFiNetworksView: View {
     }
 
     private var rows: [Row] {
-        store.saved.map(Row.init)
+        store.saved.matching(query) { [$0] }.map(Row.init)
     }
 
     private var table: some View {

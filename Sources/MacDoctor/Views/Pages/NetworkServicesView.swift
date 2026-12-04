@@ -6,7 +6,12 @@ import SwiftUI
 struct NetworkServicesView: View {
     let store: NetworkStore
     @State private var selection: Set<String> = []
+    @State private var query = ""
     @State private var confirmRemoval = false
+
+    private var entries: [NetworkService] {
+        store.entries.matching(query) { [$0.name, $0.hardwarePort] }
+    }
 
     private var removable: Set<String> {
         selection.intersection(store.stale)
@@ -39,6 +44,8 @@ struct NetworkServicesView: View {
             }
         }
         .navigationTitle("Network Services")
+        .searchable(text: $query, prompt: "Search")
+        .onChange(of: query) { selection.formIntersection(entries.map(\.id)) }
         .task { await store.load() }
         .focusedSceneValue(
             \.pageActions,
@@ -59,7 +66,7 @@ struct NetworkServicesView: View {
     }
 
     private var table: some View {
-        Table(store.entries, selection: $selection) {
+        Table(entries, selection: $selection) {
             TableColumn("Service") { service in
                 Label(
                     service.name,

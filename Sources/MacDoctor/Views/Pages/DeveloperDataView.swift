@@ -6,6 +6,7 @@ import SwiftUI
 struct DeveloperDataView: View {
     let store: DeveloperStore
     @State private var selection: Set<DeveloperItem.ID> = []
+    @State private var query = ""
     @State private var confirmSimulators = false
     @State private var kind: DeveloperDataKind?
 
@@ -18,6 +19,7 @@ struct DeveloperDataView: View {
 
     private var shown: [DeveloperItem] {
         store.rows.filter { kind == nil || $0.kind == kind }
+            .matching(query) { [$0.path, $0.detail ?? ""] }
     }
 
     /// The selection that can go to the Trash. Backups in the selection are ignored.
@@ -50,6 +52,8 @@ struct DeveloperDataView: View {
             }
         }
         .navigationTitle("Developer Data")
+        .searchable(text: $query, prompt: "Search")
+        .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
         .focusedSceneValue(
             \.pageActions,

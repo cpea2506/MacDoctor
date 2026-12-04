@@ -16,6 +16,7 @@ struct DiskView: View {
     let store: DiskStore
     @State private var filter: DiskFilter = .files
     @State private var selection: DiskItem.ID?
+    @State private var query = ""
     /// Folders opened by double-clicking, outermost first. Empty means the scan list itself.
     @State private var trail: [String] = []
     /// Folders left with Back, so Forward can return to them. Cleared by any other move.
@@ -40,7 +41,8 @@ struct DiskView: View {
     }
 
     private var displayedItems: [DiskItem] {
-        (trail.isEmpty ? tableItems : children).sorted(using: sortOrder)
+        (trail.isEmpty ? tableItems : children).matching(query) { [$0.path] }
+            .sorted(using: sortOrder)
     }
 
     private var selected: DiskItem? {
@@ -87,6 +89,10 @@ struct DiskView: View {
             }
         }
         .navigationTitle("Disk")
+        .searchable(text: $query, prompt: "Search")
+        .onChange(of: query) {
+            if !displayedItems.contains(where: { $0.id == selection }) { selection = nil }
+        }
         .focusedSceneValue(
             \.pageActions,
             PageActions(

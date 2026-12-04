@@ -13,11 +13,16 @@ struct AppsView: View {
     let store: AppsStore
     @State private var filter: AppFilter = .all
     @State private var selection: AppInfo.ID?
+    @State private var query = ""
     /// The uninstall under review, shown as a sheet.
     @State private var plan: UninstallPlan?
     @State private var sortOrder = [KeyPathComparator(\AppInfo.bytes, order: .reverse)]
 
     private var items: [AppInfo] {
+        sortedItems.matching(query) { [$0.name, $0.bundleID ?? ""] }
+    }
+
+    private var sortedItems: [AppInfo] {
         switch filter {
         case .all:
             return store.rows.sorted(using: sortOrder)
@@ -120,6 +125,10 @@ struct AppsView: View {
             }
         }
         .navigationTitle("Apps")
+        .searchable(text: $query, prompt: "Search")
+        .onChange(of: query) {
+            if !items.contains(where: { $0.id == selection }) { selection = nil }
+        }
         .focusedSceneValue(
             \.pageActions,
             PageActions(

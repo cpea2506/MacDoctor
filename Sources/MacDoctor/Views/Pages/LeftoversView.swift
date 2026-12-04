@@ -5,6 +5,7 @@ import SwiftUI
 struct LeftoversView: View {
     let store: LeftoversStore
     @State private var selection: Set<LeftoverItem.ID> = []
+    @State private var query = ""
     /// Nil shows every kind.
     @State private var kind: String?
 
@@ -28,6 +29,7 @@ struct LeftoversView: View {
 
     private var shown: [LeftoverItem] {
         store.rows.filter { kind == nil || $0.kind == kind }
+            .matching(query) { [$0.path, $0.bundleID] }
     }
 
     var body: some View {
@@ -75,6 +77,8 @@ struct LeftoversView: View {
             }
         }
         .navigationTitle("Leftovers")
+        .searchable(text: $query, prompt: "Search")
+        .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .focusedSceneValue(
             \.pageActions,
             PageActions(

@@ -9,10 +9,12 @@ struct PermissionListView: View {
     @State private var onlyNotFound = false
     @State private var confirmRemoval = false
     @State private var selection: PermissionRow.ID?
+    @State private var query = ""
 
     private var rows: [PermissionRow] {
         store.permissions
             .filter { $0.entry.service == service && (!onlyNotFound || $0.status == .notFound) }
+            .matching(query) { [$0.entry.displayName, $0.entry.client] }
             .sorted {
                 ($0.status == .notFound ? 0 : 1, $1.entry.lastModified)
                     < ($1.status == .notFound ? 0 : 1, $0.entry.lastModified)
@@ -51,6 +53,10 @@ struct PermissionListView: View {
             }
         }
         .navigationTitle(title)
+        .searchable(text: $query, prompt: "Search")
+        .onChange(of: query) {
+            if !rows.contains(where: { $0.id == selection }) { selection = nil }
+        }
         .focusedSceneValue(
             \.pageActions,
             PageActions(
@@ -60,6 +66,7 @@ struct PermissionListView: View {
                 },
                 destructiveTitle: wording.button,
                 destructive: store.notFoundCount(for: service) == 0 || store.isRemoving
+                    || !query.isEmpty
                     ? nil : { confirmRemoval = true })
         )
         .task { await store.load() }
@@ -167,7 +174,10 @@ struct PermissionListView: View {
             Button(wording.button) { confirmRemoval = true }
                 .buttonStyle(.glassProminent)
                 .tint(.red)
-                .disabled(missing == 0 || store.isRemoving)
+                .disabled(missing == 0 || store.isRemoving || !query.isEmpty)
+                .help(
+                    "Remove resets every missing entry, not only the ones shown. Clear the search first."
+                )
         }
         .glassBar()
     }

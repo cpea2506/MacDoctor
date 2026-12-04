@@ -6,12 +6,17 @@ import SwiftUI
 struct SystemLeftoversView: View {
     let store: SystemLeftoversStore
     @State private var selection: Set<SystemLeftover.ID> = []
+    @State private var query = ""
 
     /// The administrator password prompt is the confirmation, so no alert asks first.
     private func removeSelection() {
         let ids = selection
         selection = []
         Task { await store.remove(ids) }
+    }
+
+    private var rows: [SystemLeftover] {
+        store.rows.matching(query) { [$0.path, $0.bundleID] }
     }
 
     private var selected: [SystemLeftover] {
@@ -36,6 +41,8 @@ struct SystemLeftoversView: View {
             }
         }
         .navigationTitle("System Leftovers")
+        .searchable(text: $query, prompt: "Search")
+        .onChange(of: query) { selection.formIntersection(rows.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
         .focusedSceneValue(
             \.pageActions,
@@ -64,7 +71,7 @@ struct SystemLeftoversView: View {
     }
 
     private var table: some View {
-        Table(store.rows, selection: $selection) {
+        Table(rows, selection: $selection) {
             TableColumn("Item") { item in
                 HStack(spacing: 6) {
                     FileIconView(path: item.path, size: 16)

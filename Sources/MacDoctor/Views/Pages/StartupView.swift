@@ -30,6 +30,7 @@ struct StartupView: View {
     let store: StartupStore
     @State private var filter: StartupFilter = .all
     @State private var selection: StartupItem.ID?
+    @State private var query = ""
     @State private var pendingRemoval: StartupItem?
 
     /// A login item is simply removed, so it asks first. An agent or daemon plist goes to the Trash
@@ -43,7 +44,7 @@ struct StartupView: View {
     }
 
     private var shown: [StartupItem] {
-        store.items.filter(filter.includes)
+        store.items.filter(filter.includes).matching(query) { [$0.label, $0.path, $0.program] }
     }
 
     private var selected: StartupItem? {
@@ -130,6 +131,10 @@ struct StartupView: View {
             }
         }
         .navigationTitle("Startup")
+        .searchable(text: $query, prompt: "Search")
+        .onChange(of: query) {
+            if !shown.contains(where: { $0.id == selection }) { selection = nil }
+        }
         .focusedSceneValue(
             \.pageActions,
             PageActions(
