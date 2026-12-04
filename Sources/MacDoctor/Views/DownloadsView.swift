@@ -131,7 +131,7 @@ struct DownloadsView: View {
             .monospacedDigit()
             Text(
                 model.downloadsMessage
-                    ?? "Not touched for \(DownloadsAudit.staleAfterDays) days. Select what you no longer need."
+                    ?? "Not touched for \(DownloadsAudit.staleAfterDays) days, plus any macOS installer in Applications. Select what you no longer need."
             )
             .font(.caption)
             .foregroundStyle(.secondary)

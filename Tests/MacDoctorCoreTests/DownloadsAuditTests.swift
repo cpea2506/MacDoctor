@@ -35,4 +35,21 @@ struct DownloadsAuditTests {
         #expect(!DownloadsAudit.isStale(dates: [nil, daysAgo(89)], now: now))
         #expect(!DownloadsAudit.isStale(dates: [nil, nil], now: now))
     }
+
+    @Test func findsMacOSInstallersOnly() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "MacDoctorTests-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for name in [
+            "Install macOS Sequoia.app", "Install OS X El Capitan.app", "Safari.app",
+            "Install Foo.app",
+            "Install macOS Notes.txt",
+        ] {
+            try FileManager.default.createDirectory(
+                at: folder.appendingPathComponent(name), withIntermediateDirectories: true)
+        }
+        let found = DownloadsAudit.macOSInstallers(in: folder).map(\.lastPathComponent)
+        #expect(found == ["Install OS X El Capitan.app", "Install macOS Sequoia.app"])
+        #expect(DownloadsAudit.macOSInstallers(in: folder.appendingPathComponent("nope")).isEmpty)
+    }
 }
