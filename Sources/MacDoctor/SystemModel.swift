@@ -12,6 +12,8 @@ final class SystemModel {
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
     var isScanningDisk = false
+    /// Result of the last app removal, shown in the Apps bar.
+    var appsMessage: String?
     var isScanningClean = false
     var status = "Ready."
     var lastFreedMB: Int?

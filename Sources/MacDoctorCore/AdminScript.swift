@@ -13,7 +13,8 @@ public enum AdminScript {
             + "with administrator privileges"
     }
 
-    private static func escaped(_ text: String) -> String {
+    /// Escapes text for use inside an AppleScript string literal.
+    public static func escaped(_ text: String) -> String {
         text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(
             of: "\"", with: "\\\"")
     }
