@@ -7,7 +7,7 @@ import Observation
 /// `MacDoctorCore`; this class only does I/O and publishes results to SwiftUI.
 @Observable
 @MainActor
-final class Doctor {
+final class SystemModel {
     var health = HealthSnapshot()
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
@@ -59,8 +59,9 @@ final class Doctor {
     func scanStartup() async {
         let agents = await Task.detached { StartupItem.scan() }.value
         // Login items live in System Settings; System Events is the only simple way to list them.
-        let reply = await Shell.run(
-            "/usr/bin/osascript", ["-e", "tell application \"System Events\" to get the name of every login item"])
+        let reply = await CommandRunner.run(
+            "/usr/bin/osascript",
+            ["-e", "tell application \"System Events\" to get the name of every login item"])
         startup = StartupItem.loginItems(fromOsascript: reply) + agents
         startupScannedAt = Date()
     }
@@ -69,9 +70,13 @@ final class Doctor {
     /// System-wide items trigger the macOS administrator password prompt.
     func removeStartupItem(_ item: StartupItem) async {
         if item.scope == "Login Item" {
-            _ = await Shell.run("/usr/bin/osascript", ["-e", StartupItem.removeLoginItemScript(name: item.label)])
+            _ = await CommandRunner.run(
+                "/usr/bin/osascript", ["-e", StartupItem.removeLoginItemScript(name: item.label)])
         } else if item.needsAdmin {
-            guard item.path.hasPrefix("/Library/LaunchAgents/") || item.path.hasPrefix("/Library/LaunchDaemons/") else {
+            guard
+                item.path.hasPrefix("/Library/LaunchAgents/")
+                    || item.path.hasPrefix("/Library/LaunchDaemons/")
+            else {
                 return
             }
             let name = (item.path as NSString).lastPathComponent
@@ -79,21 +84,25 @@ final class Doctor {
                 ".Trash/\(Int(Date().timeIntervalSince1970))-\(name)")
             let script = StartupItem.adminRemovalScript(
                 label: item.label, path: item.path, trashPath: trash,
-                domain: item.scope == "Daemon" ? "system" : "gui/\(getuid())", owner: "\(getuid()):\(getgid())")
-            let reply = await Shell.run("/usr/bin/osascript", ["-e", script])
+                domain: item.scope == "Daemon" ? "system" : "gui/\(getuid())",
+                owner: "\(getuid()):\(getgid())")
+            let reply = await CommandRunner.run("/usr/bin/osascript", ["-e", script])
             if reply.contains("error") {
                 status = reply.contains("-128") ? "Cancelled." : "Could not remove \(item.label)."
                 return
             }
         } else {
             // Never touch anything outside the user's own LaunchAgents folder.
-            let folder = (NSHomeDirectory() as NSString).appendingPathComponent("Library/LaunchAgents/")
+            let folder = (NSHomeDirectory() as NSString).appendingPathComponent(
+                "Library/LaunchAgents/")
             guard item.path.hasPrefix(folder) else {
                 return
             }
-            _ = await Shell.run("/bin/launchctl", ["bootout", "gui/\(getuid())", item.path])
+            _ = await CommandRunner.run(
+                "/bin/launchctl", ["bootout", "gui/\(getuid())", item.path])
             do {
-                try FileManager.default.trashItem(at: URL(fileURLWithPath: item.path), resultingItemURL: nil)
+                try FileManager.default.trashItem(
+                    at: URL(fileURLWithPath: item.path), resultingItemURL: nil)
             } catch {
                 status = "Could not remove \(item.label): \(error.localizedDescription)"
                 return
@@ -136,9 +145,10 @@ final class Doctor {
     // MARK: - Health
 
     func refreshHealth() async {
-        async let vmOut = Shell.run("/usr/bin/vm_stat", [])
-        async let sysOut = Shell.run("/usr/sbin/sysctl", ["-n", "vm.loadavg", "vm.swapusage", "hw.pagesize"])
-        async let psOut = Shell.run("/bin/ps", ["-Ao", "pid,%cpu,rss,comm"])
+        async let vmOut = CommandRunner.run("/usr/bin/vm_stat", [])
+        async let sysOut = CommandRunner.run(
+            "/usr/sbin/sysctl", ["-n", "vm.loadavg", "vm.swapusage", "hw.pagesize"])
+        async let psOut = CommandRunner.run("/bin/ps", ["-Ao", "pid,%cpu,rss,comm"])
 
         let vmText = await vmOut
         let sysLines = (await sysOut).split(separator: "\n", omittingEmptySubsequences: false)
@@ -201,7 +211,8 @@ final class Doctor {
     func requestFullDiskAccess() {
         // The pre-Ventura `com.apple.preference.security` pane no longer deep-links.
         let url = URL(
-            string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"
+            string:
+                "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"
         )
         guard let url else {
             return
@@ -217,13 +228,14 @@ final class Doctor {
 
         let home = NSHomeDirectory()
 
-        async let dfOut = Shell.run("/bin/df", ["-k", "/System/Volumes/Data"])
-        async let homeOut = Shell.run("/usr/bin/du", ["-k", "-d1", home])
-        async let filesOut = Shell.run(
+        async let dfOut = CommandRunner.run("/bin/df", ["-k", "/System/Volumes/Data"])
+        async let homeOut = CommandRunner.run("/usr/bin/du", ["-k", "-d1", home])
+        async let filesOut = CommandRunner.run(
             "/usr/bin/find",
             [home, "-xdev", "-type", "f", "-size", "+1G", "-exec", "du", "-k", "{}", "+"]
         )
-        async let appsOut = Shell.run("/bin/sh", ["-c", "du -k -s /Applications/* 2>/dev/null"])
+        async let appsOut = CommandRunner.run(
+            "/bin/sh", ["-c", "du -k -s /Applications/* 2>/dev/null"])
 
         var report = DiskReport()
         SystemParsers.parseVolume(await dfOut, into: &report)
@@ -244,8 +256,8 @@ final class Doctor {
         let home = NSHomeDirectory()
         let library = (home as NSString).appendingPathComponent("Library")
 
-        async let homeOut = Shell.run("/usr/bin/du", ["-kx", "-d", "2", home])
-        async let libraryOut = Shell.run("/usr/bin/du", ["-kx", "-d", "3", library])
+        async let homeOut = CommandRunner.run("/usr/bin/du", ["-kx", "-d", "2", home])
+        async let libraryOut = CommandRunner.run("/usr/bin/du", ["-kx", "-d", "3", library])
 
         var byPath: [String: DiskItem] = [:]
         let homeItems = SystemParsers.deepItems(from: await homeOut, root: home)
@@ -273,7 +285,9 @@ final class Doctor {
         var urls: [URL] = []
 
         let logs = base.appendingPathComponent("Library/Logs")
-        if let items = try? fileManager.contentsOfDirectory(at: logs, includingPropertiesForKeys: nil) {
+        if let items = try? fileManager.contentsOfDirectory(
+            at: logs, includingPropertiesForKeys: nil)
+        {
             urls += items
         }
 
@@ -285,13 +299,18 @@ final class Doctor {
                     urls.append(url)
                 }
             }
-            if let items = try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+            if let items = try? fileManager.contentsOfDirectory(
+                at: dir, includingPropertiesForKeys: nil)
+            {
                 urls += items.filter { $0.lastPathComponent.hasPrefix("StaleCookies-") }
             }
         }
 
-        let aerials = base.appendingPathComponent("Library/Application Support/com.apple.wallpaper/aerials")
-        if let items = try? fileManager.contentsOfDirectory(at: aerials, includingPropertiesForKeys: nil) {
+        let aerials = base.appendingPathComponent(
+            "Library/Application Support/com.apple.wallpaper/aerials")
+        if let items = try? fileManager.contentsOfDirectory(
+            at: aerials, includingPropertiesForKeys: nil)
+        {
             urls += items
         }
 
@@ -329,14 +348,16 @@ final class Doctor {
     // MARK: - Helpers
 
     static func size(of url: URL) async -> Int64 {
-        let output = await Shell.run("/usr/bin/du", ["-sk", url.path])
+        let output = await CommandRunner.run("/usr/bin/du", ["-sk", url.path])
         let kb = output.split(separator: "\t").first.flatMap { Int64($0) } ?? 0
         return kb * 1024
     }
 
     static func availableBytes() -> Int64 {
         let home = URL(fileURLWithPath: NSHomeDirectory())
-        let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        let values = try? home.resourceValues(forKeys: [
+            .volumeAvailableCapacityForImportantUsageKey
+        ])
         return values?.volumeAvailableCapacityForImportantUsage ?? 0
     }
 }

@@ -4,7 +4,8 @@ import Foundation
 public enum SystemParsers {
     public static func loadAverage(from text: String) -> String {
         if let open = text.firstIndex(of: "{"), let close = text.firstIndex(of: "}"), open < close {
-            return text[text.index(after: open)..<close].trimmingCharacters(in: .whitespacesAndNewlines)
+            return text[text.index(after: open)..<close].trimmingCharacters(
+                in: .whitespacesAndNewlines)
         }
         guard let range = text.range(of: "load averages:") else {
             return "—"
@@ -35,17 +36,18 @@ public enum SystemParsers {
         return (Int(total), Int(used))
     }
 
-    public static func processes(from text: String) -> [ProcSample] {
-        var result: [ProcSample] = []
+    public static func processes(from text: String) -> [ProcessSample] {
+        var result: [ProcessSample] = []
         for line in text.split(separator: "\n").dropFirst() {
             let parts = line.split(separator: " ", maxSplits: 3, omittingEmptySubsequences: true)
             guard parts.count == 4 else {
                 continue
             }
-            guard let pid = Int(parts[0]), let cpu = Double(parts[1]), let rss = Int(parts[2]) else {
+            guard let pid = Int(parts[0]), let cpu = Double(parts[1]), let rss = Int(parts[2])
+            else {
                 continue
             }
-            result.append(ProcSample(id: pid, cpu: cpu, rssKB: rss, name: String(parts[3])))
+            result.append(ProcessSample(id: pid, cpu: cpu, rssKB: rss, name: String(parts[3])))
         }
         return result
     }
@@ -84,7 +86,9 @@ public enum SystemParsers {
 
     /// Keeps only entries at least `minimumDepth` levels below `root`, so deep
     /// analysis lists what is inside folders instead of repeating the folders.
-    public static func deepItems(from text: String, root: String, minimumDepth: Int = 2) -> [DiskItem] {
+    public static func deepItems(from text: String, root: String, minimumDepth: Int = 2)
+        -> [DiskItem]
+    {
         let rootDepth = URL(fileURLWithPath: root).pathComponents.count
         return diskItems(from: text).filter { item in
             URL(fileURLWithPath: item.path).pathComponents.count - rootDepth >= minimumDepth

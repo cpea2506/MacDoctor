@@ -15,7 +15,8 @@ public struct StartupItem: Identifiable, Sendable {
     public let program: String
     public let status: StartupStatus
 
-    public init(label: String, scope: String, path: String, program: String, status: StartupStatus) {
+    public init(label: String, scope: String, path: String, program: String, status: StartupStatus)
+    {
         self.label = label
         self.scope = scope
         self.path = path
@@ -38,7 +39,8 @@ public struct StartupItem: Identifiable, Sendable {
             status = .active
         }
         let label =
-            plist["Label"] as? String ?? ((path as NSString).lastPathComponent as NSString).deletingPathExtension
+            plist["Label"] as? String
+            ?? ((path as NSString).lastPathComponent as NSString).deletingPathExtension
         return StartupItem(label: label, scope: scope, path: path, program: program, status: status)
     }
 
@@ -56,7 +58,8 @@ public struct StartupItem: Identifiable, Sendable {
             "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
         }
         func applescript(_ text: String) -> String {
-            text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+            text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(
+                of: "\"", with: "\\\"")
         }
         let shell =
             "/bin/launchctl bootout \(domain) \(quoted(path)); /bin/mv \(quoted(path)) \(quoted(trashPath)); "
@@ -68,7 +71,8 @@ public struct StartupItem: Identifiable, Sendable {
 
     /// AppleScript that deletes one login item. Quotes and backslashes in the name are escaped.
     public static func removeLoginItemScript(name: String) -> String {
-        let escaped = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        let escaped = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(
+            of: "\"", with: "\\\"")
         return "tell application \"System Events\" to delete login item \"\(escaped)\""
     }
 
@@ -80,7 +84,8 @@ public struct StartupItem: Identifiable, Sendable {
             .filter { !$0.isEmpty }
             .map {
                 StartupItem(
-                    label: $0, scope: "Login Item", path: "login-item:\($0)", program: "System Settings",
+                    label: $0, scope: "Login Item", path: "login-item:\($0)",
+                    program: "System Settings",
                     status: .active)
             }
     }
@@ -97,8 +102,11 @@ public struct StartupItem: Identifiable, Sendable {
                 .filter { $0.hasSuffix(".plist") }
                 .compactMap { name in
                     let path = "\(dir)/\(name)"
-                    guard let plist = NSDictionary(contentsOfFile: path) as? [String: Any] else { return nil }
-                    return parse(plist, path: path, scope: scope, exists: fileManager.isExecutableFile)
+                    guard let plist = NSDictionary(contentsOfFile: path) as? [String: Any] else {
+                        return nil
+                    }
+                    return parse(
+                        plist, path: path, scope: scope, exists: fileManager.isExecutableFile)
                 }
         }
         .sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }

@@ -1,0 +1,52 @@
+import MacDoctorCore
+import SwiftUI
+
+struct MainWindowView: View {
+    @State private var model = SystemModel()
+    @State private var selection: SidebarItem? = .screen(.health)
+
+    @ViewBuilder private var detailContent: some View {
+        switch selection {
+        case .screen(.disk):
+            DiskView(model: model)
+        case .screen(.clean):
+            CleanView(model: model)
+        case .screen(.apps):
+            AppsView(model: model)
+        case .screen(.startup):
+            StartupView(model: model)
+        case .screen(.doctors):
+            ChecksOverviewView(model: model)
+        case .check(let id):
+            if let check = DoctorChecks.all.first(where: { $0.id == id }) {
+                CheckDetailView(model: model, check: check)
+            }
+        default:
+            HealthView(model: model)
+        }
+    }
+
+    var body: some View {
+        NavigationSplitView {
+            SidebarView(model: model, selection: $selection)
+                .navigationSplitViewColumnWidth(min: 200, ideal: 230)
+                .navigationTitle("MacDoctor")
+        } detail: {
+            // Stacked above the content, never over it, and only in the content column.
+            VStack(spacing: 0) {
+                if !model.hasFullDiskAccess {
+                    FullAccessBanner(model: model)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                }
+                detailContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            // Anchor to the top edge even when the page below is empty or short.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .navigationSplitViewStyle(.balanced)
+        .frame(minWidth: WindowLayout.minSize.width, minHeight: WindowLayout.minSize.height)
+        .background(HealthMonitor(model: model, isHealthSelected: selection == .screen(.health)))
+    }
+}

@@ -24,7 +24,8 @@ public struct AppInfo: Identifiable, Sendable {
     public let lastUsed: Date?
 
     public init(
-        name: String, path: String, version: String, source: AppSource, arch: AppArch, bytes: Int64, lastUsed: Date?
+        name: String, path: String, version: String, source: AppSource, arch: AppArch, bytes: Int64,
+        lastUsed: Date?
     ) {
         self.name = name
         self.path = path
@@ -70,12 +71,15 @@ public enum AppScanner {
     public static func scan() async -> [AppInfo] {
         let home = NSHomeDirectory()
         let roots = [
-            "/Applications", "/Applications/Utilities", "/System/Applications", "/System/Applications/Utilities",
+            "/Applications", "/Applications/Utilities", "/System/Applications",
+            "/System/Applications/Utilities",
             "\(home)/Applications",
         ]
         let urls = roots.flatMap { root -> [URL] in
             let names = (try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []
-            return names.filter { $0.hasSuffix(".app") }.map { URL(fileURLWithPath: "\(root)/\($0)") }
+            return names.filter { $0.hasSuffix(".app") }.map {
+                URL(fileURLWithPath: "\(root)/\($0)")
+            }
         }
         let casks = caskApps()
         var apps: [AppInfo] = []
@@ -83,11 +87,15 @@ public enum AppScanner {
         await withTaskGroup(of: AppInfo.self) { group in
             var iterator = urls.makeIterator()
             for _ in 0..<8 {
-                if let url = iterator.next() { group.addTask { await info(for: url, casks: casks) } }
+                if let url = iterator.next() {
+                    group.addTask { await info(for: url, casks: casks) }
+                }
             }
             for await app in group {
                 apps.append(app)
-                if let url = iterator.next() { group.addTask { await info(for: url, casks: casks) } }
+                if let url = iterator.next() {
+                    group.addTask { await info(for: url, casks: casks) }
+                }
             }
         }
         return apps.sorted { $0.bytes > $1.bytes }
@@ -99,8 +107,12 @@ public enum AppScanner {
         var names: Set<String> = []
         for root in ["/opt/homebrew/Caskroom", "/usr/local/Caskroom"] {
             for token in (try? fileManager.contentsOfDirectory(atPath: root)) ?? [] {
-                for version in (try? fileManager.contentsOfDirectory(atPath: "\(root)/\(token)")) ?? [] {
-                    let files = (try? fileManager.contentsOfDirectory(atPath: "\(root)/\(token)/\(version)")) ?? []
+                for version in (try? fileManager.contentsOfDirectory(atPath: "\(root)/\(token)"))
+                    ?? []
+                {
+                    let files =
+                        (try? fileManager.contentsOfDirectory(atPath: "\(root)/\(token)/\(version)"))
+                        ?? []
                     names.formUnion(files.filter { $0.hasSuffix(".app") })
                 }
             }
@@ -109,23 +121,29 @@ public enum AppScanner {
     }
 
     static func info(for url: URL, casks: Set<String>) async -> AppInfo {
-        let plist = NSDictionary(contentsOf: url.appendingPathComponent("Contents/Info.plist")) as? [String: Any] ?? [:]
+        let plist =
+            NSDictionary(contentsOf: url.appendingPathComponent("Contents/Info.plist"))
+            as? [String: Any] ?? [:]
         let name =
             plist["CFBundleDisplayName"] as? String ?? plist["CFBundleName"] as? String
             ?? url.deletingPathExtension().lastPathComponent
-        let executable = (plist["CFBundleExecutable"] as? String).map { url.path + "/Contents/MacOS/" + $0 }
+        let executable = (plist["CFBundleExecutable"] as? String).map {
+            url.path + "/Contents/MacOS/" + $0
+        }
         let source: AppSource =
             url.path.hasPrefix("/System/")
             ? .builtIn
             : FileManager.default.fileExists(atPath: url.path + "/Contents/_MASReceipt")
                 ? .appStore : casks.contains(url.lastPathComponent) ? .homebrew : .other
 
-        async let fileOut = Shell.run("/usr/bin/file", ["-b", executable ?? ""])
-        async let mdlsOut = Shell.run("/usr/bin/mdls", ["-name", "kMDItemLastUsedDate", "-raw", url.path])
+        async let fileOut = CommandRunner.run("/usr/bin/file", ["-b", executable ?? ""])
+        async let mdlsOut = CommandRunner.run(
+            "/usr/bin/mdls", ["-name", "kMDItemLastUsedDate", "-raw", url.path])
         let bytes = await Task.detached(priority: .utility) { allocatedSize(of: url) }.value
 
         return AppInfo(
-            name: name, path: url.path, version: plist["CFBundleShortVersionString"] as? String ?? "—",
+            name: name, path: url.path,
+            version: plist["CFBundleShortVersionString"] as? String ?? "—",
             source: source, arch: architecture(fromFileOutput: await fileOut), bytes: bytes,
             lastUsed: lastUsed(fromMdls: await mdlsOut))
     }
@@ -135,7 +153,8 @@ public enum AppScanner {
         let files = FileManager.default.enumerator(at: url, includingPropertiesForKeys: keys)
         var total: Int64 = 0
         while let file = files?.nextObject() as? URL {
-            total += Int64((try? file.resourceValues(forKeys: Set(keys)).totalFileAllocatedSize) ?? 0)
+            total += Int64(
+                (try? file.resourceValues(forKeys: Set(keys)).totalFileAllocatedSize) ?? 0)
         }
         return total
     }

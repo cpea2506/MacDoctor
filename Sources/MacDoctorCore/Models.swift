@@ -1,6 +1,6 @@
 import Foundation
 
-public struct ProcSample: Identifiable, Sendable {
+public struct ProcessSample: Identifiable, Sendable {
     public let id: Int
     public let cpu: Double
     public let rssKB: Int
@@ -31,8 +31,8 @@ public struct HealthSnapshot: Sendable {
     public var swapTotalMB = 0
     public var swapUsedMB = 0
     public var pageInsPerSec = 0
-    public var topCPU: [ProcSample] = []
-    public var topMem: [ProcSample] = []
+    public var topCPU: [ProcessSample] = []
+    public var topMem: [ProcessSample] = []
 
     public init() {}
 
@@ -62,38 +62,6 @@ public enum Verdict: Sendable {
     case ok
     case warn
     case critical
-}
-
-public struct ToolCheck: Identifiable, Sendable {
-    public enum State: Sendable {
-        case ok
-        case update
-    }
-
-    public let id: String
-    public let name: String
-    public let path: String
-    public let version: String
-    public let note: String
-    public let bytes: Int64
-    public let state: State
-
-    public init(
-        name: String,
-        path: String,
-        version: String,
-        note: String = "",
-        bytes: Int64 = 0,
-        state: State = .ok
-    ) {
-        self.id = name
-        self.name = name
-        self.path = path
-        self.version = version
-        self.note = note
-        self.bytes = bytes
-        self.state = state
-    }
 }
 
 public struct DiskItem: Identifiable, Sendable {
