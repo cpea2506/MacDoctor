@@ -154,11 +154,14 @@ extension SystemModel {
         await loadPermissions()
         let remaining = notFoundCount(for: service)
         let removed = targets.count - remaining
+        let done = RemovalWording(
+            .remove,
+            subject: RemovalWording.subject(count: removed, singular: "entry", plural: "entries")
+        ).done
         permissionsMessage =
             removed == 0
             ? "macOS did not remove them. Use System Settings instead."
             : remaining == 0
-                ? "Removed \(removed)."
-                : "Removed \(removed). \(remaining) could not be removed. Use System Settings for those."
+                ? done : "\(done) \(remaining) could not be removed. Use System Settings for those."
     }
 }

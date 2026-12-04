@@ -10,6 +10,12 @@ struct CleanView: View {
     @State private var showConfirm = false
     @State private var selection: CleanTarget.ID?
 
+    private var wording: RemovalWording {
+        RemovalWording(
+            .delete,
+            subject: RemovalWording.subject(count: model.cleanTargets.count, size: totalSize))
+    }
+
     private var totalSize: String {
         formatBytes(model.cleanTargets.reduce(0) { $0 + $1.bytes })
     }
@@ -62,7 +68,7 @@ struct CleanView: View {
                 scanTitle: "Scan for Caches",
                 scan: model.isScanningClean ? nil : { Task { await model.scanClean() } },
                 showInFinder: selection.map { id in { reveal([id]) } },
-                destructiveTitle: "Clean \(totalSize)…",
+                destructiveTitle: wording.button,
                 destructive: model.cleanTargets.isEmpty || model.isScanningClean
                     ? nil : { showConfirm = true })
         )
@@ -84,18 +90,16 @@ struct CleanView: View {
             }
         }
         .confirmationDialog(
-            "Delete \(model.cleanTargets.count) items (\(totalSize))?",
+            wording.dialogTitle,
             isPresented: $showConfirm,
             titleVisibility: .visible
         ) {
-            Button("Delete", role: .destructive) {
+            Button(wording.confirm, role: .destructive) {
                 Task { await model.clean() }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(
-                "This deletes \(CleanView.scope) Apps rebuild them as needed."
-            )
+            Text(wording.message("It clears \(CleanView.scope) Apps rebuild them as needed."))
         }
     }
 
@@ -147,7 +151,7 @@ struct CleanView: View {
             Spacer()
             if model.lastCleanFailures > 0 {
                 Label(
-                    "\(model.lastCleanFailures) could not be removed",
+                    "\(model.lastCleanFailures) could not be deleted",
                     systemImage: "exclamationmark.triangle"
                 )
                 .font(.callout)
@@ -162,7 +166,7 @@ struct CleanView: View {
             Button {
                 showConfirm = true
             } label: {
-                Label("Clean \(totalSize)", systemImage: "trash")
+                Label(wording.button, systemImage: "trash")
             }
             .buttonStyle(.glassProminent)
             .tint(.red)

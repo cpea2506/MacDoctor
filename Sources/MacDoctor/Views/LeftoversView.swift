@@ -13,6 +13,13 @@ struct LeftoversView: View {
         Array(Set(model.leftovers.map(\.kind))).sorted()
     }
 
+    private var wording: RemovalWording {
+        let size = model.leftovers.filter { selection.contains($0.id) }.reduce(0) { $0 + $1.bytes }
+        return RemovalWording(
+            .trash,
+            subject: RemovalWording.subject(count: selection.count, size: formatBytes(size)))
+    }
+
     private var shown: [LeftoverItem] {
         model.leftovers.filter { kind == nil || $0.kind == kind }
     }
@@ -68,7 +75,7 @@ struct LeftoversView: View {
                 scanTitle: "Scan for Leftovers",
                 scan: model.isScanningLeftovers ? nil : { Task { await model.scanLeftovers() } },
                 showInFinder: selection.first.map { path in { revealInFinder(path) } },
-                destructiveTitle: "Move \(selection.count) to Trash…",
+                destructiveTitle: selection.isEmpty ? "Move to Trash…" : wording.button,
                 destructive: selection.isEmpty ? nil : { confirmTrash = true })
         )
         .toolbar {
@@ -98,10 +105,10 @@ struct LeftoversView: View {
             }
         }
         .confirmationDialog(
-            "Move \(selection.count) items to the Trash?", isPresented: $confirmTrash,
+            wording.dialogTitle, isPresented: $confirmTrash,
             titleVisibility: .visible
         ) {
-            Button("Move to Trash", role: .destructive) {
+            Button(wording.confirm, role: .destructive) {
                 let ids = selection
                 selection = []
                 Task { await model.trashLeftovers(ids) }
@@ -109,7 +116,8 @@ struct LeftoversView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(
-                "You can put them back from the Trash. An app that is still installed but was not found would recreate its settings."
+                wording.message(
+                    "An app that is still installed but was not found would recreate its settings.")
             )
         }
     }
@@ -124,7 +132,7 @@ struct LeftoversView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer()
-            Button("Move \(selection.count) to Trash…") { confirmTrash = true }
+            Button(selection.isEmpty ? "Move to Trash…" : wording.button) { confirmTrash = true }
                 .buttonStyle(.glassProminent)
                 .tint(.red)
                 .disabled(selection.isEmpty)

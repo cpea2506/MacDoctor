@@ -29,11 +29,13 @@ extension SystemModel {
                 continuation.resume(returning: error)
             }
         }
+        let wording = RemovalWording(
+            .trash, subject: RemovalWording.subject(name: app.name, count: 1))
         if let error {
-            appsMessage = "Could not move \(app.name) to the Trash: \(error.localizedDescription)"
+            appsMessage = wording.failure(error.localizedDescription)
         } else {
             apps.removeAll { $0.id == app.id }
-            appsMessage = "\(app.name) is in the Trash."
+            appsMessage = wording.done
         }
     }
 
