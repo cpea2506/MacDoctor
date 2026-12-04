@@ -1,0 +1,59 @@
+name: MacDoctor
+options:
+  bundleIdPrefix: com.cpea2506
+  deploymentTarget:
+    macOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  MacDoctor:
+    type: application
+    platform: macOS
+    sources: [Sources/MacDoctor]
+    dependencies:
+      - target: MacDoctorCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cpea2506.macdoctor
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: MacDoctor
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: MacDoctor reads your login items from System Events.
+        # Not sandboxed: the app runs system tools and scans the whole disk.
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "Apple Development"
+        DEVELOPMENT_TEAM: R5YS792LYS
+  MacDoctorCore:
+    type: framework
+    platform: macOS
+    sources: [Sources/MacDoctorCore]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cpea2506.macdoctor.core
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "Apple Development"
+        DEVELOPMENT_TEAM: R5YS792LYS
+  MacDoctorCoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/MacDoctorCoreTests]
+    dependencies:
+      - target: MacDoctorCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cpea2506.macdoctor.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "Apple Development"
+        DEVELOPMENT_TEAM: R5YS792LYS
+schemes:
+  MacDoctor:
+    build:
+      targets:
+        MacDoctor: all
+    test:
+      targets: [MacDoctorCoreTests]

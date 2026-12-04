@@ -2,3 +2,4 @@
 *.app
 .codegraph/
 .DS_Store
+xcuserdata/
