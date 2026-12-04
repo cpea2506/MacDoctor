@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a page, check or cleanup
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Is it safe to remove, and how can it be undone?
+      description: For anything that deletes or resets data.

@@ -1,0 +1,30 @@
+name: Bug report
+description: Something does not work or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open Disk\n2. Click Scan\n3. ..."
+  - type: input
+    id: version
+    attributes:
+      label: MacDoctor version
+      placeholder: "1.0.0 (from the release name, or the commit)"
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and chip
+      placeholder: "26.1, Apple M2"
+  - type: dropdown
+    id: fda
+    attributes:
+      label: Full Disk Access granted?
+      options: ["Yes", "No", "Not sure"]
