@@ -55,4 +55,17 @@ struct MenuBarLogicTests {
         #expect(lines.contains { $0.contains("2 startup items") })
         #expect(lines.contains { $0.contains("20 days") })
     }
+
+    @Test func adminOutcomeComesFromTheExitStatus() {
+        #expect(AdminScript.outcome(status: 0, output: "") == .success)
+        // Harmless text containing the word "error" is no longer mistaken for a failure.
+        #expect(AdminScript.outcome(status: 0, output: "error budget unchanged") == .success)
+        #expect(
+            AdminScript.outcome(status: 1, output: "execution error: User canceled. (-128)\n")
+                == .cancelled)
+        #expect(
+            AdminScript.outcome(status: 1, output: "execution error: nope (1)\nmore")
+                == .failed("execution error: nope (1)"))
+        #expect(AdminScript.outcome(status: 1, output: "") == .failed("macOS refused."))
+    }
 }

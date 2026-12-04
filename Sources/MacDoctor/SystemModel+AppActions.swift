@@ -50,9 +50,9 @@ extension SystemModel {
             AppRemoval.moleName(forAppAt: app.path, fromList: list)
             ?? URL(fileURLWithPath: app.path).deletingPathExtension().lastPathComponent
         let script = AppRemoval.terminalScript(running: AppRemoval.moleCommand(uninstallName: name))
-        let reply = await CommandRunner.run("/usr/bin/osascript", ["-e", script])
+        let result = await CommandRunner.runChecked("/usr/bin/osascript", ["-e", script])
         appsMessage =
-            reply.contains("error")
+            result.exitStatus != 0
             ? "Could not open Terminal. Allow MacDoctor to control Terminal in System Settings."
             : "Mole is open in Terminal. Confirm there to finish."
     }

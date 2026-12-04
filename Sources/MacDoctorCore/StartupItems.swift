@@ -56,16 +56,16 @@ public struct StartupItem: Identifiable, Sendable {
         scope == "Global Agent" || scope == "Daemon"
     }
 
-    /// AppleScript that unloads a /Library plist and moves it to the Trash with the admin password prompt.
-    /// `domain` is the launchd domain ("system" for daemons, "gui/<uid>" for global agents).
-    public static func adminRemovalScript(
-        label: String, path: String, trashPath: String, domain: String, owner: String
+    /// The shell command that unloads a /Library plist and moves it to the Trash, to run as root
+    /// through `AdminScript.run`. `domain` is the launchd domain ("system" for daemons,
+    /// "gui/<uid>" for global agents).
+    public static func adminRemovalCommand(
+        path: String, trashPath: String, domain: String, owner: String
     ) -> String {
         let quote = AdminScript.quote
-        let shell =
-            "/bin/launchctl bootout \(domain) \(quote(path)); /bin/mv \(quote(path)) \(quote(trashPath)); "
+        return "/bin/launchctl bootout \(domain) \(quote(path)); "
+            + "/bin/mv \(quote(path)) \(quote(trashPath)); "
             + "/usr/sbin/chown \(owner) \(quote(trashPath))"
-        return AdminScript.shell(shell, prompt: "MacDoctor wants to remove \(label).")
     }
 
     /// AppleScript that deletes one login item. Quotes and backslashes in the name are escaped.
@@ -75,9 +75,8 @@ public struct StartupItem: Identifiable, Sendable {
         return "tell application \"System Events\" to delete login item \"\(escaped)\""
     }
 
-    /// Parses the osascript reply "Dropbox, Rectangle" into login items. Error text gives none.
+    /// Parses a successful osascript reply such as "Dropbox, Rectangle" into login items.
     public static func loginItems(fromOsascript text: String) -> [StartupItem] {
-        guard !text.contains("error") else { return [] }
         return text.split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }

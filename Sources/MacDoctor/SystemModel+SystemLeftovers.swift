@@ -66,12 +66,16 @@ extension SystemModel {
             items: chosen,
             trashFolder: (NSHomeDirectory() as NSString).appendingPathComponent(".Trash"),
             stamp: Int(Date().timeIntervalSince1970), owner: "\(getuid()):\(getgid())")
-        let script = AdminScript.shell(
+        let outcome = await AdminScript.run(
             command, prompt: "MacDoctor wants to remove \(chosen.count) system leftovers.")
-        let reply = await CommandRunner.run("/usr/bin/osascript", ["-e", script], timeout: 120)
-        if reply.contains("error") {
-            systemLeftoversMessage =
-                reply.contains("-128") ? "Cancelled." : wording.failure("macOS refused.")
+        switch outcome {
+        case .success:
+            break
+        case .cancelled:
+            systemLeftoversMessage = "Cancelled."
+            return
+        case .failed(let reason):
+            systemLeftoversMessage = wording.failure(reason)
             return
         }
         await scanSystemLeftovers()
