@@ -85,8 +85,6 @@ final class PrivacyStore {
         }
     }
 
-    // MARK: - Removal
-
     private static let lsregister =
         "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
@@ -105,49 +103,62 @@ final class PrivacyStore {
         message = nil
         defer { isRemoving = false }
 
-        let name = StubBundle.tccutilService(for: service)
-        let folder = FileManager.default.homeDirectoryForCurrentUser
+        let stubs = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Caches/MacDoctorStubs")
+        let tccName = StubBundle.tccutilService(for: service)
         for row in targets {
-            let id = row.entry.client
-            let stub = folder.appendingPathComponent("\(id).app")
-            defer { try? FileManager.default.removeItem(at: stub) }
-            do {
-                let macOS = stub.appendingPathComponent("Contents/MacOS")
-                try FileManager.default.createDirectory(
-                    at: macOS, withIntermediateDirectories: true)
-                try StubBundle.infoPlist(bundleID: id).write(
-                    to: stub.appendingPathComponent("Contents/Info.plist"), atomically: true,
-                    encoding: .utf8)
-                let executable = macOS.appendingPathComponent("stub")
-                try "#!/bin/sh\nexit 0\n".write(to: executable, atomically: true, encoding: .utf8)
-                try FileManager.default.setAttributes(
-                    [.posixPermissions: 0o755], ofItemAtPath: executable.path)
-            } catch {
-                continue
-            }
-            _ = await CommandRunner.run(Self.lsregister, ["-f", stub.path], timeout: 20)
-            _ = await CommandRunner.run("/usr/bin/tccutil", ["reset", name, id], timeout: 20)
-            _ = await CommandRunner.run(Self.lsregister, ["-u", stub.path], timeout: 20)
+            await resetWithStandIn(
+                bundleID: row.entry.client, tccName: tccName, in: stubs)
         }
-        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.removeItem(at: stubs)
 
         // Trust the database, not the command output: re-read it and count what is really gone.
         await load()
         let remaining = notFoundCount(for: service)
-        let removed = targets.count - remaining
+        message = Self.resultMessage(removed: targets.count - remaining, remaining: remaining)
+    }
+
+    /// Registers a stand-in app for `bundleID`, resets its permission, and removes the stand-in.
+    private func resetWithStandIn(bundleID: String, tccName: String, in folder: URL) async {
+        let stub = folder.appendingPathComponent("\(bundleID).app")
+        defer { try? FileManager.default.removeItem(at: stub) }
+        do {
+            try Self.writeStandIn(at: stub, bundleID: bundleID)
+        } catch {
+            return
+        }
+        _ = await CommandRunner.run(Self.lsregister, ["-f", stub.path], timeout: 20)
+        _ = await CommandRunner.run("/usr/bin/tccutil", ["reset", tccName, bundleID], timeout: 20)
+        _ = await CommandRunner.run(Self.lsregister, ["-u", stub.path], timeout: 20)
+    }
+
+    /// The smallest app bundle LaunchServices will register: an Info.plist and an empty program.
+    private static func writeStandIn(at stub: URL, bundleID: String) throws {
+        let fileManager = FileManager.default
+        let programFolder = stub.appendingPathComponent("Contents/MacOS")
+        try fileManager.createDirectory(at: programFolder, withIntermediateDirectories: true)
+        try StubBundle.infoPlist(bundleID: bundleID).write(
+            to: stub.appendingPathComponent("Contents/Info.plist"), atomically: true,
+            encoding: .utf8)
+        let program = programFolder.appendingPathComponent("stub")
+        try "#!/bin/sh\nexit 0\n".write(to: program, atomically: true, encoding: .utf8)
+        try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: program.path)
+    }
+
+    private static func resultMessage(removed: Int, remaining: Int) -> String {
         let done = RemovalWording(
             .remove,
             subject: RemovalWording.subject(count: removed, singular: "entry", plural: "entries")
         ).done
-        message =
-            removed == 0
-            ? "macOS did not remove them. Use System Settings instead."
-            : remaining == 0
-                ? done : "\(done) \(remaining) could not be removed. Use System Settings for those."
+        switch (removed, remaining) {
+        case (0, _):
+            return "macOS did not remove them. Use System Settings instead."
+        case (_, 0):
+            return done
+        default:
+            return "\(done) \(remaining) could not be removed. Use System Settings for those."
+        }
     }
-
-    // MARK: - Full Disk Access
 
     /// TCC protects its own database, so actually opening it proves Full Disk Access. The system
     /// copy exists on every Mac; the per-user copy is often absent. `isReadableFile` would not do:
