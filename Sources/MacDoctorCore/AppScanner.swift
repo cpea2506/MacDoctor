@@ -22,10 +22,11 @@ public struct AppInfo: Identifiable, Sendable {
     public let arch: AppArch
     public let bytes: Int64
     public let lastUsed: Date?
+    public let bundleID: String?
 
     public init(
         name: String, path: String, version: String, source: AppSource, arch: AppArch, bytes: Int64,
-        lastUsed: Date?
+        lastUsed: Date?, bundleID: String? = nil
     ) {
         self.name = name
         self.path = path
@@ -34,6 +35,7 @@ public struct AppInfo: Identifiable, Sendable {
         self.arch = arch
         self.bytes = bytes
         self.lastUsed = lastUsed
+        self.bundleID = bundleID
     }
 
     // Plain Comparable values so the table can sort by column.
@@ -91,10 +93,21 @@ public enum AppScanner {
         return apps.sorted { $0.bytes > $1.bytes }
     }
 
+    /// The Homebrew cask that installed the app with this file name, such as "slack" for
+    /// "Slack.app", or nil when no cask did.
+    public static func caskToken(forAppFile fileName: String) -> String? {
+        caskTokens()[fileName]
+    }
+
     /// File names of apps installed by Homebrew casks (Caskroom/<token>/<version>/<App>.app).
     static func caskApps() -> Set<String> {
+        Set(caskTokens().keys)
+    }
+
+    /// App file name to cask token, read from the Caskroom folders.
+    private static func caskTokens() -> [String: String] {
         let fileManager = FileManager.default
-        var names: Set<String> = []
+        var tokens: [String: String] = [:]
         for root in ["/opt/homebrew/Caskroom", "/usr/local/Caskroom"] {
             for token in (try? fileManager.contentsOfDirectory(atPath: root)) ?? [] {
                 for version in (try? fileManager.contentsOfDirectory(atPath: "\(root)/\(token)"))
@@ -103,11 +116,13 @@ public enum AppScanner {
                     let files =
                         (try? fileManager.contentsOfDirectory(atPath: "\(root)/\(token)/\(version)"))
                         ?? []
-                    names.formUnion(files.filter { $0.hasSuffix(".app") })
+                    for file in files where file.hasSuffix(".app") {
+                        tokens[file] = token
+                    }
                 }
             }
         }
-        return names
+        return tokens
     }
 
     static func info(for url: URL, casks: Set<String>) async -> AppInfo {
@@ -133,7 +148,7 @@ public enum AppScanner {
             name: name, path: url.path,
             version: plist["CFBundleShortVersionString"] as? String ?? "—",
             source: source, arch: architecture(fromCPUTypes: types), bytes: bytes,
-            lastUsed: lastUsed)
+            lastUsed: lastUsed, bundleID: plist["CFBundleIdentifier"] as? String)
     }
 
     static func allocatedSize(of url: URL) -> Int64 {
