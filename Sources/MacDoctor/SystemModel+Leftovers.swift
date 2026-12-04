@@ -24,17 +24,16 @@ extension SystemModel {
 
         // An app that is running is plainly still here, whatever the lookups say.
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
-        let found = await lookUpInstalled(Set(candidates.map(\.id)).subtracting(running))
-        let installed = await installedBundleIDs()
+        let found = await InstalledApps.lookUp(Set(candidates.map(\.id)).subtracting(running))
+        let installed = await InstalledApps.allBundleIDs()
         let stale = candidates.filter {
-            !running.contains($0.id) && found.paths[$0.id] == nil
-                && !found.spotlight.contains($0.id)
+            !running.contains($0.id) && !found.isInstalled($0.id)
                 && !LeftoverScanner.belongsToInstalled($0.id, installed: installed)
         }
 
         var items: [LeftoverItem] = []
         for candidate in stale {
-            let bytes = await Self.size(of: URL(fileURLWithPath: candidate.path))
+            let bytes = await FileSize.of(URL(fileURLWithPath: candidate.path))
             items.append(
                 LeftoverItem(
                     path: candidate.path, bundleID: candidate.id, kind: candidate.kind, bytes: bytes
@@ -42,21 +41,6 @@ extension SystemModel {
         }
         leftovers = items.sorted { $0.bytes > $1.bytes }
         leftoversScannedAt = Date()
-    }
-
-    /// The identifiers of every app Spotlight knows, so helpers and extensions of an installed app
-    /// (whose identifiers start with the app's own) are never offered as leftovers.
-    func installedBundleIDs() async -> Set<String> {
-        let output = await CommandRunner.run(
-            "/usr/bin/mdfind", ["kMDItemContentType == 'com.apple.application-bundle'"], timeout: 30
-        )
-        var ids: Set<String> = []
-        for line in output.split(separator: "\n") {
-            if let id = Bundle(path: String(line))?.bundleIdentifier {
-                ids.insert(id)
-            }
-        }
-        return ids
     }
 
     /// Moves the chosen leftovers to the Trash, which can be undone.
