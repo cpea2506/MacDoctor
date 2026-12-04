@@ -23,6 +23,18 @@ extension SystemModel {
                     modified: modified, detail: url.deletingLastPathComponent().lastPathComponent))
         }
 
+        // Dependency and build folders of projects nobody has touched for 60 days.
+        for name in ["Developer", "Projects", "Code", "dev", "src", "Sites"] {
+            let root = home.appendingPathComponent(name)
+            for folder in ProjectArtifacts.find(in: root) {
+                items.append(
+                    DeveloperItem(
+                        path: folder.url.path, kind: .buildFolders,
+                        bytes: await Self.size(of: folder.url), modified: folder.lastActivity,
+                        detail: "\(folder.label) in \(folder.project.lastPathComponent)"))
+            }
+        }
+
         let backups = home.appendingPathComponent("Library/Application Support/MobileSync/Backup")
         let backupFolders =
             (try? fileManager.contentsOfDirectory(
