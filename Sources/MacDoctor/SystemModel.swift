@@ -16,6 +16,11 @@ final class SystemModel {
     var permissions: [PermissionRow] = []
     var permissionsAccessDenied = false
     var isRemovingPermissions = false
+    /// Files left in ~/Library by apps that can no longer be found.
+    var leftovers: [LeftoverItem] = []
+    var leftoversScannedAt: Date?
+    var isScanningLeftovers = false
+    var leftoversMessage: String?
     var permissionsMessage: String?
     var isLoadingPermissions = false
     /// Result of the last app removal, shown in the Apps bar.

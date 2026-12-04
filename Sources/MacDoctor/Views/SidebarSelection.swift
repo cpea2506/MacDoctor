@@ -5,6 +5,7 @@ enum MainScreen: String, CaseIterable, Identifiable {
     case disk = "Disk"
     case clean = "Clean"
     case apps = "Apps"
+    case leftovers = "Leftovers"
     case startup = "Startup"
     case doctors = "Overview"
 
@@ -22,6 +23,8 @@ enum MainScreen: String, CaseIterable, Identifiable {
             return "trash"
         case .apps:
             return "square.grid.2x2"
+        case .leftovers:
+            return "tray.full"
         case .startup:
             return "power"
         case .doctors:
