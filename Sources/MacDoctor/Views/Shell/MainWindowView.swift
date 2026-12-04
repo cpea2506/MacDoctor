@@ -31,9 +31,9 @@ struct MainWindowView: View {
     @ViewBuilder private var detailContent: some View {
         switch selection {
         case .screen(.disk):
-            DiskView(model: model)
+            DiskView(store: model.disk)
         case .screen(.clean):
-            CleanView(model: model)
+            CleanView(store: model.clean)
         case .screen(.apps):
             AppsView(store: model.apps)
         case .screen(.leftovers):
@@ -51,12 +51,12 @@ struct MainWindowView: View {
         case .screen(.startup):
             StartupView(store: model.startup)
         case .screen(.doctors):
-            ChecksOverviewView(model: model, open: { selection = .check($0) })
+            ChecksOverviewView(store: model.checks, open: { selection = .check($0) })
         case .permission(let service):
             PermissionListView(model: model, service: service)
         case .check(let id):
             if let check = DoctorChecks.all.first(where: { $0.id == id }) {
-                CheckDetailView(model: model, check: check)
+                CheckDetailView(store: model.checks, check: check)
             }
         default:
             HealthView(model: model)
@@ -77,7 +77,7 @@ struct MainWindowView: View {
                         .padding(.vertical, 12)
                 }
                 // Only the Disk page needs the storage number up top.
-                if selection == .screen(.disk), let storage = model.storage {
+                if selection == .screen(.disk), let storage = model.disk.storage {
                     StorageBanner(storage: storage, open: { selection = .screen(.disk) })
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, 8)
@@ -92,7 +92,7 @@ struct MainWindowView: View {
         .frame(minWidth: WindowLayout.minSize.width, minHeight: WindowLayout.minSize.height)
         .task {
             while !Task.isCancelled {
-                model.refreshStorage()
+                model.disk.refreshStorage()
                 try? await Task.sleep(for: .seconds(30))
             }
         }

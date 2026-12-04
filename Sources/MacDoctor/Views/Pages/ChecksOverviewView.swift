@@ -3,30 +3,30 @@ import SwiftUI
 
 /// Triage, not a repeat of the check pages: what needs attention first, everything else compact.
 struct ChecksOverviewView: View {
-    let model: SystemModel
+    let store: ChecksStore
     let open: (String) -> Void
 
     private var attention: [CheckResult] {
-        model.checks
+        store.results
             .filter { $0.status == .critical || $0.status == .warn }
             .sorted { ($0.status == .critical ? 0 : 1) < ($1.status == .critical ? 0 : 1) }
     }
 
     private func results(_ status: CheckStatus) -> [CheckResult] {
-        model.checks.filter { $0.status == status }
+        store.results.filter { $0.status == status }
     }
 
     var body: some View {
         Group {
-            if model.checks.isEmpty {
+            if store.results.isEmpty {
                 ScanPromptView(
                     icon: "stethoscope",
-                    title: model.isChecking ? "Running checks…" : "System checkup",
+                    title: store.isChecking ? "Running checks…" : "System checkup",
                     message:
                         "System Integrity Protection, Homebrew, developer tools, disk health and uptime. Everything is read-only.",
-                    isScanning: model.isChecking,
+                    isScanning: store.isChecking,
                     actionTitle: "Run Checks",
-                    action: { Task { await model.runChecks() } })
+                    action: { Task { await store.runAll() } })
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 28) {
@@ -55,26 +55,26 @@ struct ChecksOverviewView: View {
             \.pageActions,
             PageActions(
                 scanTitle: "Run Checks",
-                scan: model.isChecking ? nil : { Task { await model.runChecks() } })
+                scan: store.isChecking ? nil : { Task { await store.runAll() } })
         )
         .task {
-            if model.checks.isEmpty {
-                await model.runChecks()
+            if store.results.isEmpty {
+                await store.runAll()
             }
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
-                    Task { await model.runChecks() }
+                    Task { await store.runAll() }
                 } label: {
-                    if model.isChecking {
+                    if store.isChecking {
                         ProgressView().controlSize(.small)
                     } else {
                         Label("Run Checks", systemImage: "arrow.clockwise")
                             .labelStyle(.titleAndIcon)
                     }
                 }
-                .disabled(model.isChecking)
+                .disabled(store.isChecking)
             }
         }
     }
@@ -89,14 +89,14 @@ struct ChecksOverviewView: View {
         let title =
             attention.isEmpty
             ? "All clear"
-            : "\(attention.count) of \(model.checks.count) need attention"
+            : "\(attention.count) of \(store.results.count) need attention"
         return HStack(spacing: 16) {
             Image(systemName: worst.symbol)
                 .font(.largeTitle)
                 .foregroundStyle(worst.color)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.title2.bold())
-                if let ranAt = model.checksRanAt {
+                if let ranAt = store.ranAt {
                     Text("Last run at \(ranAt.formatted(date: .omitted, time: .standard))")
                         .font(.callout)
                         .foregroundStyle(.secondary)
