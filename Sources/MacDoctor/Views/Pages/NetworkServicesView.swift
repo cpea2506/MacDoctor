@@ -79,7 +79,7 @@ struct NetworkServicesView: View {
             }
             .width(120)
         }
-        .tableStyle(.inset(alternatesRowBackgrounds: true))
+        .pageTable()
         .contextMenu(forSelectionType: String.self) { _ in
             ShowInFinderButton(path: nil)
         }

@@ -128,7 +128,7 @@ struct DeveloperDataView: View {
             }
             .width(90)
         }
-        .tableStyle(.inset(alternatesRowBackgrounds: true))
+        .pageTable()
         .overlay {
             if shown.isEmpty {
                 ContentUnavailableView("Nothing to review", systemImage: "checkmark.seal")

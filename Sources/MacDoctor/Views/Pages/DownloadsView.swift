@@ -99,7 +99,7 @@ struct DownloadsView: View {
             }
             .width(90)
         }
-        .tableStyle(.inset(alternatesRowBackgrounds: true))
+        .pageTable()
         .overlay {
             if shown.isEmpty {
                 ContentUnavailableView(

@@ -19,3 +19,12 @@ extension View {
             .background(.bar)
     }
 }
+
+extension View {
+    /// Striped table whose rows line up with the cards and bars above it. `Table` insets itself
+    /// by about 10 pt, so the extra padding brings it to the shared page margin.
+    func pageTable() -> some View {
+        tableStyle(.inset(alternatesRowBackgrounds: true))
+            .padding(.horizontal, WindowLayout.pageInset - 10)
+    }
+}

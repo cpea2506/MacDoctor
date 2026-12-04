@@ -182,7 +182,7 @@ struct HealthView: View {
             }
             .width(64)
         }
-        .tableStyle(.inset(alternatesRowBackgrounds: true))
+        .pageTable()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contextMenu(forSelectionType: ProcessSample.ID.self) { ids in
             if let sample = rows.first(where: { $0.id == ids.first }) {

@@ -120,7 +120,7 @@ struct PermissionListView: View {
             }
             .width(120)
         }
-        .tableStyle(.inset(alternatesRowBackgrounds: true))
+        .pageTable()
         .contextMenu(forSelectionType: PermissionRow.ID.self) { ids in
             if let row = rows.first(where: { $0.id == ids.first }) {
                 ShowInFinderButton(

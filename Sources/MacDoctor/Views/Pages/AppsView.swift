@@ -89,7 +89,7 @@ struct AppsView: View {
                     }
                     .width(90)
                 }
-                .tableStyle(.inset(alternatesRowBackgrounds: true))
+                .pageTable()
                 .contextMenu(forSelectionType: AppInfo.ID.self) { ids in
                     Button("Show in Finder") { ids.first.map(revealInFinder) }
                     if let app = store.rows.first(where: { $0.id == ids.first }),

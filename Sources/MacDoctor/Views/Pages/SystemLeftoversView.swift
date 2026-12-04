@@ -83,7 +83,7 @@ struct SystemLeftoversView: View {
             }
             .width(90)
         }
-        .tableStyle(.inset(alternatesRowBackgrounds: true))
+        .pageTable()
         .overlay {
             if store.rows.isEmpty {
                 ContentUnavailableView("No system leftovers found", systemImage: "checkmark.seal")

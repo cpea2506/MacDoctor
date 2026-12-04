@@ -115,7 +115,7 @@ struct StartupView: View {
                     }
                     .width(120)
                 }
-                .tableStyle(.inset(alternatesRowBackgrounds: true))
+                .pageTable()
                 .overlay {
                     if shown.isEmpty {
                         ContentUnavailableView("Nothing here", systemImage: "power")
