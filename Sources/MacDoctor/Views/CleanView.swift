@@ -89,17 +89,11 @@ struct CleanView: View {
 
             }
         }
-        .confirmationDialog(
-            wording.dialogTitle,
-            isPresented: $showConfirm,
-            titleVisibility: .visible
+        .removalDialog(
+            wording, isPresented: $showConfirm,
+            details: "It clears logs and app caches. Apps rebuild them as needed."
         ) {
-            Button(wording.confirm, role: .destructive) {
-                Task { await model.clean() }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(wording.message("It clears \(CleanView.scope) Apps rebuild them as needed."))
+            Task { await model.clean() }
         }
     }
 

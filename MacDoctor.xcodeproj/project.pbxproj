@@ -53,6 +53,7 @@
 		5DEFA932A2E47E2D79722DC3 /* StartupItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B985196A9EA377D01C9F0F /* StartupItems.swift */; };
 		60107FF0B3527A14B7176356 /* ProjectArtifactsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4455CF767167EECA400E1F03 /* ProjectArtifactsTests.swift */; };
 		6317C7CAF168603B183707A0 /* AppRemoval.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC9FBCF5D2F9A52EC5907A2 /* AppRemoval.swift */; };
+		646F7828C6D098C51AD91206 /* RemovalDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2ACD181BBE8D6C98C8A0CD6 /* RemovalDialog.swift */; };
 		679EE7FB8AC56BE24273FA4B /* WiFiNetworksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AA36423FE6CD0D7A75B2355 /* WiFiNetworksTests.swift */; };
 		69EDAED7BA953893144F1954 /* ChecksOverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AEA9BCBE5C1591384C5FD79 /* ChecksOverviewView.swift */; };
 		6B568ED0E2F8EA44AE948D9F /* SystemModel+DeveloperData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40EECA4EDA890E392C19AEC7 /* SystemModel+DeveloperData.swift */; };
@@ -213,6 +214,7 @@
 		BB22E1E72CC72E916DAF99B6 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		C05CC858BB5A2576D14460D6 /* SystemLeftovers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemLeftovers.swift; sourceTree = "<group>"; };
 		C24C69BC39440FC97FC3BAB1 /* MenuBarWarningRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarWarningRow.swift; sourceTree = "<group>"; };
+		C2ACD181BBE8D6C98C8A0CD6 /* RemovalDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemovalDialog.swift; sourceTree = "<group>"; };
 		C547E9BF9929AD654838635A /* AdminScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminScript.swift; sourceTree = "<group>"; };
 		C6F5A3A96DE31177FE92500C /* SystemModel+AppActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SystemModel+AppActions.swift"; sourceTree = "<group>"; };
 		C70909024427228400FEE925 /* Trash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trash.swift; sourceTree = "<group>"; };
@@ -301,6 +303,7 @@
 				6F1271EF7AB562F25BA1C02B /* NetworkServicesView.swift */,
 				4882CED86132608C451EE53F /* PageActions.swift */,
 				EDC2EB9BAC31F912EE62E94C /* PermissionListView.swift */,
+				C2ACD181BBE8D6C98C8A0CD6 /* RemovalDialog.swift */,
 				A4D55EDDEDB86AB21D7A9B7D /* RevealInFinder.swift */,
 				F4B30232C8693D5EDEB95C6C /* ScanPromptView.swift */,
 				23066B1F8E07A4FF85B22027 /* SettingsView.swift */,
@@ -529,6 +532,7 @@
 				0AA144EE0BC229B2A613C217 /* PageActions.swift in Sources */,
 				4C38FA52502053578135D05B /* PageCommands.swift in Sources */,
 				21450AB2A2E1D2F41A6D5246 /* PermissionListView.swift in Sources */,
+				646F7828C6D098C51AD91206 /* RemovalDialog.swift in Sources */,
 				33AEF9E265D4AFF2DC413296 /* RevealInFinder.swift in Sources */,
 				D52768ADBA9E02319879F3F6 /* ScanPromptView.swift in Sources */,
 				D2C61DA41484BEA301455FBF /* SettingsView.swift in Sources */,

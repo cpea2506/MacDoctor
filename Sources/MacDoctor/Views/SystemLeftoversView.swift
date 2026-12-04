@@ -6,7 +6,13 @@ import SwiftUI
 struct SystemLeftoversView: View {
     let model: SystemModel
     @State private var selection: Set<SystemLeftover.ID> = []
-    @State private var confirmRemoval = false
+
+    /// The administrator password prompt is the confirmation, so no alert asks first.
+    private func removeSelection() {
+        let ids = selection
+        selection = []
+        Task { await model.removeSystemLeftovers(ids) }
+    }
 
     private var selected: [SystemLeftover] {
         model.systemLeftovers.filter { selection.contains($0.id) }
@@ -39,7 +45,7 @@ struct SystemLeftoversView: View {
                     ? nil : { Task { await model.scanSystemLeftovers() } },
                 showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
                 destructiveTitle: selected.isEmpty ? "Move to Trash…" : wording.button,
-                destructive: selected.isEmpty ? nil : { confirmRemoval = true })
+                destructive: selected.isEmpty ? nil : { removeSelection() })
         )
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -54,21 +60,6 @@ struct SystemLeftoversView: View {
                 }
                 .disabled(model.isScanningSystemLeftovers)
             }
-        }
-        .confirmationDialog(
-            wording.dialogTitle, isPresented: $confirmRemoval, titleVisibility: .visible
-        ) {
-            Button(wording.confirm, role: .destructive) {
-                let ids = selection
-                selection = []
-                Task { await model.removeSystemLeftovers(ids) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(
-                wording.message(
-                    "These are system files, so macOS asks for your administrator password. A helper is stopped first, and its launchd plist moves with it."
-                ))
         }
     }
 
@@ -119,7 +110,7 @@ struct SystemLeftoversView: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             Spacer()
-            Button(selected.isEmpty ? "Move to Trash…" : wording.button) { confirmRemoval = true }
+            Button(selected.isEmpty ? "Move to Trash…" : wording.button) { removeSelection() }
                 .buttonStyle(.glassProminent)
                 .tint(.red)
                 .disabled(selected.isEmpty)

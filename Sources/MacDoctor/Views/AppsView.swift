@@ -13,7 +13,6 @@ struct AppsView: View {
     let model: SystemModel
     @State private var filter: AppFilter = .all
     @State private var selection: AppInfo.ID?
-    @State private var pendingTrash: AppInfo?
     @State private var sortOrder = [KeyPathComparator(\AppInfo.bytes, order: .reverse)]
 
     private var items: [AppInfo] {
@@ -83,7 +82,7 @@ struct AppsView: View {
                         model.canRemove(app)
                     {
                         Divider()
-                        Button(wording(app).button, role: .destructive) { pendingTrash = app }
+                        Button(wording(app).button) { Task { await model.moveToTrash(app) } }
                         if model.moleInstalled {
                             Button("Uninstall with Mole…") {
                                 Task { await model.uninstallWithMole(app) }
@@ -119,28 +118,10 @@ struct AppsView: View {
                 showInFinder: selected.map { app in { revealInFinder(app.path) } },
                 destructiveTitle: selected.map { wording($0).button },
                 destructive: selected.flatMap { app in
-                    model.canRemove(app) ? { pendingTrash = app } : nil
+                    model.canRemove(app) ? { Task { await model.moveToTrash(app) } } : nil
                 })
         )
         .onChange(of: selection) { model.appsMessage = nil }
-        .confirmationDialog(
-            pendingTrash.map { wording($0).dialogTitle } ?? "Move app to the Trash?",
-            isPresented: Binding(
-                get: { pendingTrash != nil }, set: { if !$0 { pendingTrash = nil } }),
-            titleVisibility: .visible,
-            presenting: pendingTrash
-        ) { app in
-            Button(wording(app).confirm, role: .destructive) {
-                Task { await model.moveToTrash(app) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: { app in
-            Text(
-                wording(app).message(
-                    model.moleInstalled
-                        ? "Its settings and caches stay behind. Uninstall with Mole removes those too."
-                        : "Its settings and caches stay behind."))
-        }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Show", selection: $filter) {
@@ -177,7 +158,7 @@ struct AppsView: View {
                 .help("Opens Mole in Terminal. It also removes the app's leftover files.")
             }
             Button(selected.map { wording($0).button } ?? "Move to Trash…") {
-                pendingTrash = selected
+                if let app = selected { Task { await model.moveToTrash(app) } }
             }
             .buttonStyle(.glassProminent)
             .tint(.red)

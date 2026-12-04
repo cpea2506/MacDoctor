@@ -42,20 +42,14 @@ struct WiFiNetworksView: View {
                 destructiveTitle: removable.isEmpty ? "Remove Networks…" : wording.button,
                 destructive: removable.isEmpty ? nil : { confirmRemoval = true })
         )
-        .confirmationDialog(
-            wording.dialogTitle, isPresented: $confirmRemoval, titleVisibility: .visible
+        .removalDialog(
+            wording, isPresented: $confirmRemoval,
+            details:
+                "macOS asks for your administrator password. iCloud Keychain may bring a network back."
         ) {
-            Button(wording.confirm, role: .destructive) {
-                let names = removable
-                selection = []
-                Task { await model.removeWiFi(names) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(
-                wording.message(
-                    "macOS asks for your administrator password. If you use iCloud Keychain, a removed network can come back from another device."
-                ))
+            let names = removable
+            selection = []
+            Task { await model.removeWiFi(names) }
         }
     }
 

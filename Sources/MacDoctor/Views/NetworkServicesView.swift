@@ -47,20 +47,13 @@ struct NetworkServicesView: View {
                 destructiveTitle: removable.isEmpty ? "Remove Services…" : wording.button,
                 destructive: removable.isEmpty ? nil : { confirmRemoval = true })
         )
-        .confirmationDialog(
-            wording.dialogTitle, isPresented: $confirmRemoval, titleVisibility: .visible
+        .removalDialog(
+            wording, isPresented: $confirmRemoval,
+            details: "Their apps are gone. macOS asks for your administrator password."
         ) {
-            Button(wording.confirm, role: .destructive) {
-                let names = removable
-                selection = []
-                Task { await model.removeNetworkServices(names) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(
-                wording.message(
-                    "Their apps can no longer be found. macOS asks for your administrator password."
-                ))
+            let names = removable
+            selection = []
+            Task { await model.removeNetworkServices(names) }
         }
     }
 

@@ -32,6 +32,16 @@ struct StartupView: View {
     @State private var selection: StartupItem.ID?
     @State private var pendingRemoval: StartupItem?
 
+    /// A login item is simply removed, so it asks first. An agent or daemon plist goes to the Trash
+    /// at once, with the administrator prompt for system-wide ones as the confirmation.
+    private func requestRemoval(_ item: StartupItem) {
+        if item.removalWording.kind == .remove {
+            pendingRemoval = item
+        } else {
+            Task { await model.removeStartupItem(item) }
+        }
+    }
+
     private var shown: [StartupItem] {
         model.startup.filter(filter.includes)
     }
@@ -53,7 +63,7 @@ struct StartupView: View {
             }
             Spacer()
             Button {
-                pendingRemoval = selected
+                if let item = selected { requestRemoval(item) }
             } label: {
                 Label(
                     selected.map { $0.removalWording.button } ?? "Remove…",
@@ -127,7 +137,7 @@ struct StartupView: View {
                     item.scope == "Login Item" ? nil : { revealInFinder(item.path) }
                 },
                 destructiveTitle: selected.map { $0.removalWording.button },
-                destructive: selected.map { item in { pendingRemoval = item } })
+                destructive: selected.map { item in { requestRemoval(item) } })
         )
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -141,25 +151,15 @@ struct StartupView: View {
         }
         // Reading a few plists is instant, so the list refreshes itself whenever the page opens.
         .task { await model.scanStartup() }
-        .confirmationDialog(
-            pendingRemoval?.removalWording.dialogTitle ?? "Remove item?",
+        .removalDialog(
+            pendingRemoval?.removalWording ?? RemovalWording(.remove, subject: "item"),
             isPresented: Binding(
                 get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
-            titleVisibility: .visible,
-            presenting: pendingRemoval
-        ) { item in
-            Button(item.removalWording.confirm, role: .destructive) {
+            details: "It will no longer open when you log in."
+        ) {
+            if let item = pendingRemoval {
                 Task { await model.removeStartupItem(item) }
             }
-            Button("Cancel", role: .cancel) {}
-        } message: { item in
-            Text(
-                item.removalWording.message(
-                    item.scope == "Login Item"
-                        ? "It will no longer open when you log in."
-                        : item.needsAdmin
-                            ? "It is a system-wide item, so macOS asks for your administrator password."
-                            : "It is switched off now and its plist is moved."))
         }
     }
 }
