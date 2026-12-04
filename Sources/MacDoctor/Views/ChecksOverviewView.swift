@@ -51,6 +51,11 @@ struct ChecksOverviewView: View {
             }
         }
         .navigationTitle("Overview")
+        .task {
+            if model.checks.isEmpty {
+                await model.runChecks()
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -60,6 +65,7 @@ struct ChecksOverviewView: View {
                         ProgressView().controlSize(.small)
                     } else {
                         Label("Run Checks", systemImage: "arrow.clockwise")
+                            .labelStyle(.titleAndIcon)
                     }
                 }
                 .disabled(model.isChecking)

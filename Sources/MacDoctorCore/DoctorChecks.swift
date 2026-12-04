@@ -43,6 +43,8 @@ public struct DoctorCheck: Sendable {
     public let tool: String
     public let args: [String]
     public let parse: @Sendable (String) -> (CheckStatus, String)
+    /// Network or heavy checks keep a manual Run button. Quick ones refresh themselves.
+    public var isSlow = false
 
     /// Finds `tool` in the usual locations (Homebrew lives outside the default PATH of a GUI app).
     public func locate() -> String? {
@@ -115,7 +117,7 @@ public enum DoctorChecks {
                 "Runs brew doctor: finds broken links, stale tools and config that can break Homebrew builds.",
             remedy: "Read each warning under Raw output. Updating and cleaning fixes most of them.",
             remedyCommand: "brew update && brew cleanup",
-            tool: "brew", args: ["doctor"], parse: brewDoctor),
+            tool: "brew", args: ["doctor"], parse: brewDoctor, isSlow: true),
         DoctorCheck(
             id: "brew-outdated", title: "Homebrew Updates", icon: "arrow.triangle.2.circlepath",
             section: "Software",
@@ -123,19 +125,19 @@ public enum DoctorChecks {
             remedy:
                 "Upgrade everything Homebrew installed. Check the list first if you pin versions.",
             remedyCommand: "brew upgrade",
-            tool: "brew", args: ["outdated", "--quiet"], parse: outdated),
+            tool: "brew", args: ["outdated", "--quiet"], parse: outdated, isSlow: true),
         DoctorCheck(
             id: "mas", title: "App Store Updates", icon: "app.badge", section: "Software",
             about: "Mac App Store apps with updates, via the optional mas tool (brew install mas).",
             remedy: "Install the pending App Store updates.", remedyCommand: "mas upgrade",
-            tool: "mas", args: ["outdated"], parse: outdated),
+            tool: "mas", args: ["outdated"], parse: outdated, isSlow: true),
         DoctorCheck(
             id: "macos", title: "macOS Updates", icon: "apple.logo", section: "Software",
             about:
                 "Asks Apple for pending macOS and security updates. Needs a network connection and can be slow.",
             remedy: "Open System Settings > General > Software Update, or install from Terminal.",
             remedyCommand: "softwareupdate -i -a",
-            tool: "softwareupdate", args: ["-l"], parse: macOSUpdates),
+            tool: "softwareupdate", args: ["-l"], parse: macOSUpdates, isSlow: true),
         DoctorCheck(
             id: "clt", title: "Command Line Tools", icon: "hammer", section: "Software",
             about:

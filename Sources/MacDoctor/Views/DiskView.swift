@@ -63,7 +63,7 @@ struct DiskView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 320)
+                .fixedSize()
             }
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -74,6 +74,7 @@ struct DiskView: View {
                             .controlSize(.small)
                     } else {
                         Label("Scan", systemImage: "arrow.clockwise")
+                            .labelStyle(.titleAndIcon)
                     }
                 }
                 .disabled(isScanning)
