@@ -94,4 +94,14 @@ struct PermissionsTests {
                 == "SystemPolicyAllFiles")
         #expect(StubBundle.tccutilService(for: "Other") == "Other")
     }
+
+    @Test func entriesWithoutAnAppGetAReadableName() {
+        #expect(entry("com.jivecode.vitals").displayName == "vitals")
+        #expect(entry("com.alienator88.Pearcleaner").displayName == "Pearcleaner")
+        #expect(
+            entry("com.codeweavers.CrossOverHelper.4DB4563826BAD0EB2F6AB0C1").displayName
+                == "CrossOverHelper")
+        #expect(
+            entry("/usr/libexec/sshd-keygen-wrapper", type: 1).displayName == "sshd-keygen-wrapper")
+    }
 }

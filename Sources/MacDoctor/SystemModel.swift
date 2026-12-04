@@ -291,6 +291,11 @@ final class SystemModel {
         (snapshot.swapTotalMB, snapshot.swapUsedMB) = SystemParsers.swap(from: swapText)
         snapshot.topCPU = Array(processes.sorted { $0.cpu > $1.cpu }.prefix(8))
         snapshot.topMem = Array(processes.sorted { $0.rssKB > $1.rssKB }.prefix(8))
+        snapshot.suggestion =
+            snapshot.topMem.first {
+                ProcessGuard.canQuit(
+                    $0, currentUID: getuid(), ownPID: ProcessInfo.processInfo.processIdentifier)
+            }?.shortName
 
         // Page-in rate comes from the delta since the previous sample, so no sleep is needed.
         let pages = SystemParsers.value(after: "Pageins:", in: vmText)

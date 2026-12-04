@@ -79,6 +79,9 @@ public struct HealthSnapshot: Sendable {
     public var diskFreeFraction: Double?
     public var uptimeSummary: String?
     public var restartSuggested = false
+    /// The biggest memory user a user could actually close: an app of theirs, never a system
+    /// helper such as a WebKit process, which would make for useless advice.
+    public var suggestion: String?
     public var topCPU: [ProcessSample] = []
     public var topMem: [ProcessSample] = []
 
@@ -104,7 +107,7 @@ public struct HealthSnapshot: Sendable {
     }
 
     public var verdictText: String {
-        let biggest = topMem.first.map { "Closing \($0.shortName) would help most." } ?? ""
+        let biggest = suggestion.map { "Closing \($0) would help most." } ?? ""
         switch verdict {
         case .ok:
             return "Memory is healthy. Low free RAM is normal, macOS uses it as cache."
@@ -122,7 +125,7 @@ public enum Verdict: Sendable {
     case critical
 }
 
-/// Space on the startup disk, shown in the banner at the top of every page.
+/// Space on the startup disk, shown in the Disk page's storage card.
 public struct StorageInfo: Sendable, Equatable {
     public let totalBytes: Int64
     public let freeBytes: Int64

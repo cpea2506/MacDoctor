@@ -3,7 +3,30 @@ import SwiftUI
 
 struct MainWindowView: View {
     let model: SystemModel
-    @State private var selection: SidebarItem? = .screen(.health)
+    @State private var selection: SidebarItem? = MainWindowView.launchSelection
+
+    /// Release builds always open on Health. A debug build also reads MACDOCTOR_PAGE, so a script can
+    /// open a page directly to photograph it: "disk", "wi-fi networks", "check:sip", "permission:kTCCServiceAccessibility".
+    private static var launchSelection: SidebarItem {
+        #if DEBUG
+            if let page = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]?.lowercased() {
+                if page.hasPrefix("check:") {
+                    return .check(String(page.dropFirst(6)))
+                }
+                if page.hasPrefix("permission:") {
+                    let service = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]!.dropFirst(
+                        11)
+                    return .permission(String(service))
+                }
+                if let screen = MainScreen.allCases.first(where: {
+                    $0.rawValue.lowercased() == page
+                }) {
+                    return .screen(screen)
+                }
+            }
+        #endif
+        return .screen(.health)
+    }
 
     @ViewBuilder private var detailContent: some View {
         switch selection {
@@ -43,7 +66,7 @@ struct MainWindowView: View {
     var body: some View {
         NavigationSplitView {
             SidebarView(model: model, selection: $selection)
-                .navigationSplitViewColumnWidth(min: 200, ideal: 230)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 250)
                 .navigationTitle("MacDoctor")
         } detail: {
             // Stacked above the content, never over it, and only in the content column.

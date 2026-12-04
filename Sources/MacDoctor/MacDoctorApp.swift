@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Default and minimum window sizes; the window is user-resizable.
 enum WindowLayout {
-    static let size = CGSize(width: 1080, height: 740)
+    static let size = CGSize(width: 1120, height: 820)
     /// Side margin shared by every page.
     static let pageInset: CGFloat = 24
     static let minSize = CGSize(width: 860, height: 560)

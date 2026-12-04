@@ -20,6 +20,20 @@ public struct PermissionEntry: Identifiable, Sendable, Equatable {
         self.lastModified = lastModified
     }
 
+    /// A readable name for an entry that has no app to ask: the last part of its identifier,
+    /// skipping a trailing hash ("CrossOverHelper.4DB4563826BAD0EB2F6…" shows as "CrossOverHelper").
+    public var displayName: String {
+        if clientType != 0 {
+            return (client as NSString).lastPathComponent
+        }
+        let labels = client.split(separator: ".").map(String.init)
+        if labels.count > 1, let last = labels.last, last.count >= 16, last.allSatisfy(\.isHexDigit)
+        {
+            return labels[labels.count - 2]
+        }
+        return labels.last ?? client
+    }
+
     public var accessLabel: String {
         switch authValue {
         case 2:
