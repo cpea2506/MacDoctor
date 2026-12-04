@@ -19,15 +19,8 @@ final class SystemModel {
     let downloads = DownloadsStore()
     let network = NetworkStore()
     let wifi = WiFiStore()
+    let privacy = PrivacyStore()
     var health = HealthSnapshot()
-    /// Privacy permissions from the TCC database, and whether MacDoctor was allowed to read it.
-    var permissions: [PermissionRow] = []
-    var permissionsAccessDenied = false
-    var isRemovingPermissions = false
-    var permissionsMessage: String?
-    var isLoadingPermissions = false
-    var status = "Ready."
-    var hasFullDiskAccess = false
     var lastUpdated = Date()
 
     /// Seconds between automatic health samples while the Health tab is visible.
@@ -41,16 +34,13 @@ final class SystemModel {
     var popoverVisible = false
     /// Processes the menu bar has already asked to quit, so it can offer Force Quit next.
     var quitRequested: Set<Int> = []
-    /// Result of the last menu bar action ("Finder relaunched.", "Cancelled."). Kept apart from
-    /// `status`, which health sampling rewrites every few seconds.
+    /// Result of the last menu bar action ("Finder relaunched.", "Cancelled.").
     var actionMessage: String?
 
     private var monitoringTask: Task<Void, Never>?
     private var nudgeTracker = NudgeTracker()
 
     private var lastPageSample: (pages: Int, at: Date)?
-
-    // MARK: - Checks
 
     // MARK: - Monitoring
 
@@ -149,7 +139,6 @@ final class SystemModel {
 
         health = snapshot
         lastUpdated = now
-        status = snapshot.verdictText
 
         if UserDefaults.standard.bool(forKey: "nudges") {
             for nudge in nudgeTracker.evaluate(snapshot, now: now) {
@@ -162,40 +151,5 @@ final class SystemModel {
             pageInHistory.removeFirst(pageInHistory.count - 60)
         }
     }
-
-    // MARK: - Full Disk Access
-
-    /// TCC protects its own database, so actually opening it proves Full Disk Access. The system
-    /// copy exists on every Mac; the per-user copy is often absent. `isReadableFile` would not do:
-    /// the file is mode 644, so it says yes even without access.
-    func checkFullDiskAccess() {
-        let fd = open(Self.systemTCCPath, O_RDONLY)
-        let granted = fd >= 0
-        if granted {
-            close(fd)
-        }
-        // Only write on change: this runs on every re-focus and a redundant write re-renders every screen.
-        if granted != hasFullDiskAccess {
-            hasFullDiskAccess = granted
-        }
-    }
-
-    func requestFullDiskAccess() {
-        // The pre-Ventura `com.apple.preference.security` pane no longer deep-links.
-        let url = URL(
-            string:
-                "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"
-        )
-        guard let url else {
-            return
-        }
-        NSWorkspace.shared.open(url)
-    }
-
-    // MARK: - Disk
-
-    // MARK: - Clean
-
-    // MARK: - Helpers
 
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct FullAccessBanner: View {
-    let model: SystemModel
+    let store: PrivacyStore
 
     var body: some View {
         HStack(spacing: 12) {
@@ -20,10 +20,10 @@ struct FullAccessBanner: View {
             Spacer()
 
             Button("Open Settings") {
-                model.requestFullDiskAccess()
+                store.requestFullDiskAccess()
             }
             Button("Recheck") {
-                model.checkFullDiskAccess()
+                store.checkFullDiskAccess()
             }
         }
         .padding(16)

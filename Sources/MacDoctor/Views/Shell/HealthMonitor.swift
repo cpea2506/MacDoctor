@@ -15,7 +15,7 @@ struct HealthMonitor: View {
             .task(id: isHealthSelected && scenePhase != .background) {
                 model.healthVisible = isHealthSelected && scenePhase != .background
                 if model.healthVisible {
-                    model.checkFullDiskAccess()
+                    model.privacy.checkFullDiskAccess()
                 }
             }
             .onDisappear { model.healthVisible = false }
@@ -23,7 +23,7 @@ struct HealthMonitor: View {
             .onReceive(
                 NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
             ) { _ in
-                model.checkFullDiskAccess()
+                model.privacy.checkFullDiskAccess()
                 model.disk.refreshStorage()
             }
     }
