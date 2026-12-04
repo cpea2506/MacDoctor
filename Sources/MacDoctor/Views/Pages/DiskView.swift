@@ -262,6 +262,6 @@ struct DiskView: View {
         }
         .font(.caption)
         .foregroundStyle(.secondary)
-        .glassBar()
+        .infoBar()
     }
 }
