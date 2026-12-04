@@ -68,6 +68,9 @@ public enum CommandRunner {
             do {
                 try process.run()
             } catch {
+                Log.commands.error(
+                    "Could not start \(path, privacy: .public): \(error.localizedDescription, privacy: .public)"
+                )
                 return CommandResult(output: "", timedOut: false, exitStatus: -1)
             }
 
@@ -77,6 +80,10 @@ public enum CommandRunner {
             // Read before waiting so a full pipe buffer cannot deadlock.
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
+            if state.timedOut {
+                Log.commands.notice(
+                    "Stopped \(path, privacy: .public) after \(Int(timeout)) seconds")
+            }
             return CommandResult(
                 output: String(data: data, encoding: .utf8) ?? "", timedOut: state.timedOut,
                 exitStatus: process.terminationStatus)

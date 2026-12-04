@@ -1,4 +1,5 @@
 import AppKit
+import MacDoctorCore
 
 /// Moving files to the Trash, from where they can be put back.
 enum Trash {
@@ -8,6 +9,10 @@ enum Trash {
             NSWorkspace.shared.recycle(paths.map { URL(fileURLWithPath: $0) }) { _, error in
                 continuation.resume(returning: error)
             }
+        }
+        if let error {
+            Log.trash.error(
+                "Could not move to the Trash: \(error.localizedDescription, privacy: .public)")
         }
         return error?.localizedDescription
     }

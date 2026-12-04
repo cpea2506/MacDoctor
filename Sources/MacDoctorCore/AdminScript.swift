@@ -48,8 +48,18 @@ public enum AdminScript {
         let result = await CommandRunner.runChecked(
             "/usr/bin/osascript", ["-e", shell(command, prompt: prompt)], timeout: timeout)
         if result.timedOut {
+            Log.admin.error("Administrator command timed out")
             return .failed("It took too long.")
         }
-        return outcome(status: result.exitStatus, output: result.output)
+        let outcome = outcome(status: result.exitStatus, output: result.output)
+        switch outcome {
+        case .success:
+            break
+        case .cancelled:
+            Log.admin.info("Password prompt dismissed")
+        case .failed(let reason):
+            Log.admin.error("Administrator command failed: \(reason, privacy: .public)")
+        }
+        return outcome
     }
 }
