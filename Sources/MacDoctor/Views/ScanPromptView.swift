@@ -21,7 +21,7 @@ struct ScanPromptView: View {
                     .controlSize(.small)
             } else {
                 Button(actionTitle, action: action)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
                     .controlSize(.large)
             }
         }

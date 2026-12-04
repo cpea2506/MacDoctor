@@ -29,14 +29,12 @@ struct StartupView: View {
                     selected.map { "Remove “\($0.label)”" } ?? "Remove", systemImage: "minus.circle"
                 )
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .tint(.red)
             .controlSize(.large)
             .disabled(selected == nil)
         }
-        .padding(.horizontal, WindowLayout.pageInset)
-        .padding(.vertical, 12)
-        .background(.bar)
+        .glassBar()
     }
 
     private var hint: String {
@@ -80,7 +78,6 @@ struct StartupView: View {
                         Button("Remove…", role: .destructive) { pendingRemoval = item }
                     }
                 }
-                Divider()
                 actionBar
             }
         }
