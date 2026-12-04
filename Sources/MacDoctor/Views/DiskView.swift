@@ -18,7 +18,7 @@ struct DiskView: View {
     @State private var selection: DiskItem.ID?
 
     private var isScanning: Bool {
-        filter == .deep ? model.isDeepScanning : model.isBusy
+        filter == .deep ? model.isDeepScanning : model.isScanningDisk
     }
 
     private var tableItems: [DiskItem] {

@@ -12,7 +12,7 @@ struct CleanView: View {
 
     /// True while the "run a scan" or "scanning" screen replaces the results.
     private var showsScanPrompt: Bool {
-        model.cleanTargets.isEmpty && (model.isBusy || model.cleanScannedAt == nil)
+        model.cleanTargets.isEmpty && (model.isScanningClean || model.cleanScannedAt == nil)
     }
 
     var body: some View {
@@ -57,7 +57,7 @@ struct CleanView: View {
                 Button {
                     Task { await model.scanClean() }
                 } label: {
-                    if model.isBusy {
+                    if model.isScanningClean {
                         ProgressView()
                             .controlSize(.small)
                     } else {
@@ -65,7 +65,7 @@ struct CleanView: View {
                             .labelStyle(.titleAndIcon)
                     }
                 }
-                .disabled(model.isBusy)
+                .disabled(model.isScanningClean)
 
             }
         }
@@ -86,7 +86,7 @@ struct CleanView: View {
     }
 
     @ViewBuilder private var emptyState: some View {
-        if model.isBusy {
+        if model.isScanningClean {
             ScanPromptView(
                 icon: "trash",
                 title: "Scanning…",
@@ -131,6 +131,15 @@ struct CleanView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            if model.lastCleanFailures > 0 {
+                Label(
+                    "\(model.lastCleanFailures) could not be removed",
+                    systemImage: "exclamationmark.triangle"
+                )
+                .font(.callout)
+                .foregroundStyle(.orange)
+                .help("They are in use or protected. Quit the app that owns them and scan again.")
+            }
             if let freed = model.lastFreedMB {
                 Label("Freed \(freed) MB", systemImage: "sparkles")
                     .font(.callout)
@@ -144,7 +153,7 @@ struct CleanView: View {
             .buttonStyle(.glassProminent)
             .tint(.red)
             .controlSize(.large)
-            .disabled(model.cleanTargets.isEmpty || model.isBusy)
+            .disabled(model.cleanTargets.isEmpty || model.isScanningClean)
             .keyboardShortcut(.delete, modifiers: .command)
         }
         .glassBar()
