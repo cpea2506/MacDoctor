@@ -13,6 +13,7 @@ struct AppsView: View {
     let model: SystemModel
     @State private var filter: AppFilter = .all
     @State private var selection: AppInfo.ID?
+    @State private var pendingTrash: AppInfo?
     @State private var sortOrder = [KeyPathComparator(\AppInfo.bytes, order: .reverse)]
 
     private var items: [AppInfo] {
@@ -24,6 +25,10 @@ struct AppsView: View {
         case .intel:
             return model.apps.filter { $0.arch == .intel }.sorted(using: sortOrder)
         }
+    }
+
+    private var selected: AppInfo? {
+        model.apps.first { $0.id == selection }
     }
 
     var body: some View {
@@ -70,6 +75,17 @@ struct AppsView: View {
                 .tableStyle(.inset(alternatesRowBackgrounds: true))
                 .contextMenu(forSelectionType: AppInfo.ID.self) { ids in
                     Button("Show in Finder") { ids.first.map(revealInFinder) }
+                    if let app = model.apps.first(where: { $0.id == ids.first }),
+                        model.canRemove(app)
+                    {
+                        Divider()
+                        Button("Move to Trash…", role: .destructive) { pendingTrash = app }
+                        if model.moleInstalled {
+                            Button("Uninstall with Mole…") {
+                                Task { await model.uninstallWithMole(app) }
+                            }
+                        }
+                    }
                 } primaryAction: { ids in
                     if let path = ids.first { revealInFinder(path) }
                 }
@@ -80,7 +96,10 @@ struct AppsView: View {
                     Text("\(model.apps.filter { $0.isUnused() }.count) unused 90d+")
                     Text("\(model.apps.filter { $0.arch == .intel }.count) Intel-only")
                     Spacer()
-                    Text("Double-click to show in Finder")
+                    if let message = model.appsMessage {
+                        Text(message)
+                    }
+                    removeButtons
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -88,6 +107,24 @@ struct AppsView: View {
             }
         }
         .navigationTitle("Apps")
+        .onChange(of: selection) { model.appsMessage = nil }
+        .confirmationDialog(
+            "Move \(pendingTrash?.name ?? "app") to the Trash?",
+            isPresented: Binding(
+                get: { pendingTrash != nil }, set: { if !$0 { pendingTrash = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingTrash
+        ) { app in
+            Button("Move to Trash", role: .destructive) {
+                Task { await model.moveToTrash(app) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text(
+                model.moleInstalled
+                    ? "You can put it back from the Trash. Its settings and caches stay behind. Uninstall with Mole removes those too."
+                    : "You can put it back from the Trash. Its settings and caches stay behind.")
+        }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Show", selection: $filter) {
@@ -111,5 +148,24 @@ struct AppsView: View {
                 .disabled(model.isScanningApps)
             }
         }
+    }
+
+    /// Acts on the selected app. Built-in apps are protected, so their buttons stay disabled.
+    private var removeButtons: some View {
+        HStack(spacing: 8) {
+            if model.moleInstalled {
+                Button("Uninstall with Mole…") {
+                    if let app = selected { Task { await model.uninstallWithMole(app) } }
+                }
+                .disabled(selected.map { !model.canRemove($0) } ?? true)
+                .help("Opens Mole in Terminal. It also removes the app's leftover files.")
+            }
+            Button("Move to Trash…") { pendingTrash = selected }
+                .buttonStyle(.glassProminent)
+                .tint(.red)
+                .disabled(selected.map { !model.canRemove($0) } ?? true)
+                .help("Select an app to move it to the Trash. Built-in apps cannot be removed.")
+        }
+        .controlSize(.regular)
     }
 }
