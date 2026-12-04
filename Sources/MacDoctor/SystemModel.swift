@@ -319,14 +319,11 @@ final class SystemModel {
             "/usr/bin/find",
             [home, "-xdev", "-type", "f", "-size", "+1G", "-exec", "du", "-k", "{}", "+"]
         )
-        async let appsOut = CommandRunner.run(
-            "/bin/sh", ["-c", "du -k -s /Applications/* 2>/dev/null"])
 
         var report = DiskReport()
         SystemParsers.parseVolume(await dfOut, into: &report)
         report.homeFolders = SystemParsers.diskItems(from: await homeOut)
         report.bigFiles = SystemParsers.diskItems(from: await filesOut)
-        report.apps = SystemParsers.diskItems(from: await appsOut)
 
         disk = report
         diskScannedAt = Date()
