@@ -1,7 +1,7 @@
 import Foundation
 
 /// Runs command-line tools off the main thread and returns combined output.
-public enum Shell {
+public enum CommandRunner {
     public static func run(_ path: String, _ arguments: [String]) async -> String {
         await Task.detached(priority: .utility) {
             let process = Process()

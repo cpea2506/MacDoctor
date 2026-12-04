@@ -1,0 +1,37 @@
+import SwiftUI
+
+enum MainScreen: String, CaseIterable, Identifiable {
+    case health = "Health"
+    case disk = "Disk"
+    case clean = "Clean"
+    case apps = "Apps"
+    case startup = "Startup"
+    case doctors = "Overview"
+
+    var id: String {
+        rawValue
+    }
+
+    var systemImage: String {
+        switch self {
+        case .health:
+            return "waveform.path.ecg"
+        case .disk:
+            return "internaldrive"
+        case .clean:
+            return "trash"
+        case .apps:
+            return "square.grid.2x2"
+        case .startup:
+            return "power"
+        case .doctors:
+            return "stethoscope"
+        }
+    }
+}
+
+/// What the sidebar can select: a main screen, or one doctor check on its own page.
+enum SidebarItem: Hashable {
+    case screen(MainScreen)
+    case check(String)
+}

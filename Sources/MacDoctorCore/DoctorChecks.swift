@@ -14,7 +14,8 @@ public struct CheckResult: Identifiable, Sendable {
     public let details: String
 
     public init(
-        id: String, title: String, icon: String, section: String, status: CheckStatus, summary: String,
+        id: String, title: String, icon: String, section: String, status: CheckStatus,
+        summary: String,
         details: String
     ) {
         self.id = id
@@ -54,15 +55,18 @@ public struct DoctorCheck: Sendable {
     }
 
     public func run() async -> CheckResult {
-        func result(_ status: CheckStatus, _ summary: String, _ details: String = "") -> CheckResult {
+        func result(_ status: CheckStatus, _ summary: String, _ details: String = "") -> CheckResult
+        {
             CheckResult(
-                id: id, title: title, icon: icon, section: section, status: status, summary: summary,
-                details: String(details.trimmingCharacters(in: .whitespacesAndNewlines).prefix(4000)))
+                id: id, title: title, icon: icon, section: section, status: status,
+                summary: summary,
+                details: String(
+                    details.trimmingCharacters(in: .whitespacesAndNewlines).prefix(4000)))
         }
         guard let path = locate() else {
             return result(.skipped, "\(tool) is not installed")
         }
-        let output = await Shell.run(path, args)
+        let output = await CommandRunner.run(path, args)
         let (status, summary) = parse(output)
         return result(status, summary, output)
     }
@@ -71,7 +75,8 @@ public struct DoctorCheck: Sendable {
 public enum DoctorChecks {
     public static let all: [DoctorCheck] = [
         DoctorCheck(
-            id: "sip", title: "System Integrity Protection", icon: "lock.shield", section: "Security",
+            id: "sip", title: "System Integrity Protection", icon: "lock.shield",
+            section: "Security",
             about:
                 "Blocks even root from modifying protected system files. Turning it off is rarely needed and weakens macOS.",
             tool: "csrutil", args: ["status"], parse: sip),
@@ -82,18 +87,23 @@ public enum DoctorChecks {
             tool: "spctl", args: ["--status"], parse: gatekeeper),
         DoctorCheck(
             id: "filevault", title: "FileVault", icon: "key.fill", section: "Security",
-            about: "Encrypts the whole disk so a lost or stolen Mac cannot be read without your password.",
+            about:
+                "Encrypts the whole disk so a lost or stolen Mac cannot be read without your password.",
             tool: "fdesetup", args: ["status"], parse: fileVault),
         DoctorCheck(
             id: "firewall", title: "Firewall", icon: "flame", section: "Security",
-            about: "Blocks unwanted incoming network connections. Off is common on home networks but worth knowing.",
-            tool: "/usr/libexec/ApplicationFirewall/socketfilterfw", args: ["--getglobalstate"], parse: firewall),
+            about:
+                "Blocks unwanted incoming network connections. Off is common on home networks but worth knowing.",
+            tool: "/usr/libexec/ApplicationFirewall/socketfilterfw", args: ["--getglobalstate"],
+            parse: firewall),
         DoctorCheck(
             id: "brew-doctor", title: "Homebrew Doctor", icon: "mug", section: "Software",
-            about: "Runs brew doctor: finds broken links, stale tools and config that can break Homebrew builds.",
+            about:
+                "Runs brew doctor: finds broken links, stale tools and config that can break Homebrew builds.",
             tool: "brew", args: ["doctor"], parse: brewDoctor),
         DoctorCheck(
-            id: "brew-outdated", title: "Homebrew Updates", icon: "arrow.triangle.2.circlepath", section: "Software",
+            id: "brew-outdated", title: "Homebrew Updates", icon: "arrow.triangle.2.circlepath",
+            section: "Software",
             about: "Formulae and casks with a newer version. Update with brew upgrade.",
             tool: "brew", args: ["outdated", "--quiet"], parse: outdated),
         DoctorCheck(
@@ -102,7 +112,8 @@ public enum DoctorChecks {
             tool: "mas", args: ["outdated"], parse: outdated),
         DoctorCheck(
             id: "macos", title: "macOS Updates", icon: "apple.logo", section: "Software",
-            about: "Asks Apple for pending macOS and security updates. Needs a network connection and can be slow.",
+            about:
+                "Asks Apple for pending macOS and security updates. Needs a network connection and can be slow.",
             tool: "softwareupdate", args: ["-l"], parse: macOSUpdates),
         DoctorCheck(
             id: "clt", title: "Command Line Tools", icon: "hammer", section: "Software",
@@ -111,7 +122,8 @@ public enum DoctorChecks {
             tool: "xcode-select", args: ["-p"], parse: commandLineTools),
         DoctorCheck(
             id: "battery", title: "Battery", icon: "battery.75percent", section: "Hardware",
-            about: "Cycle count, condition and maximum capacity. Below 80% capacity Apple considers the battery worn.",
+            about:
+                "Cycle count, condition and maximum capacity. Below 80% capacity Apple considers the battery worn.",
             tool: "system_profiler", args: ["SPPowerDataType"], parse: battery),
         DoctorCheck(
             id: "smart", title: "Disk SMART", icon: "internaldrive", section: "Hardware",
@@ -119,10 +131,12 @@ public enum DoctorChecks {
             tool: "diskutil", args: ["info", "/"], parse: smart),
         DoctorCheck(
             id: "uptime", title: "Uptime", icon: "clock", section: "Hardware",
-            about: "Long uptime delays security updates and lets memory leaks pile up. A restart clears both.",
+            about:
+                "Long uptime delays security updates and lets memory leaks pile up. A restart clears both.",
             tool: "sysctl", args: ["-n", "kern.boottime"], parse: { uptime(from: $0) }),
         DoctorCheck(
-            id: "timemachine", title: "Time Machine", icon: "clock.arrow.circlepath", section: "Hardware",
+            id: "timemachine", title: "Time Machine", icon: "clock.arrow.circlepath",
+            section: "Hardware",
             about: "When the last Time Machine backup finished. May need Full Disk Access to read.",
             tool: "tmutil", args: ["latestbackup"], parse: { timeMachine(from: $0) }),
     ]
@@ -153,12 +167,16 @@ public enum DoctorChecks {
             return (.ok, "Ready to brew")
         }
         let count = text.split(separator: "\n").filter { $0.hasPrefix("Warning:") }.count
-        return (.warn, count == 0 ? "Reported problems" : "\(count) warning\(count == 1 ? "" : "s")")
+        return (
+            .warn, count == 0 ? "Reported problems" : "\(count) warning\(count == 1 ? "" : "s")"
+        )
     }
 
     /// Shared by `brew outdated --quiet` and `mas outdated`: one outdated item per line.
     public static func outdated(_ text: String) -> (CheckStatus, String) {
-        let lines = text.split(separator: "\n").map(String.init).filter { !$0.hasPrefix("Warning") && !$0.isEmpty }
+        let lines = text.split(separator: "\n").map(String.init).filter {
+            !$0.hasPrefix("Warning") && !$0.isEmpty
+        }
         if lines.isEmpty {
             return (.ok, "Everything is up to date")
         }
@@ -172,25 +190,31 @@ public enum DoctorChecks {
             return (.ok, "Up to date")
         }
         let count = text.split(separator: "\n").filter { $0.hasPrefix("* ") }.count
-        return count == 0 ? (.skipped, "Could not check") : (.warn, "\(count) update\(count == 1 ? "" : "s") available")
+        return count == 0
+            ? (.skipped, "Could not check")
+            : (.warn, "\(count) update\(count == 1 ? "" : "s") available")
     }
 
     public static func commandLineTools(_ text: String) -> (CheckStatus, String) {
-        text.hasPrefix("/") ? (.ok, text.trimmingCharacters(in: .whitespacesAndNewlines)) : (.warn, "Not installed")
+        text.hasPrefix("/")
+            ? (.ok, text.trimmingCharacters(in: .whitespacesAndNewlines)) : (.warn, "Not installed")
     }
 
     public static func battery(_ text: String) -> (CheckStatus, String) {
         func field(_ label: String) -> String? {
             text.split(separator: "\n")
                 .first { $0.contains("\(label):") }
-                .map { $0.split(separator: ":", maxSplits: 1)[1].trimmingCharacters(in: .whitespaces) }
+                .map {
+                    $0.split(separator: ":", maxSplits: 1)[1].trimmingCharacters(in: .whitespaces)
+                }
         }
         guard let cycles = field("Cycle Count").flatMap(Int.init) else {
             return (.skipped, "No battery")
         }
         let condition = field("Condition") ?? "Unknown"
         let capacity = field("Maximum Capacity").flatMap { Int($0.filter(\.isNumber)) }
-        let summary = "\(condition) · \(cycles) cycles" + (capacity.map { " · \($0)% capacity" } ?? "")
+        let summary =
+            "\(condition) · \(cycles) cycles" + (capacity.map { " · \($0)% capacity" } ?? "")
         let bad = condition != "Normal" || (capacity ?? 100) < 80 || cycles > 1000
         return (bad ? .warn : .ok, summary)
     }
@@ -198,7 +222,8 @@ public enum DoctorChecks {
     public static func smart(_ text: String) -> (CheckStatus, String) {
         guard
             let line = text.split(separator: "\n").first(where: { $0.contains("SMART Status:") }),
-            let value = line.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces)
+            let value = line.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(
+                in: .whitespaces)
         else {
             return (.skipped, "Not reported")
         }
@@ -216,12 +241,14 @@ public enum DoctorChecks {
             return (.skipped, "Unknown")
         }
         let days = Int(now.timeIntervalSince1970 - sec) / 86_400
-        let summary = days == 0 ? "Restarted today" : "\(days) day\(days == 1 ? "" : "s") since last restart"
+        let summary =
+            days == 0 ? "Restarted today" : "\(days) day\(days == 1 ? "" : "s") since last restart"
         return (days > 14 ? .warn : .ok, summary)
     }
 
     public static func timeMachine(from text: String, now: Date = Date()) -> (CheckStatus, String) {
-        guard let name = text.split(separator: "\n").last.map({ ($0 as NSString).lastPathComponent }),
+        guard
+            let name = text.split(separator: "\n").last.map({ ($0 as NSString).lastPathComponent }),
             name.count >= 10, name.first?.isNumber == true
         else {
             return (.warn, "No backup found")
