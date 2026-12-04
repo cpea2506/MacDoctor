@@ -22,7 +22,7 @@ public enum AdminScript {
     /// What an administrator-prompt command came to.
     public enum Outcome: Sendable, Equatable {
         case success
-        /// The person dismissed the password prompt. Nothing was changed.
+        /// The user dismissed the password prompt. Nothing was changed.
         case cancelled
         case failed(String)
     }

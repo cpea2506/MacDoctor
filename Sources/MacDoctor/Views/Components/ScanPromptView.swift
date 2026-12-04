@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shown instead of an empty table until the person explicitly runs a scan.
+/// Shown instead of an empty table until the user explicitly runs a scan.
 struct ScanPromptView: View {
     let icon: String
     let title: String

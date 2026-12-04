@@ -6,7 +6,7 @@ struct MainWindowView: View {
     @State private var selection: SidebarItem? = MainWindowView.launchSelection
 
     /// Release builds always open on Health. A debug build also reads MACDOCTOR_PAGE, so a script can
-    /// open a page directly to photograph it: "disk", "wi-fi networks", "check:sip", "permission:kTCCServiceAccessibility".
+    /// open a page directly, for screenshots: "disk", "wi-fi networks", "check:sip", "permission:kTCCServiceAccessibility".
     private static var launchSelection: SidebarItem {
         #if DEBUG
             if let page = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]?.lowercased() {

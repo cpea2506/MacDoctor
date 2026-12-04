@@ -8,7 +8,7 @@ public enum DeveloperDataKind: String, CaseIterable, Sendable {
     case backups = "iPhone backups"
 }
 
-/// Old Xcode and device data that nobody cleans up for you.
+/// Old Xcode and device data that nothing cleans up automatically.
 public struct DeveloperItem: Identifiable, Sendable {
     public var id: String { path }
     public let path: String

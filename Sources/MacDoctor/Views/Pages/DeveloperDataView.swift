@@ -1,8 +1,8 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Old Xcode and device data: device support and archives you can move to the Trash, unavailable
-/// simulators you can delete, and iPhone backups, which are only listed. Nothing is preselected.
+/// Old Xcode and device data: device support and archives that can be moved to the Trash,
+/// unavailable simulators that can be deleted, and iPhone backups, which are only listed. Nothing is preselected.
 struct DeveloperDataView: View {
     let store: DeveloperStore
     @State private var selection: Set<DeveloperItem.ID> = []

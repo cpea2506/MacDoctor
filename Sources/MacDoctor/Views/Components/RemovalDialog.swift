@@ -2,9 +2,9 @@ import MacDoctorCore
 import SwiftUI
 
 extension View {
-    /// The one confirmation for removals that cannot be undone from the Trash. Apple says to avoid
-    /// an alert for undoable actions, so moves to the Trash do not use this. The confirm button is
-    /// plain, not red: the person chose the action on purpose, and the verb names what it does.
+    /// The one confirmation for removals that cannot be undone from the Trash. The HIG advises
+    /// avoiding an alert for undoable actions, so moves to the Trash do not use this. The confirm button is
+    /// plain, not red: the user chose the action on purpose, and the verb names what it does.
     func removalDialog(
         _ wording: RemovalWording, isPresented: Binding<Bool>, details: String,
         action: @escaping () -> Void

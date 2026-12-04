@@ -251,7 +251,7 @@ struct DiskView: View {
         isLoadingFolder = true
         children = []
         let items = await store.listFolder(path)
-        // Ignore the answer if the person has already moved on to another folder.
+        // Ignore the answer if the user has already moved on to another folder.
         if trail.last == path {
             children = items
             isLoadingFolder = false
@@ -295,7 +295,7 @@ struct DiskView: View {
         }
     }
 
-    /// Where you are, as Finder's path bar shows it: each folder with its icon, the current one
+    /// The current location, as Finder's path bar shows it: each folder with its icon, the current one
     /// last. Earlier ones are buttons that jump back to them.
     private var pathBar: some View {
         ScrollViewReader { proxy in

@@ -2,7 +2,7 @@ import AppKit
 import MacDoctorCore
 import Observation
 
-/// Old Xcode and device data, for you to review. Device support and archives go to the Trash,
+/// Old Xcode and device data, for review. Device support and archives go to the Trash,
 /// unavailable simulators are deleted through simctl, and iPhone backups are only listed.
 @Observable
 @MainActor

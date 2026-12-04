@@ -2,7 +2,7 @@ import AppKit
 import MacDoctorCore
 import Observation
 
-/// Old files in ~/Downloads, for you to review and move to the Trash.
+/// Old files in ~/Downloads, for review, to move to the Trash.
 @Observable
 @MainActor
 final class DownloadsStore {

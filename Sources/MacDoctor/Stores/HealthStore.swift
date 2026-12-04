@@ -142,7 +142,7 @@ final class HealthStore {
             sample, currentUID: getuid(), ownPID: ProcessInfo.processInfo.processIdentifier)
     }
 
-    /// Asks politely first, as Apple advises. Force Quit is offered only after this.
+    /// Asks the app to quit first. Force Quit is offered only after this.
     func quit(_ sample: ProcessSample) {
         guard canQuit(sample) else {
             return
@@ -181,7 +181,7 @@ final class HealthStore {
             prompt: "MacDoctor wants to flush the DNS cache.", success: "DNS cache flushed.")
     }
 
-    /// Empties the file cache. Honest caveat: it often helps only briefly.
+    /// Empties the file cache. Note: it often helps only briefly.
     func freeInactiveMemory() async {
         await runAsAdmin(
             "/usr/sbin/purge", prompt: "MacDoctor wants to free inactive memory.",

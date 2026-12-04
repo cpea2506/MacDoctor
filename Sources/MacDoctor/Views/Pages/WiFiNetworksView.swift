@@ -1,8 +1,8 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Every Wi-Fi network this Mac remembers. There are no last-used dates to go by, so you choose by
-/// name; the network you are connected to is never removed.
+/// Every Wi-Fi network this Mac remembers. There are no last-used dates to go by, so the user chooses
+/// by name; the connected network is never removed.
 struct WiFiNetworksView: View {
     let store: WiFiStore
     @State private var selection: Set<String> = []

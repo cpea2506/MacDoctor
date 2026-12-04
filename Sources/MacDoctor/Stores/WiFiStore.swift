@@ -1,7 +1,7 @@
 import MacDoctorCore
 import Observation
 
-/// The Wi-Fi networks this Mac remembers, and forgetting the ones you no longer use.
+/// The Wi-Fi networks this Mac remembers, and forgetting the ones that are no longer used.
 @Observable
 @MainActor
 final class WiFiStore {

@@ -1,7 +1,7 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Files in Downloads that have gone untouched for 90 days. Nothing is selected for you.
+/// Files in Downloads that have gone untouched for 90 days. Nothing is preselected.
 struct DownloadsView: View {
     let store: DownloadsStore
     @State private var selection: Set<DownloadItem.ID> = []

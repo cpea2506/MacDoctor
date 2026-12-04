@@ -1,7 +1,7 @@
 import Foundation
 
 /// Helpers for removing an app: the Mole command line cleaner, when it is installed, and the
-/// Terminal script that runs it so its own confirmation stays in front of the person.
+/// Terminal script that runs it so its own confirmation stays in front of the user.
 public enum AppRemoval {
     public static func locateMole() -> String? {
         ["/opt/homebrew/bin/mo", "/usr/local/bin/mo"]

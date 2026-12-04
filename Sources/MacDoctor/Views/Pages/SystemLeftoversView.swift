@@ -1,7 +1,7 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Kernel extensions and privileged helpers whose app is gone. Nothing is selected for you, and
+/// Kernel extensions and privileged helpers whose app is gone. Nothing is preselected, and
 /// anything that shares a vendor with an installed or running app is left out.
 struct SystemLeftoversView: View {
     let store: SystemLeftoversStore

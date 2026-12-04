@@ -52,7 +52,7 @@ final class AppsStore {
     }
 
     /// Opens Terminal on `mo uninstall`. Mole asks for its own confirmation and also removes
-    /// the app's leftover files, so it is shown to the person instead of run silently.
+    /// the app's leftover files, so it is shown to the user instead of run silently.
     func uninstallWithMole(_ app: AppInfo) async {
         guard canRemove(app), let mole = AppRemoval.locateMole() else {
             return

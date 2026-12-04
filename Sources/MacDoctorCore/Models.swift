@@ -79,7 +79,7 @@ public struct HealthSnapshot: Sendable {
     public var diskFreeFraction: Double?
     public var uptimeSummary: String?
     public var restartSuggested = false
-    /// The biggest memory user a person could actually close: an app of theirs, never a system
+    /// The biggest memory user a user could actually close: an app of theirs, never a system
     /// helper such as a WebKit process, which would make for useless advice.
     public var suggestion: String?
     public var topCPU: [ProcessSample] = []
@@ -125,7 +125,7 @@ public enum Verdict: Sendable {
     case critical
 }
 
-/// Space on the startup disk, shown in the banner at the top of every page.
+/// Space on the startup disk, shown in the Disk page's storage card.
 public struct StorageInfo: Sendable, Equatable {
     public let totalBytes: Int64
     public let freeBytes: Int64
