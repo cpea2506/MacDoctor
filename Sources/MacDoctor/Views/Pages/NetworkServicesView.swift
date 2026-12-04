@@ -4,12 +4,12 @@ import SwiftUI
 /// Network services and the apps that own them. A VPN service whose app is gone can be removed;
 /// real hardware (Wi-Fi, Ethernet, Thunderbolt) and services of installed apps never can.
 struct NetworkServicesView: View {
-    let model: SystemModel
+    let store: NetworkStore
     @State private var selection: Set<String> = []
     @State private var confirmRemoval = false
 
     private var removable: Set<String> {
-        selection.intersection(model.staleNetworkServices)
+        selection.intersection(store.stale)
     }
 
     private var wording: RemovalWording {
@@ -20,7 +20,7 @@ struct NetworkServicesView: View {
     }
 
     @ViewBuilder private func status(_ service: NetworkService) -> some View {
-        if model.staleNetworkServices.contains(service.name) {
+        if store.stale.contains(service.name) {
             StatusLabel("App not found", symbol: "questionmark.circle", tint: .orange)
         } else {
             Text(service.ownerBundleID == nil ? "Built-in" : "App installed")
@@ -30,7 +30,7 @@ struct NetworkServicesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !model.networkLoaded {
+            if !store.isLoaded {
                 ProgressView("Reading network services…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -39,12 +39,12 @@ struct NetworkServicesView: View {
             }
         }
         .navigationTitle("Network Services")
-        .task { await model.loadNetworkServices() }
+        .task { await store.load() }
         .focusedSceneValue(
             \.pageActions,
             PageActions(
                 scanTitle: "Reload Services",
-                scan: model.isLoadingNetwork ? nil : { Task { await model.loadNetworkServices() } },
+                scan: store.isLoading ? nil : { Task { await store.load() } },
                 destructiveTitle: removable.isEmpty ? "Remove Services…" : wording.button,
                 destructive: removable.isEmpty ? nil : { confirmRemoval = true })
         )
@@ -54,12 +54,12 @@ struct NetworkServicesView: View {
         ) {
             let names = removable
             selection = []
-            Task { await model.removeNetworkServices(names) }
+            Task { await store.remove(names) }
         }
     }
 
     private var table: some View {
-        Table(model.networkServices, selection: $selection) {
+        Table(store.entries, selection: $selection) {
             TableColumn("Service") { service in
                 Label(
                     service.name,
@@ -88,11 +88,11 @@ struct NetworkServicesView: View {
     private var bar: some View {
         HStack(spacing: 16) {
             Text(
-                "\(model.networkServices.count) services · \(model.staleNetworkServices.count) not found"
+                "\(store.entries.count) services · \(store.stale.count) not found"
             )
             .font(.callout.weight(.medium))
             .monospacedDigit()
-            Text(model.networkMessage ?? "Only services whose app is gone can be removed.")
+            Text(store.message ?? "Only services whose app is gone can be removed.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer()

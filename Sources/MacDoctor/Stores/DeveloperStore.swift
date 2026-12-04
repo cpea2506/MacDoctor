@@ -1,9 +1,19 @@
 import AppKit
 import MacDoctorCore
+import Observation
 
 /// Old Xcode and device data, for you to review. Device support and archives go to the Trash,
 /// unavailable simulators are deleted through simctl, and iPhone backups are only listed.
-extension SystemModel {
+@Observable
+@MainActor
+final class DeveloperStore {
+    /// Old Xcode and device data, and how many simulators are unavailable.
+    var rows: [DeveloperItem] = []
+    var unavailableSimulators = 0
+    var scannedAt: Date?
+    var isScanning = false
+    var message: String?
+
     /// What a walk of the developer folders found, before any size is measured.
     private struct DeveloperGather: Sendable {
         var xcode: [(url: URL, kind: DeveloperDataKind, modified: Date?)] = []
@@ -11,9 +21,9 @@ extension SystemModel {
         var backups: [(url: URL, name: String, date: Date?)] = []
     }
 
-    func scanDeveloperData() async {
-        isScanningDeveloper = true
-        defer { isScanningDeveloper = false }
+    func scan() async {
+        isScanning = true
+        defer { isScanning = false }
 
         // The folder walk is blocking, and ~/Developer can be large: keep it off the main thread.
         let gathered = await Task.detached { Self.gatherDeveloperData() }.value
@@ -49,8 +59,8 @@ extension SystemModel {
             unavailableSimulators = 0
         }
 
-        developerItems = items.sorted { $0.bytes > $1.bytes }
-        developerScannedAt = Date()
+        rows = items.sorted { $0.bytes > $1.bytes }
+        scannedAt = Date()
     }
 
     nonisolated private static func gatherDeveloperData() -> DeveloperGather {
@@ -86,8 +96,8 @@ extension SystemModel {
     }
 
     /// Moves the chosen device support and archive folders to the Trash, which can be undone.
-    func trashDeveloperItems(_ ids: Set<DeveloperItem.ID>) async {
-        let chosen = developerItems.filter { ids.contains($0.id) && $0.movesToTrash }
+    func trash(_ ids: Set<DeveloperItem.ID>) async {
+        let chosen = rows.filter { ids.contains($0.id) && $0.movesToTrash }
         guard !chosen.isEmpty else {
             return
         }
@@ -96,8 +106,8 @@ extension SystemModel {
             .trash,
             subject: RemovalWording.subject(
                 count: chosen.count, size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })))
-        developerMessage = error.map(wording.failure) ?? wording.done
-        await scanDeveloperData()
+        message = error.map(wording.failure) ?? wording.done
+        await scan()
     }
 
     func deleteUnavailableSimulators() async {
@@ -111,8 +121,8 @@ extension SystemModel {
                 count: count, singular: "simulator", plural: "simulators"))
         _ = await CommandRunner.run(
             "/usr/bin/xcrun", ["simctl", "delete", "unavailable"], timeout: 120)
-        await scanDeveloperData()
-        developerMessage =
+        await scan()
+        message =
             unavailableSimulators == 0
             ? wording.done : wording.failure("\(unavailableSimulators) are still listed.")
     }

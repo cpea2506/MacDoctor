@@ -8,44 +8,22 @@ import Observation
 @Observable
 @MainActor
 final class SystemModel {
+    let leftovers = LeftoversStore()
+    let systemLeftovers = SystemLeftoversStore()
+    let developer = DeveloperStore()
+    let downloads = DownloadsStore()
+    let network = NetworkStore()
     let wifi = WiFiStore()
     var health = HealthSnapshot()
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
     var isScanningDisk = false
-    /// Kernel extensions and privileged helpers left behind by apps that are gone.
-    var systemLeftovers: [SystemLeftover] = []
-    var systemLeftoversScannedAt: Date?
-    var isScanningSystemLeftovers = false
-    var systemLeftoversMessage: String?
-    /// Network services, and the names of the ones whose owning app can no longer be found.
-    var networkServices: [NetworkService] = []
-    var staleNetworkServices: Set<String> = []
-    var networkLoaded = false
-    var isLoadingNetwork = false
-    var networkMessage: String?
-    /// Old Xcode and device data, and how many simulators are unavailable.
-    var developerItems: [DeveloperItem] = []
-    var unavailableSimulators = 0
-    var developerScannedAt: Date?
-    var isScanningDeveloper = false
-    var developerMessage: String?
-    /// Files in ~/Downloads that nothing has touched for 90 days.
-    var downloads: [DownloadItem] = []
-    var downloadsScannedAt: Date?
-    var isScanningDownloads = false
-    var downloadsMessage: String?
     /// Space on the startup disk. Refreshed every half minute and on re-focus: a cheap volume read.
     var storage: StorageInfo?
     /// Privacy permissions from the TCC database, and whether MacDoctor was allowed to read it.
     var permissions: [PermissionRow] = []
     var permissionsAccessDenied = false
     var isRemovingPermissions = false
-    /// Files left in ~/Library by apps that can no longer be found.
-    var leftovers: [LeftoverItem] = []
-    var leftoversScannedAt: Date?
-    var isScanningLeftovers = false
-    var leftoversMessage: String?
     var permissionsMessage: String?
     var isLoadingPermissions = false
     /// Result of the last app removal, shown in the Apps bar.

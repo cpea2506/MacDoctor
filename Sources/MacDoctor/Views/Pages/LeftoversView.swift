@@ -3,17 +3,17 @@ import SwiftUI
 
 /// Settings, caches and data in ~/Library named after apps that can no longer be found.
 struct LeftoversView: View {
-    let model: SystemModel
+    let store: LeftoversStore
     @State private var selection: Set<LeftoverItem.ID> = []
     /// Nil shows every kind.
     @State private var kind: String?
 
     private var kinds: [String] {
-        Array(Set(model.leftovers.map(\.kind))).sorted()
+        Array(Set(store.rows.map(\.kind))).sorted()
     }
 
     private var wording: RemovalWording {
-        let size = model.leftovers.filter { selection.contains($0.id) }.reduce(0) { $0 + $1.bytes }
+        let size = store.rows.filter { selection.contains($0.id) }.reduce(0) { $0 + $1.bytes }
         return RemovalWording(
             .trash,
             subject: RemovalWording.subject(count: selection.count, size: formatBytes(size)))
@@ -23,24 +23,24 @@ struct LeftoversView: View {
     private func trashSelection() {
         let ids = selection
         selection = []
-        Task { await model.trashLeftovers(ids) }
+        Task { await store.trash(ids) }
     }
 
     private var shown: [LeftoverItem] {
-        model.leftovers.filter { kind == nil || $0.kind == kind }
+        store.rows.filter { kind == nil || $0.kind == kind }
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            if model.leftoversScannedAt == nil {
+            if store.scannedAt == nil {
                 ScanPromptView(
                     icon: "tray.full",
-                    title: model.isScanningLeftovers ? "Looking for leftovers…" : "App leftovers",
+                    title: store.isScanning ? "Looking for leftovers…" : "App leftovers",
                     message:
                         "Finds settings, caches and data in your Library that belong to apps that are no longer installed.",
-                    isScanning: model.isScanningLeftovers,
+                    isScanning: store.isScanning,
                     actionTitle: "Scan for Leftovers",
-                    action: { Task { await model.scanLeftovers() } })
+                    action: { Task { await store.scan() } })
             } else {
                 Table(shown, selection: $selection) {
                     TableColumn("Item") { item in
@@ -79,13 +79,13 @@ struct LeftoversView: View {
             \.pageActions,
             PageActions(
                 scanTitle: "Scan for Leftovers",
-                scan: model.isScanningLeftovers ? nil : { Task { await model.scanLeftovers() } },
+                scan: store.isScanning ? nil : { Task { await store.scan() } },
                 showInFinder: selection.first.map { path in { revealInFinder(path) } },
                 destructiveTitle: selection.isEmpty ? "Move to Trash…" : wording.button,
                 destructive: selection.isEmpty ? nil : { trashSelection() })
         )
         .toolbar {
-            if model.leftoversScannedAt != nil, kinds.count > 1 {
+            if store.scannedAt != nil, kinds.count > 1 {
                 ToolbarItem(placement: .principal) {
                     Picker("Kind", selection: $kind) {
                         Text("All").tag(String?.none)
@@ -98,16 +98,16 @@ struct LeftoversView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 Button {
-                    Task { await model.scanLeftovers() }
+                    Task { await store.scan() }
                 } label: {
-                    if model.isScanningLeftovers {
+                    if store.isScanning {
                         ProgressView().controlSize(.small)
                     } else {
                         Label("Scan", systemImage: "arrow.clockwise")
                             .labelStyle(.titleAndIcon)
                     }
                 }
-                .disabled(model.isScanningLeftovers)
+                .disabled(store.isScanning)
             }
         }
     }
@@ -118,7 +118,7 @@ struct LeftoversView: View {
             Text("\(shown.count) items · \(formatBytes(total))")
                 .font(.callout.weight(.medium))
                 .monospacedDigit()
-            Text(model.leftoversMessage ?? "Select items, or press ⌘A for all of them.")
+            Text(store.message ?? "Select items, or press ⌘A for all of them.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer()

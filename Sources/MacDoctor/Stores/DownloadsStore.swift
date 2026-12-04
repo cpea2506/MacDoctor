@@ -1,8 +1,17 @@
 import AppKit
 import MacDoctorCore
+import Observation
 
 /// Old files in ~/Downloads, for you to review and move to the Trash.
-extension SystemModel {
+@Observable
+@MainActor
+final class DownloadsStore {
+    /// Files in ~/Downloads that nothing has touched for 90 days.
+    var rows: [DownloadItem] = []
+    var scannedAt: Date?
+    var isScanning = false
+    var message: String?
+
     /// A stale download found on disk, before its size is measured.
     private struct StaleDownload: Sendable {
         let url: URL
@@ -11,9 +20,9 @@ extension SystemModel {
         let opened: Date?
     }
 
-    func scanDownloads() async {
-        isScanningDownloads = true
-        defer { isScanningDownloads = false }
+    func scan() async {
+        isScanning = true
+        defer { isScanning = false }
 
         // Walking folders and asking Spotlight for dates is blocking work: keep it off the main thread.
         let found = await Task.detached { Self.findStaleDownloads() }.value
@@ -25,8 +34,8 @@ extension SystemModel {
                     bytes: await FileSize.of(download.url), lastTouched: download.touched,
                     lastOpened: download.opened))
         }
-        downloads = items.sorted { $0.bytes > $1.bytes }
-        downloadsScannedAt = Date()
+        rows = items.sorted { $0.bytes > $1.bytes }
+        scannedAt = Date()
     }
 
     nonisolated private static func findStaleDownloads() -> [StaleDownload] {
@@ -68,8 +77,8 @@ extension SystemModel {
     }
 
     /// Moves the chosen items to the Trash, which can be undone.
-    func trashDownloads(_ ids: Set<DownloadItem.ID>) async {
-        let chosen = downloads.filter { ids.contains($0.id) }
+    func trash(_ ids: Set<DownloadItem.ID>) async {
+        let chosen = rows.filter { ids.contains($0.id) }
         guard !chosen.isEmpty else {
             return
         }
@@ -78,7 +87,7 @@ extension SystemModel {
             .trash,
             subject: RemovalWording.subject(
                 count: chosen.count, size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })))
-        downloadsMessage = error.map(wording.failure) ?? wording.done
-        await scanDownloads()
+        message = error.map(wording.failure) ?? wording.done
+        await scan()
     }
 }

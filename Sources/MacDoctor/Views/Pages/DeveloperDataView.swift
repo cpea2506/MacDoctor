@@ -4,7 +4,7 @@ import SwiftUI
 /// Old Xcode and device data: device support and archives you can move to the Trash, unavailable
 /// simulators you can delete, and iPhone backups, which are only listed. Nothing is preselected.
 struct DeveloperDataView: View {
-    let model: SystemModel
+    let store: DeveloperStore
     @State private var selection: Set<DeveloperItem.ID> = []
     @State private var confirmSimulators = false
     @State private var kind: DeveloperDataKind?
@@ -13,16 +13,16 @@ struct DeveloperDataView: View {
     private func trashSelection() {
         let ids = selection
         selection = []
-        Task { await model.trashDeveloperItems(ids) }
+        Task { await store.trash(ids) }
     }
 
     private var shown: [DeveloperItem] {
-        model.developerItems.filter { kind == nil || $0.kind == kind }
+        store.rows.filter { kind == nil || $0.kind == kind }
     }
 
     /// The selection that can go to the Trash. Backups in the selection are ignored.
     private var removable: [DeveloperItem] {
-        model.developerItems.filter { selection.contains($0.id) && $0.movesToTrash }
+        store.rows.filter { selection.contains($0.id) && $0.movesToTrash }
     }
 
     private var wording: RemovalWording {
@@ -36,12 +36,12 @@ struct DeveloperDataView: View {
         RemovalWording(
             .delete,
             subject: RemovalWording.subject(
-                count: model.unavailableSimulators, singular: "simulator", plural: "simulators"))
+                count: store.unavailableSimulators, singular: "simulator", plural: "simulators"))
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            if model.developerScannedAt == nil {
+            if store.scannedAt == nil {
                 ProgressView("Looking for old developer data…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -50,13 +50,13 @@ struct DeveloperDataView: View {
             }
         }
         .navigationTitle("Developer Data")
-        .task { if model.developerScannedAt == nil { await model.scanDeveloperData() } }
+        .task { if store.scannedAt == nil { await store.scan() } }
         .focusedSceneValue(
             \.pageActions,
             PageActions(
                 scanTitle: "Rescan Developer Data",
-                scan: model.isScanningDeveloper
-                    ? nil : { Task { await model.scanDeveloperData() } },
+                scan: store.isScanning
+                    ? nil : { Task { await store.scan() } },
                 showInFinder: selection.first.map { path in { revealInFinder(path) } },
                 destructiveTitle: removable.isEmpty ? "Move to Trash…" : wording.button,
                 destructive: removable.isEmpty ? nil : { trashSelection() })
@@ -65,7 +65,7 @@ struct DeveloperDataView: View {
             simulatorWording, isPresented: $confirmSimulators,
             details: "They do not work with the Xcode you have selected."
         ) {
-            Task { await model.deleteUnavailableSimulators() }
+            Task { await store.deleteUnavailableSimulators() }
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -84,15 +84,15 @@ struct DeveloperDataView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 Button {
-                    Task { await model.scanDeveloperData() }
+                    Task { await store.scan() }
                 } label: {
-                    if model.isScanningDeveloper {
+                    if store.isScanning {
                         ProgressView().controlSize(.small)
                     } else {
                         Label("Scan", systemImage: "arrow.clockwise").labelStyle(.titleAndIcon)
                     }
                 }
-                .disabled(model.isScanningDeveloper)
+                .disabled(store.isScanning)
             }
         }
     }
@@ -151,14 +151,14 @@ struct DeveloperDataView: View {
             .font(.callout.weight(.medium))
             .monospacedDigit()
             Text(
-                model.developerMessage
+                store.message
                     ?? "iPhone backups are only listed. Remove them in Finder under Manage Backups, so you never lose the only copy."
             )
             .font(.caption)
             .foregroundStyle(.secondary)
             .lineLimit(2)
             Spacer()
-            if model.unavailableSimulators > 0 {
+            if store.unavailableSimulators > 0 {
                 Button(simulatorWording.button) { confirmSimulators = true }
                     .tint(.red)
             }
