@@ -43,7 +43,8 @@ struct MainWindowView: View {
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, 12)
                 }
-                if let storage = model.storage {
+                // Only the Disk page needs the storage number up top.
+                if selection == .screen(.disk), let storage = model.storage {
                     StorageBanner(storage: storage, open: { selection = .screen(.disk) })
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, 8)
