@@ -22,7 +22,7 @@ struct MenuBarHeavyProcessRow: View {
                 }
             }
             Spacer()
-            if store.canQuit(sample) {
+            if HealthStore.canQuit(sample) {
                 if store.quitRequested.contains(sample.id) {
                     Button("Force Quit") { store.forceQuit(sample) }
                         .help("The app was asked to quit and is still running.")
