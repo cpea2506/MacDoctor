@@ -235,7 +235,7 @@ struct DiskView: View {
             Spacer()
         }
         .padding(.horizontal, WindowLayout.pageInset)
-        .padding(.vertical, 8)
+        .padding(.vertical, WindowLayout.gap)
     }
 
     private var footer: some View {

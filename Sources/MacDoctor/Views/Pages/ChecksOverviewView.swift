@@ -109,10 +109,10 @@ struct ChecksOverviewView: View {
                 count(results(.critical).count, "critical", .critical)
             }
         }
-        .padding(20)
+        .padding(WindowLayout.cardPadding)
         .background(
             worst.color.opacity(0.10),
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
     }
 
     private func count(_ number: Int, _ label: String, _ status: CheckStatus) -> some View {

@@ -21,11 +21,12 @@ struct CheckAttentionRow: View {
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.tertiary)
             }
-            .padding(16)
+            .padding(WindowLayout.cardPadding)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .background(
-            .quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .quaternary.opacity(0.4),
+            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
     }
 }
