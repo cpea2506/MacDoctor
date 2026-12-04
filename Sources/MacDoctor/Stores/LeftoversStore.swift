@@ -1,12 +1,21 @@
 import AppKit
 import MacDoctorCore
+import Observation
 
 /// Settings, caches and data left behind by apps that were removed.
-extension SystemModel {
-    func scanLeftovers() async {
-        isScanningLeftovers = true
-        leftoversMessage = nil
-        defer { isScanningLeftovers = false }
+@Observable
+@MainActor
+final class LeftoversStore {
+    /// Files left in ~/Library by apps that can no longer be found.
+    var rows: [LeftoverItem] = []
+    var scannedAt: Date?
+    var isScanning = false
+    var message: String?
+
+    func scan() async {
+        isScanning = true
+        message = nil
+        defer { isScanning = false }
 
         let candidates = await Task.detached { Self.leftoverCandidates() }.value
 
@@ -27,8 +36,8 @@ extension SystemModel {
                     path: candidate.path, bundleID: candidate.id, kind: candidate.kind, bytes: bytes
                 ))
         }
-        leftovers = items.sorted { $0.bytes > $1.bytes }
-        leftoversScannedAt = Date()
+        rows = items.sorted { $0.bytes > $1.bytes }
+        scannedAt = Date()
     }
 
     /// Items in ~/Library named after a bundle identifier. Blocking, so it runs off the main thread.
@@ -52,8 +61,8 @@ extension SystemModel {
     }
 
     /// Moves the chosen leftovers to the Trash, which can be undone.
-    func trashLeftovers(_ ids: Set<LeftoverItem.ID>) async {
-        let chosen = leftovers.filter { ids.contains($0.id) }
+    func trash(_ ids: Set<LeftoverItem.ID>) async {
+        let chosen = rows.filter { ids.contains($0.id) }
         guard !chosen.isEmpty else {
             return
         }
@@ -62,7 +71,7 @@ extension SystemModel {
             .trash,
             subject: RemovalWording.subject(
                 count: chosen.count, size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })))
-        leftoversMessage = error.map(wording.failure) ?? wording.done
-        await scanLeftovers()
+        message = error.map(wording.failure) ?? wording.done
+        await scan()
     }
 }

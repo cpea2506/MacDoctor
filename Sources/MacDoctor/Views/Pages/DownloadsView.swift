@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Files in Downloads that have gone untouched for 90 days. Nothing is selected for you.
 struct DownloadsView: View {
-    let model: SystemModel
+    let store: DownloadsStore
     @State private var selection: Set<DownloadItem.ID> = []
     @State private var kind: DownloadKind?
 
@@ -11,15 +11,15 @@ struct DownloadsView: View {
     private func trashSelection() {
         let ids = selection
         selection = []
-        Task { await model.trashDownloads(ids) }
+        Task { await store.trash(ids) }
     }
 
     private var shown: [DownloadItem] {
-        model.downloads.filter { kind == nil || $0.kind == kind }
+        store.rows.filter { kind == nil || $0.kind == kind }
     }
 
     private var selected: [DownloadItem] {
-        model.downloads.filter { selection.contains($0.id) }
+        store.rows.filter { selection.contains($0.id) }
     }
 
     private var wording: RemovalWording {
@@ -31,7 +31,7 @@ struct DownloadsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if model.downloadsScannedAt == nil {
+            if store.scannedAt == nil {
                 ProgressView("Looking through Downloads…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -40,12 +40,12 @@ struct DownloadsView: View {
             }
         }
         .navigationTitle("Downloads")
-        .task { if model.downloadsScannedAt == nil { await model.scanDownloads() } }
+        .task { if store.scannedAt == nil { await store.scan() } }
         .focusedSceneValue(
             \.pageActions,
             PageActions(
                 scanTitle: "Rescan Downloads",
-                scan: model.isScanningDownloads ? nil : { Task { await model.scanDownloads() } },
+                scan: store.isScanning ? nil : { Task { await store.scan() } },
                 showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
                 destructiveTitle: selected.isEmpty ? "Move to Trash…" : wording.button,
                 destructive: selected.isEmpty ? nil : { trashSelection() })
@@ -64,15 +64,15 @@ struct DownloadsView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 Button {
-                    Task { await model.scanDownloads() }
+                    Task { await store.scan() }
                 } label: {
-                    if model.isScanningDownloads {
+                    if store.isScanning {
                         ProgressView().controlSize(.small)
                     } else {
                         Label("Scan", systemImage: "arrow.clockwise").labelStyle(.titleAndIcon)
                     }
                 }
-                .disabled(model.isScanningDownloads)
+                .disabled(store.isScanning)
             }
         }
     }
@@ -124,7 +124,7 @@ struct DownloadsView: View {
             .font(.callout.weight(.medium))
             .monospacedDigit()
             Text(
-                model.downloadsMessage
+                store.message
                     ?? "Not touched for \(DownloadsAudit.staleAfterDays) days, plus any macOS installer in Applications. Select what you no longer need."
             )
             .font(.caption)

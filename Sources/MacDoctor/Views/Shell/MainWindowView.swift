@@ -37,17 +37,17 @@ struct MainWindowView: View {
         case .screen(.apps):
             AppsView(model: model)
         case .screen(.leftovers):
-            LeftoversView(model: model)
+            LeftoversView(store: model.leftovers)
         case .screen(.wifi):
             WiFiNetworksView(store: model.wifi)
         case .screen(.downloads):
-            DownloadsView(model: model)
+            DownloadsView(store: model.downloads)
         case .screen(.developerData):
-            DeveloperDataView(model: model)
+            DeveloperDataView(store: model.developer)
         case .screen(.networkServices):
-            NetworkServicesView(model: model)
+            NetworkServicesView(store: model.network)
         case .screen(.systemLeftovers):
-            SystemLeftoversView(model: model)
+            SystemLeftoversView(store: model.systemLeftovers)
         case .screen(.startup):
             StartupView(model: model)
         case .screen(.doctors):

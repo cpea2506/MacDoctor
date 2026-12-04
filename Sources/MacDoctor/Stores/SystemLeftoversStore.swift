@@ -1,9 +1,17 @@
 import AppKit
 import MacDoctorCore
+import Observation
 
 /// Kernel extensions in /Library/Extensions and privileged helpers in /Library/PrivilegedHelperTools
 /// whose app is gone. They live in system folders, so removing them asks for the admin password.
-extension SystemModel {
+@Observable
+@MainActor
+final class SystemLeftoversStore {
+    var rows: [SystemLeftover] = []
+    var scannedAt: Date?
+    var isScanning = false
+    var message: String?
+
     /// A kernel extension or helper found on disk, before it is judged.
     private struct SystemCandidate: Sendable {
         let path: String
@@ -12,9 +20,9 @@ extension SystemModel {
         let launchDaemonPlist: String?
     }
 
-    func scanSystemLeftovers() async {
-        isScanningSystemLeftovers = true
-        defer { isScanningSystemLeftovers = false }
+    func scan() async {
+        isScanning = true
+        defer { isScanning = false }
 
         let candidates = await Task.detached { Self.systemCandidates() }.value
         let installed = await InstalledApps.allBundleIDs()
@@ -38,8 +46,8 @@ extension SystemModel {
                     bytes: await FileSize.of(URL(fileURLWithPath: candidate.path)),
                     launchDaemonPlist: candidate.launchDaemonPlist))
         }
-        systemLeftovers = items.sorted { $0.bytes > $1.bytes }
-        systemLeftoversScannedAt = Date()
+        rows = items.sorted { $0.bytes > $1.bytes }
+        scannedAt = Date()
     }
 
     /// Everything in /Library/Extensions and /Library/PrivilegedHelperTools. Blocking, so it runs
@@ -74,8 +82,8 @@ extension SystemModel {
     }
 
     /// Stops the chosen helpers and moves everything to the Trash, behind one administrator prompt.
-    func removeSystemLeftovers(_ ids: Set<SystemLeftover.ID>) async {
-        let chosen = systemLeftovers.filter { ids.contains($0.id) }
+    func remove(_ ids: Set<SystemLeftover.ID>) async {
+        let chosen = rows.filter { ids.contains($0.id) }
         guard !chosen.isEmpty else {
             return
         }
@@ -92,16 +100,16 @@ extension SystemModel {
         case .success:
             break
         case .cancelled:
-            systemLeftoversMessage = "Cancelled."
+            message = "Cancelled."
             return
         case .failed(let reason):
-            systemLeftoversMessage = wording.failure(reason)
+            message = wording.failure(reason)
             return
         }
-        await scanSystemLeftovers()
-        let remaining = chosen.filter { item in systemLeftovers.contains { $0.id == item.id } }
+        await scan()
+        let remaining = chosen.filter { item in rows.contains { $0.id == item.id } }
             .count
-        systemLeftoversMessage =
+        message =
             remaining == 0
             ? wording.done
             : "Moved \(chosen.count - remaining) of \(chosen.count). \(remaining) could not be moved."
