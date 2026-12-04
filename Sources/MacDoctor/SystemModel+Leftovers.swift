@@ -46,7 +46,7 @@ extension SystemModel {
 
     /// The identifiers of every app Spotlight knows, so helpers and extensions of an installed app
     /// (whose identifiers start with the app's own) are never offered as leftovers.
-    private func installedBundleIDs() async -> Set<String> {
+    func installedBundleIDs() async -> Set<String> {
         let output = await CommandRunner.run(
             "/usr/bin/mdfind", ["kMDItemContentType == 'com.apple.application-bundle'"], timeout: 30
         )
