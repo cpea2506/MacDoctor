@@ -12,6 +12,12 @@ final class SystemModel {
     var disk: DiskReport?
     var cleanTargets: [CleanTarget] = []
     var isScanningDisk = false
+    /// Network services, and the names of the ones whose owning app can no longer be found.
+    var networkServices: [NetworkService] = []
+    var staleNetworkServices: Set<String> = []
+    var networkLoaded = false
+    var isLoadingNetwork = false
+    var networkMessage: String?
     /// Old Xcode and device data, and how many simulators are unavailable.
     var developerItems: [DeveloperItem] = []
     var unavailableSimulators = 0
