@@ -73,7 +73,6 @@ struct AppsView: View {
                 } primaryAction: { ids in
                     if let path = ids.first { revealInFinder(path) }
                 }
-                Divider()
                 HStack(spacing: 16) {
                     Text(
                         "\(model.apps.count) apps · \(formatBytes(model.apps.reduce(0) { $0 + $1.bytes }))"
@@ -85,9 +84,7 @@ struct AppsView: View {
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, WindowLayout.pageInset)
-                .padding(.vertical, WindowLayout.barInset)
-                .background(.bar)
+                .glassBar()
             }
         }
         .navigationTitle("Apps")

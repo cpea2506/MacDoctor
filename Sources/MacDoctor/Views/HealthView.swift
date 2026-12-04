@@ -25,7 +25,6 @@ struct HealthView: View {
             metricsStrip
             Divider()
             processTable
-            Divider()
             statusBar
         }
         .navigationTitle("Health")
@@ -182,9 +181,7 @@ struct HealthView: View {
         .font(.caption)
         .monospacedDigit()
         .foregroundStyle(.secondary)
-        .padding(.horizontal, WindowLayout.pageInset)
-        .padding(.vertical, WindowLayout.barInset)
-        .background(.bar)
+        .glassBar()
     }
 }
 

@@ -47,7 +47,6 @@ struct DiskView: View {
 
             if showsTable {
                 table
-                Divider()
                 footer
             } else {
                 placeholder
@@ -191,8 +190,6 @@ struct DiskView: View {
         }
         .font(.caption)
         .foregroundStyle(.secondary)
-        .padding(.horizontal, WindowLayout.pageInset)
-        .padding(.vertical, WindowLayout.barInset)
-        .background(.bar)
+        .glassBar()
     }
 }

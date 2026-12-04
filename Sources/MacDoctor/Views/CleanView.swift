@@ -48,7 +48,6 @@ struct CleanView: View {
             }
             // The footer belongs to results. It stays hidden while the scan prompt is on screen.
             if !showsScanPrompt {
-                Divider()
                 footer
             }
         }
@@ -142,14 +141,12 @@ struct CleanView: View {
             } label: {
                 Label("Clean \(totalSize)", systemImage: "trash")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .tint(.red)
             .controlSize(.large)
             .disabled(model.cleanTargets.isEmpty || model.isBusy)
             .keyboardShortcut(.delete, modifiers: .command)
         }
-        .padding(.horizontal, WindowLayout.pageInset)
-        .padding(.vertical, 12)
-        .background(.bar)
+        .glassBar()
     }
 }
