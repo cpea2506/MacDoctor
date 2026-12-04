@@ -25,16 +25,16 @@ struct SidebarView: View {
                 sidebarRow(.networkServices)
                 sidebarRow(.systemLeftovers)
             }
-            if !model.permissionServices.isEmpty || model.permissionsAccessDenied {
+            if !model.privacy.services.isEmpty || model.privacy.accessDenied {
                 Section("Privacy") {
-                    ForEach(model.permissionServices, id: \.self) { service in
+                    ForEach(model.privacy.services, id: \.self) { service in
                         Label(
                             PermissionServices.name(for: service), systemImage: "lock.shield"
                         )
-                        .badge(model.notFoundCount(for: service))
+                        .badge(model.privacy.notFoundCount(for: service))
                         .tag(SidebarItem.permission(service))
                     }
-                    if model.permissionsAccessDenied {
+                    if model.privacy.accessDenied {
                         Label("Needs Full Disk Access", systemImage: "lock.shield")
                             .tag(SidebarItem.permission(""))
                     }

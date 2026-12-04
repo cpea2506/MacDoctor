@@ -4,14 +4,14 @@ import SwiftUI
 /// One privacy permission, such as Full Disk Access: every app that holds or was refused it, and
 /// which of them can no longer be found on this Mac.
 struct PermissionListView: View {
-    let model: SystemModel
+    let store: PrivacyStore
     let service: String
     @State private var onlyNotFound = false
     @State private var confirmRemoval = false
     @State private var selection: PermissionRow.ID?
 
     private var rows: [PermissionRow] {
-        model.permissions
+        store.permissions
             .filter { $0.entry.service == service && (!onlyNotFound || $0.status == .notFound) }
             .sorted {
                 ($0.status == .notFound ? 0 : 1, $1.entry.lastModified)
@@ -23,7 +23,7 @@ struct PermissionListView: View {
         RemovalWording(
             .remove,
             subject: RemovalWording.subject(
-                count: model.notFoundCount(for: service), singular: "entry", plural: "entries"))
+                count: store.notFoundCount(for: service), singular: "entry", plural: "entries"))
     }
 
     private var title: String {
@@ -32,7 +32,7 @@ struct PermissionListView: View {
 
     var body: some View {
         Group {
-            if model.permissionsAccessDenied {
+            if store.accessDenied {
                 ContentUnavailableView {
                     Label("Full Disk Access needed", systemImage: "lock.shield")
                 } description: {
@@ -40,7 +40,7 @@ struct PermissionListView: View {
                         "MacDoctor reads the system privacy database to list which apps hold permissions. Allow it in Full Disk Access, then come back."
                     )
                 } actions: {
-                    Button("Open Privacy Settings") { model.requestFullDiskAccess() }
+                    Button("Open Privacy Settings") { store.requestFullDiskAccess() }
                         .buttonStyle(.glassProminent)
                 }
             } else {
@@ -54,23 +54,23 @@ struct PermissionListView: View {
         .focusedSceneValue(
             \.pageActions,
             PageActions(
-                scanTitle: "Reload Permissions", scan: { Task { await model.loadPermissions() } },
+                scanTitle: "Reload Permissions", scan: { Task { await store.load() } },
                 showInFinder: rows.first { $0.id == selection }.flatMap(finderPath).map { path in
                     { revealInFinder(path) }
                 },
                 destructiveTitle: wording.button,
-                destructive: model.notFoundCount(for: service) == 0 || model.isRemovingPermissions
+                destructive: store.notFoundCount(for: service) == 0 || store.isRemoving
                     ? nil : { confirmRemoval = true })
         )
-        .task { await model.loadPermissions() }
+        .task { await store.load() }
         .removalDialog(
             wording, isPresented: $confirmRemoval,
             details: "From \(title). Installed apps keep their access."
         ) {
-            Task { await model.removeStalePermissions(service: service) }
+            Task { await store.removeStale(service: service) }
         }
         .toolbar {
-            if !model.permissionsAccessDenied {
+            if !store.accessDenied {
                 ToolbarItem(placement: .principal) {
                     Picker("Show", selection: $onlyNotFound) {
                         Text("All").tag(false)
@@ -128,7 +128,7 @@ struct PermissionListView: View {
             }
         }
         .overlay {
-            if model.isLoadingPermissions && model.permissions.isEmpty {
+            if store.isLoading && store.permissions.isEmpty {
                 ProgressView()
             } else if rows.isEmpty {
                 ContentUnavailableView(
@@ -152,24 +152,24 @@ struct PermissionListView: View {
     }
 
     private var bar: some View {
-        let all = model.permissions.filter { $0.entry.service == service }
+        let all = store.permissions.filter { $0.entry.service == service }
         let missing = all.filter { $0.status == .notFound }.count
         return HStack(spacing: 16) {
             Text("\(all.count) entries · \(missing) not found")
                 .font(.callout.weight(.medium))
                 .monospacedDigit()
-            Text(model.permissionsMessage ?? "Apps that are not found can be removed here.")
+            Text(store.message ?? "Apps that are not found can be removed here.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer()
-            Button("Open in System Settings") { model.openPrivacySettings(for: service) }
-            if model.isRemovingPermissions {
+            Button("Open in System Settings") { store.openPrivacySettings(for: service) }
+            if store.isRemoving {
                 ProgressView().controlSize(.small)
             }
             Button(wording.button) { confirmRemoval = true }
                 .buttonStyle(.glassProminent)
                 .tint(.red)
-                .disabled(missing == 0 || model.isRemovingPermissions)
+                .disabled(missing == 0 || store.isRemoving)
         }
         .glassBar()
     }

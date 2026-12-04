@@ -53,7 +53,7 @@ struct MainWindowView: View {
         case .screen(.doctors):
             ChecksOverviewView(store: model.checks, open: { selection = .check($0) })
         case .permission(let service):
-            PermissionListView(model: model, service: service)
+            PermissionListView(store: model.privacy, service: service)
         case .check(let id):
             if let check = DoctorChecks.all.first(where: { $0.id == id }) {
                 CheckDetailView(store: model.checks, check: check)
@@ -71,8 +71,8 @@ struct MainWindowView: View {
         } detail: {
             // Stacked above the content, never over it, and only in the content column.
             VStack(spacing: 0) {
-                if !model.hasFullDiskAccess {
-                    FullAccessBanner(model: model)
+                if !model.privacy.hasFullDiskAccess {
+                    FullAccessBanner(store: model.privacy)
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, 12)
                 }
