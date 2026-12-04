@@ -18,6 +18,8 @@ struct DiskView: View {
     @State private var selection: DiskItem.ID?
     /// Folders opened by double-clicking, outermost first. Empty means the scan list itself.
     @State private var trail: [String] = []
+    /// Folders left with Back, so Forward can return to them. Cleared by any other move.
+    @State private var forward: [String] = []
     @State private var children: [DiskItem] = []
     @State private var isLoadingFolder = false
     @State private var sortOrder = [KeyPathComparator(\DiskItem.bytes, order: .reverse)]
@@ -71,7 +73,7 @@ struct DiskView: View {
         VStack(spacing: 0) {
             if showsTable {
                 if !trail.isEmpty {
-                    breadcrumb
+                    pathBar
                 }
                 table
                     .overlay {
@@ -97,9 +99,19 @@ struct DiskView: View {
                 })
         )
         .onChange(of: selection) { store.message = nil }
-        .onChange(of: filter) { trail = [] }
-        .onChange(of: store.scannedAt) { trail = [] }
+        .onChange(of: filter) { resetTrail() }
+        .onChange(of: store.scannedAt) { resetTrail() }
         .toolbar {
+            ToolbarItemGroup(placement: .navigation) {
+                Button(action: back) { Label("Back", systemImage: "chevron.backward") }
+                    .disabled(trail.isEmpty)
+                    .keyboardShortcut("[", modifiers: .command)
+                    .help("Back (⌘[)")
+                Button(action: goForward) { Label("Forward", systemImage: "chevron.forward") }
+                    .disabled(forward.isEmpty)
+                    .keyboardShortcut("]", modifiers: .command)
+                    .help("Forward (⌘])")
+            }
             ToolbarItem(placement: .principal) {
                 Picker("Show", selection: $filter) {
                     ForEach(DiskFilter.allCases) { filter in
@@ -219,6 +231,7 @@ struct DiskView: View {
             return
         }
         if isFolder(item.path) {
+            forward = []
             trail.append(item.path)
             Task { await loadCurrentFolder() }
         } else {
@@ -238,15 +251,42 @@ struct DiskView: View {
         isLoadingFolder = true
         children = []
         let items = await store.listFolder(path)
-        // Ignore the answer if the person has already moved on to another folder.
+        // Ignore the answer if the user has already moved on to another folder.
         if trail.last == path {
             children = items
             isLoadingFolder = false
         }
     }
 
+    private func resetTrail() {
+        trail = []
+        forward = []
+    }
+
+    private func back() {
+        guard let left = trail.popLast() else {
+            return
+        }
+        forward.append(left)
+        showCurrentFolder()
+    }
+
+    private func goForward() {
+        guard let next = forward.popLast() else {
+            return
+        }
+        trail.append(next)
+        showCurrentFolder()
+    }
+
+    /// A click on the path bar: jump to that depth, where 0 is the scan list.
     private func goTo(_ depth: Int) {
+        forward = []
         trail = Array(trail.prefix(depth))
+        showCurrentFolder()
+    }
+
+    private func showCurrentFolder() {
         if trail.isEmpty {
             children = []
             isLoadingFolder = false
@@ -255,28 +295,49 @@ struct DiskView: View {
         }
     }
 
-    private var breadcrumb: some View {
-        HStack(spacing: 6) {
-            Button {
-                goTo(trail.count - 1)
-            } label: {
-                Image(systemName: "chevron.left")
+    /// The current location, as Finder's path bar shows it: each folder with its icon, the current one
+    /// last. Earlier ones are buttons that jump back to them.
+    private var pathBar: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    Button {
+                        goTo(0)
+                    } label: {
+                        Label(filter.rawValue, systemImage: "internaldrive")
+                    }
+                    ForEach(Array(trail.enumerated()), id: \.offset) { index, path in
+                        Image(systemName: "chevron.right")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
+                        let name = HStack(spacing: 4) {
+                            FileIconView(path: path, size: 14)
+                            Text((path as NSString).lastPathComponent)
+                        }
+                        if index == trail.count - 1 {
+                            name.fontWeight(.semibold).id(index)
+                        } else {
+                            Button {
+                                goTo(index + 1)
+                            } label: {
+                                name
+                            }
+                            .foregroundStyle(.secondary)
+                            .id(index)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .font(.callout)
+                .padding(.horizontal, WindowLayout.pageInset)
+                .padding(.vertical, 8)
             }
-            .help("Enclosing folder (⌘↑)")
-            .keyboardShortcut(.upArrow, modifiers: .command)
-
-            Button(filter.rawValue) { goTo(0) }
-                .buttonStyle(.link)
-            ForEach(Array(trail.enumerated()), id: \.offset) { index, path in
-                Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
-                Button((path as NSString).lastPathComponent) { goTo(index + 1) }
-                    .buttonStyle(.link)
-                    .disabled(index == trail.count - 1)
-            }
-            Spacer()
+            .background(.bar)
+            .onChange(of: trail) { proxy.scrollTo(trail.count - 1, anchor: .trailing) }
         }
-        .padding(.horizontal, WindowLayout.pageInset)
-        .padding(.vertical, WindowLayout.gap)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Path")
     }
 
     private var footer: some View {
