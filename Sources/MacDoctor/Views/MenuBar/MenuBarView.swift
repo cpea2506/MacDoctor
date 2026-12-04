@@ -43,7 +43,8 @@ struct MenuBarView: View {
     var body: some View {
         let health = model.health
         let warnings = MenuBarSummary.warnings(
-            health: health, brokenStartupItems: model.startup.filter { $0.status == .missing }.count
+            health: health,
+            brokenStartupItems: model.startup.items.filter { $0.status == .missing }.count
         )
 
         VStack(alignment: .leading, spacing: 16) {
@@ -83,7 +84,7 @@ struct MenuBarView: View {
         .onDisappear { model.popoverVisible = false }
         .task {
             await model.refreshHealth()
-            await model.scanStartup()
+            await model.startup.scan()
         }
     }
 

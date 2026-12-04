@@ -1,8 +1,24 @@
 import AppKit
 import MacDoctorCore
+import Observation
 
-/// Removing an app: to the Trash by default, or through Mole when it is installed.
-extension SystemModel {
+/// Installed apps, and removing one: to the Trash by default, or through Mole when it is installed.
+@Observable
+@MainActor
+final class AppsStore {
+    var rows: [AppInfo] = []
+    var scannedAt: Date?
+    var isScanning = false
+    /// Result of the last removal, shown in the Apps bar.
+    var message: String?
+
+    func scan() async {
+        isScanning = true
+        defer { isScanning = false }
+        rows = await AppScanner.scan()
+        scannedAt = Date()
+    }
+
     var moleInstalled: Bool {
         AppRemoval.locateMole() != nil
     }
@@ -21,17 +37,17 @@ extension SystemModel {
             return
         }
         guard !isRunning(app) else {
-            appsMessage = "Quit \(app.name) first, then try again."
+            message = "Quit \(app.name) first, then try again."
             return
         }
         let error = await Trash.recycle([app.path])
         let wording = RemovalWording(
             .trash, subject: RemovalWording.subject(name: app.name, count: 1))
         if let error {
-            appsMessage = wording.failure(error)
+            message = wording.failure(error)
         } else {
-            apps.removeAll { $0.id == app.id }
-            appsMessage = wording.done
+            rows.removeAll { $0.id == app.id }
+            message = wording.done
         }
     }
 
@@ -47,7 +63,7 @@ extension SystemModel {
             ?? URL(fileURLWithPath: app.path).deletingPathExtension().lastPathComponent
         let script = AppRemoval.terminalScript(running: AppRemoval.moleCommand(uninstallName: name))
         let result = await CommandRunner.runChecked("/usr/bin/osascript", ["-e", script])
-        appsMessage =
+        message =
             result.exitStatus != 0
             ? "Could not open Terminal. Allow MacDoctor to control Terminal in System Settings."
             : "Mole is open in Terminal. Confirm there to finish."

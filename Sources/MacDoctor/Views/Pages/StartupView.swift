@@ -27,7 +27,7 @@ private enum StartupFilter: String, CaseIterable, Identifiable {
 }
 
 struct StartupView: View {
-    let model: SystemModel
+    let store: StartupStore
     @State private var filter: StartupFilter = .all
     @State private var selection: StartupItem.ID?
     @State private var pendingRemoval: StartupItem?
@@ -38,26 +38,26 @@ struct StartupView: View {
         if item.removalWording.kind == .remove {
             pendingRemoval = item
         } else {
-            Task { await model.removeStartupItem(item) }
+            Task { await store.remove(item) }
         }
     }
 
     private var shown: [StartupItem] {
-        model.startup.filter(filter.includes)
+        store.items.filter(filter.includes)
     }
 
     private var selected: StartupItem? {
-        model.startup.first { $0.id == selection }
+        store.items.first { $0.id == selection }
     }
 
     /// The one place to act: says what is selected and offers a clearly labelled Remove button.
     private var actionBar: some View {
-        let broken = model.startup.filter { $0.status == .missing }.count
+        let broken = store.items.filter { $0.status == .missing }.count
         return HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(model.startup.count) items · \(broken) with a missing program")
+                Text("\(store.items.count) items · \(broken) with a missing program")
                     .font(.callout.weight(.medium))
-                Text(hint)
+                Text(store.message ?? hint)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -89,7 +89,7 @@ struct StartupView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if model.startupScannedAt == nil {
+            if store.scannedAt == nil {
                 ProgressView("Reading startup items…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -122,7 +122,7 @@ struct StartupView: View {
                     }
                 }
                 .contextMenu(forSelectionType: StartupItem.ID.self) { ids in
-                    if let item = model.startup.first(where: { $0.id == ids.first }) {
+                    if let item = store.items.first(where: { $0.id == ids.first }) {
                         ShowInFinderButton(
                             path: item.scope == "Login Item" ? nil : item.path)
                         Button(item.removalWording.button, role: .destructive) {
@@ -137,7 +137,7 @@ struct StartupView: View {
         .focusedSceneValue(
             \.pageActions,
             PageActions(
-                scanTitle: "Rescan Startup Items", scan: { Task { await model.scanStartup() } },
+                scanTitle: "Rescan Startup Items", scan: { Task { await store.scan() } },
                 showInFinder: selected.flatMap { item in
                     item.scope == "Login Item" ? nil : { revealInFinder(item.path) }
                 },
@@ -155,7 +155,8 @@ struct StartupView: View {
             }
         }
         // Reading a few plists is instant, so the list refreshes itself whenever the page opens.
-        .task { await model.scanStartup() }
+        .task { await store.scan() }
+        .onChange(of: selection) { store.message = nil }
         .removalDialog(
             pendingRemoval?.removalWording ?? RemovalWording(.remove, subject: "item"),
             isPresented: Binding(
@@ -163,7 +164,7 @@ struct StartupView: View {
             details: "It will no longer open when you log in."
         ) {
             if let item = pendingRemoval {
-                Task { await model.removeStartupItem(item) }
+                Task { await store.remove(item) }
             }
         }
     }

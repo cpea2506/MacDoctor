@@ -8,6 +8,8 @@ import Observation
 @Observable
 @MainActor
 final class SystemModel {
+    let apps = AppsStore()
+    let startup = StartupStore()
     let leftovers = LeftoversStore()
     let systemLeftovers = SystemLeftoversStore()
     let developer = DeveloperStore()
@@ -26,8 +28,6 @@ final class SystemModel {
     var isRemovingPermissions = false
     var permissionsMessage: String?
     var isLoadingPermissions = false
-    /// Result of the last app removal, shown in the Apps bar.
-    var appsMessage: String?
     var isScanningClean = false
     var status = "Ready."
     var lastFreedMB: Int?
@@ -73,85 +73,6 @@ final class SystemModel {
     var checks: [CheckResult] = []
     var checksRanAt: Date?
     var isChecking = false
-
-    var apps: [AppInfo] = []
-    var appsScannedAt: Date?
-    var isScanningApps = false
-    var startup: [StartupItem] = []
-    var startupScannedAt: Date?
-
-    func scanApps() async {
-        isScanningApps = true
-        defer { isScanningApps = false }
-        apps = await AppScanner.scan()
-        appsScannedAt = Date()
-    }
-
-    func scanStartup() async {
-        let agents = await Task.detached { StartupItem.scan() }.value
-        // Login items live in System Settings; System Events is the only simple way to list them.
-        let reply = await CommandRunner.runChecked(
-            "/usr/bin/osascript",
-            ["-e", "tell application \"System Events\" to get the name of every login item"])
-        // A failed call (no permission yet) lists nothing, decided by the exit status.
-        let loginItems =
-            reply.exitStatus == 0 ? StartupItem.loginItems(fromOsascript: reply.output) : []
-        startup = loginItems + agents
-        startupScannedAt = Date()
-    }
-
-    /// Removes a startup item. Plists are unloaded and moved to the Trash, so it is undoable.
-    /// System-wide items trigger the macOS administrator password prompt.
-    func removeStartupItem(_ item: StartupItem) async {
-        if item.scope == "Login Item" {
-            _ = await CommandRunner.run(
-                "/usr/bin/osascript", ["-e", StartupItem.removeLoginItemScript(name: item.label)])
-        } else if item.needsAdmin {
-            guard
-                item.path.hasPrefix("/Library/LaunchAgents/")
-                    || item.path.hasPrefix("/Library/LaunchDaemons/")
-            else {
-                return
-            }
-            let name = (item.path as NSString).lastPathComponent
-            let trash = (NSHomeDirectory() as NSString).appendingPathComponent(
-                ".Trash/\(Int(Date().timeIntervalSince1970))-\(name)")
-            let command = StartupItem.adminRemovalCommand(
-                path: item.path, trashPath: trash,
-                domain: item.scope == "Daemon" ? "system" : "gui/\(getuid())",
-                owner: "\(getuid()):\(getgid())")
-            switch await AdminScript.run(
-                command, prompt: "MacDoctor wants to remove \(item.label).")
-            {
-            case .success:
-                break
-            case .cancelled:
-                status = "Cancelled."
-                return
-            case .failed(let reason):
-                status = item.removalWording.failure(reason)
-                return
-            }
-        } else {
-            // Never touch anything outside the user's own LaunchAgents folder.
-            let folder = (NSHomeDirectory() as NSString).appendingPathComponent(
-                "Library/LaunchAgents/")
-            guard item.path.hasPrefix(folder) else {
-                return
-            }
-            _ = await CommandRunner.run(
-                "/bin/launchctl", ["bootout", "gui/\(getuid())", item.path])
-            do {
-                try FileManager.default.trashItem(
-                    at: URL(fileURLWithPath: item.path), resultingItemURL: nil)
-            } catch {
-                status = item.removalWording.failure(error.localizedDescription)
-                return
-            }
-        }
-        status = item.removalWording.done
-        await scanStartup()
-    }
 
     // MARK: - Checks
 

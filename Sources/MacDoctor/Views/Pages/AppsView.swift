@@ -10,7 +10,7 @@ private enum AppFilter: String, CaseIterable, Identifiable {
 }
 
 struct AppsView: View {
-    let model: SystemModel
+    let store: AppsStore
     @State private var filter: AppFilter = .all
     @State private var selection: AppInfo.ID?
     @State private var sortOrder = [KeyPathComparator(\AppInfo.bytes, order: .reverse)]
@@ -18,11 +18,11 @@ struct AppsView: View {
     private var items: [AppInfo] {
         switch filter {
         case .all:
-            return model.apps.sorted(using: sortOrder)
+            return store.rows.sorted(using: sortOrder)
         case .unused:
-            return model.apps.filter { $0.isUnused() }.sorted(using: sortOrder)
+            return store.rows.filter { $0.isUnused() }.sorted(using: sortOrder)
         case .intel:
-            return model.apps.filter { $0.arch == .intel }.sorted(using: sortOrder)
+            return store.rows.filter { $0.arch == .intel }.sorted(using: sortOrder)
         }
     }
 
@@ -30,21 +30,25 @@ struct AppsView: View {
         RemovalWording(.trash, subject: RemovalWording.subject(name: app.name, count: 1))
     }
 
+    private var totalSize: String {
+        formatBytes(store.rows.reduce(0) { $0 + $1.bytes })
+    }
+
     private var selected: AppInfo? {
-        model.apps.first { $0.id == selection }
+        store.rows.first { $0.id == selection }
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            if model.apps.isEmpty {
+            if store.rows.isEmpty {
                 ScanPromptView(
                     icon: "square.grid.2x2",
-                    title: model.isScanningApps ? "Scanning apps…" : "App analysis",
+                    title: store.isScanning ? "Scanning apps…" : "App analysis",
                     message:
                         "Lists every installed and built-in app with size, source, chip support and last use.",
-                    isScanning: model.isScanningApps,
+                    isScanning: store.isScanning,
                     actionTitle: "Scan Apps",
-                    action: { Task { await model.scanApps() } }
+                    action: { Task { await store.scan() } }
                 )
             } else {
                 Table(items, selection: $selection, sortOrder: $sortOrder) {
@@ -88,14 +92,14 @@ struct AppsView: View {
                 .tableStyle(.inset(alternatesRowBackgrounds: true))
                 .contextMenu(forSelectionType: AppInfo.ID.self) { ids in
                     Button("Show in Finder") { ids.first.map(revealInFinder) }
-                    if let app = model.apps.first(where: { $0.id == ids.first }),
-                        model.canRemove(app)
+                    if let app = store.rows.first(where: { $0.id == ids.first }),
+                        store.canRemove(app)
                     {
                         Divider()
-                        Button(wording(app).button) { Task { await model.moveToTrash(app) } }
-                        if model.moleInstalled {
+                        Button(wording(app).button) { Task { await store.moveToTrash(app) } }
+                        if store.moleInstalled {
                             Button("Uninstall with Mole…") {
-                                Task { await model.uninstallWithMole(app) }
+                                Task { await store.uninstallWithMole(app) }
                             }
                         }
                     }
@@ -103,13 +107,11 @@ struct AppsView: View {
                     if let path = ids.first { revealInFinder(path) }
                 }
                 HStack(spacing: 16) {
-                    Text(
-                        "\(model.apps.count) apps · \(formatBytes(model.apps.reduce(0) { $0 + $1.bytes }))"
-                    )
-                    Text("\(model.apps.filter { $0.isUnused() }.count) unused 90d+")
-                    Text("\(model.apps.filter { $0.arch == .intel }.count) Intel-only")
+                    Text("\(store.rows.count) apps · \(totalSize)")
+                    Text("\(store.rows.filter { $0.isUnused() }.count) unused 90d+")
+                    Text("\(store.rows.filter { $0.arch == .intel }.count) Intel-only")
                     Spacer()
-                    if let message = model.appsMessage {
+                    if let message = store.message {
                         Text(message)
                     }
                     removeButtons
@@ -124,14 +126,14 @@ struct AppsView: View {
             \.pageActions,
             PageActions(
                 scanTitle: "Scan Apps",
-                scan: model.isScanningApps ? nil : { Task { await model.scanApps() } },
+                scan: store.isScanning ? nil : { Task { await store.scan() } },
                 showInFinder: selected.map { app in { revealInFinder(app.path) } },
                 destructiveTitle: selected.map { wording($0).button },
                 destructive: selected.flatMap { app in
-                    model.canRemove(app) ? { Task { await model.moveToTrash(app) } } : nil
+                    store.canRemove(app) ? { Task { await store.moveToTrash(app) } } : nil
                 })
         )
-        .onChange(of: selection) { model.appsMessage = nil }
+        .onChange(of: selection) { store.message = nil }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Show", selection: $filter) {
@@ -143,16 +145,16 @@ struct AppsView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 Button {
-                    Task { await model.scanApps() }
+                    Task { await store.scan() }
                 } label: {
-                    if model.isScanningApps {
+                    if store.isScanning {
                         ProgressView().controlSize(.small)
                     } else {
                         Label("Scan", systemImage: "arrow.clockwise")
                             .labelStyle(.titleAndIcon)
                     }
                 }
-                .disabled(model.isScanningApps)
+                .disabled(store.isScanning)
             }
         }
     }
@@ -160,19 +162,19 @@ struct AppsView: View {
     /// Acts on the selected app. Built-in apps are protected, so their buttons stay disabled.
     private var removeButtons: some View {
         HStack(spacing: 8) {
-            if model.moleInstalled {
+            if store.moleInstalled {
                 Button("Uninstall with Mole…") {
-                    if let app = selected { Task { await model.uninstallWithMole(app) } }
+                    if let app = selected { Task { await store.uninstallWithMole(app) } }
                 }
-                .disabled(selected.map { !model.canRemove($0) } ?? true)
+                .disabled(selected.map { !store.canRemove($0) } ?? true)
                 .help("Opens Mole in Terminal. It also removes the app's leftover files.")
             }
             Button(selected.map { wording($0).button } ?? "Move to Trash…") {
-                if let app = selected { Task { await model.moveToTrash(app) } }
+                if let app = selected { Task { await store.moveToTrash(app) } }
             }
             .buttonStyle(.glassProminent)
             .tint(.red)
-            .disabled(selected.map { !model.canRemove($0) } ?? true)
+            .disabled(selected.map { !store.canRemove($0) } ?? true)
             .help("Select an app to move it to the Trash. Built-in apps cannot be removed.")
         }
         .controlSize(.regular)

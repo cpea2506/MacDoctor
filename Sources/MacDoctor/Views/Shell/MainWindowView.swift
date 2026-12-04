@@ -35,7 +35,7 @@ struct MainWindowView: View {
         case .screen(.clean):
             CleanView(model: model)
         case .screen(.apps):
-            AppsView(model: model)
+            AppsView(store: model.apps)
         case .screen(.leftovers):
             LeftoversView(store: model.leftovers)
         case .screen(.wifi):
@@ -49,7 +49,7 @@ struct MainWindowView: View {
         case .screen(.systemLeftovers):
             SystemLeftoversView(store: model.systemLeftovers)
         case .screen(.startup):
-            StartupView(model: model)
+            StartupView(store: model.startup)
         case .screen(.doctors):
             ChecksOverviewView(model: model, open: { selection = .check($0) })
         case .permission(let service):
