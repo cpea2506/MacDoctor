@@ -74,6 +74,7 @@ private struct CheckSidebarRow: View {
                 Spacer()
                 if let result {
                     Circle().fill(result.status.color).frame(width: 8, height: 8)
+                        .accessibilityLabel(result.status.label)
                 }
             }
         } icon: {
