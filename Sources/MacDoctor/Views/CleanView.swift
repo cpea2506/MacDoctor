@@ -2,6 +2,10 @@ import MacDoctorCore
 import SwiftUI
 
 struct CleanView: View {
+    /// What a clean can touch. One sentence, reused by the prompt, the scan and the confirmation.
+    static let scope =
+        "logs, Discord and Slack caches (logins kept), Xcode build caches while Xcode is closed, and the aerial wallpaper cache."
+
     let model: SystemModel
     @State private var showConfirm = false
     @State private var selection: CleanTarget.ID?
@@ -80,7 +84,7 @@ struct CleanView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(
-                "Logs, Discord and Slack caches (logins kept), and the aerial wallpaper cache. Apps rebuild them as needed."
+                "This deletes \(CleanView.scope) Apps rebuild them as needed."
             )
         }
     }
@@ -90,7 +94,7 @@ struct CleanView: View {
             ScanPromptView(
                 icon: "trash",
                 title: "Scanning…",
-                message: "Measuring logs, app caches, and the aerial wallpaper cache.",
+                message: "Measuring \(CleanView.scope)",
                 isScanning: true,
                 actionTitle: "Scan Now",
                 action: {}
@@ -100,7 +104,7 @@ struct CleanView: View {
                 icon: "trash",
                 title: "No scan yet",
                 message:
-                    "Finds logs, Discord and Slack caches (logins kept), and the aerial wallpaper cache.",
+                    "Finds \(CleanView.scope)",
                 isScanning: false,
                 actionTitle: "Scan Now",
                 action: { Task { await model.scanClean() } }
