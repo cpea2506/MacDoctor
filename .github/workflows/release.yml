@@ -1,0 +1,58 @@
+name: Release
+
+# Push a tag such as v1.0.0 to build the app and publish it on the Releases page.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: |
+          xcodebuild test \
+            -project MacDoctor.xcodeproj \
+            -scheme MacDoctor \
+            -destination 'platform=macOS' \
+            -derivedDataPath build
+
+      - name: Build
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          xcodebuild build \
+            -project MacDoctor.xcodeproj \
+            -scheme MacDoctor \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+
+      - name: Package
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          APP="build/Build/Products/Release/MacDoctor.app"
+          codesign --verify --deep --strict "$APP"
+          mkdir dist
+          ditto -c -k --keepParent "$APP" "dist/MacDoctor-$TAG.zip"
+          (cd dist && shasum -a 256 "MacDoctor-$TAG.zip" > "MacDoctor-$TAG.zip.sha256")
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --title "MacDoctor $TAG" \
+            --generate-notes \
+            --notes "Not notarized: on first launch choose Open Anyway in System Settings → Privacy & Security. See the README for details and the checksum."
