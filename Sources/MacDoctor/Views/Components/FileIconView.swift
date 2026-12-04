@@ -11,6 +11,8 @@ struct FileIconView: View {
             .resizable()
             .interpolation(.high)
             .frame(width: size, height: size)
+            // The name beside it says what the item is. The icon is decoration.
+            .accessibilityHidden(true)
     }
 }
 

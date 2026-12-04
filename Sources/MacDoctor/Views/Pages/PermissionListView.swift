@@ -94,6 +94,7 @@ struct PermissionListView: View {
                         Image(systemName: "questionmark.app.dashed")
                             .frame(width: 16, height: 16)
                             .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
                     }
                     Text(name(of: row)).lineLimit(1)
                 }
