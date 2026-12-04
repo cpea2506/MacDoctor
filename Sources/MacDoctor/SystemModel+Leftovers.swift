@@ -8,19 +8,7 @@ extension SystemModel {
         leftoversMessage = nil
         defer { isScanningLeftovers = false }
 
-        let library = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
-            "Library")
-        var candidates: [(path: String, id: String, kind: String)] = []
-        for location in LeftoverScanner.locations {
-            let folder = library.appendingPathComponent(location.folder)
-            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-            for name in names {
-                if let id = LeftoverScanner.bundleID(fromItemName: name, stripping: location.suffix)
-                {
-                    candidates.append((folder.appendingPathComponent(name).path, id, location.kind))
-                }
-            }
-        }
+        let candidates = await Task.detached { Self.leftoverCandidates() }.value
 
         // An app that is running is plainly still here, whatever the lookups say.
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
@@ -41,6 +29,26 @@ extension SystemModel {
         }
         leftovers = items.sorted { $0.bytes > $1.bytes }
         leftoversScannedAt = Date()
+    }
+
+    /// Items in ~/Library named after a bundle identifier. Blocking, so it runs off the main thread.
+    nonisolated private static func leftoverCandidates() -> [(
+        path: String, id: String, kind: String
+    )] {
+        let library = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
+            "Library")
+        var candidates: [(path: String, id: String, kind: String)] = []
+        for location in LeftoverScanner.locations {
+            let folder = library.appendingPathComponent(location.folder)
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+            for name in names {
+                if let id = LeftoverScanner.bundleID(fromItemName: name, stripping: location.suffix)
+                {
+                    candidates.append((folder.appendingPathComponent(name).path, id, location.kind))
+                }
+            }
+        }
+        return candidates
     }
 
     /// Moves the chosen leftovers to the Trash, which can be undone.

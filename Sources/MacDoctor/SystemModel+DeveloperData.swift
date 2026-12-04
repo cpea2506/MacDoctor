@@ -4,50 +4,39 @@ import MacDoctorCore
 /// Old Xcode and device data, for you to review. Device support and archives go to the Trash,
 /// unavailable simulators are deleted through simctl, and iPhone backups are only listed.
 extension SystemModel {
+    /// What a walk of the developer folders found, before any size is measured.
+    private struct DeveloperGather: Sendable {
+        var xcode: [(url: URL, kind: DeveloperDataKind, modified: Date?)] = []
+        var builds: [BuildFolder] = []
+        var backups: [(url: URL, name: String, date: Date?)] = []
+    }
+
     func scanDeveloperData() async {
         isScanningDeveloper = true
         defer { isScanningDeveloper = false }
 
-        let fileManager = FileManager.default
-        let home = fileManager.homeDirectoryForCurrentUser
+        // The folder walk is blocking, and ~/Developer can be large: keep it off the main thread.
+        let gathered = await Task.detached { Self.gatherDeveloperData() }.value
         var items: [DeveloperItem] = []
-
-        let xcodeRoot = home.appendingPathComponent("Library/Developer/Xcode")
-        for (url, kind) in DeveloperData.xcodeItems(xcodeRoot: xcodeRoot) {
-            let modified =
-                (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
-                .contentModificationDate
+        for entry in gathered.xcode {
             items.append(
                 DeveloperItem(
-                    path: url.path, kind: kind, bytes: await FileSize.of(url),
-                    modified: modified, detail: url.deletingLastPathComponent().lastPathComponent))
+                    path: entry.url.path, kind: entry.kind, bytes: await FileSize.of(entry.url),
+                    modified: entry.modified,
+                    detail: entry.url.deletingLastPathComponent().lastPathComponent))
         }
-
-        // Dependency and build folders of projects nobody has touched for 60 days.
-        for name in ["Developer", "Projects", "Code", "dev", "src", "Sites"] {
-            let root = home.appendingPathComponent(name)
-            for folder in ProjectArtifacts.find(in: root) {
-                items.append(
-                    DeveloperItem(
-                        path: folder.url.path, kind: .buildFolders,
-                        bytes: await FileSize.of(folder.url), modified: folder.lastActivity,
-                        detail: "\(folder.label) in \(folder.project.lastPathComponent)"))
-            }
-        }
-
-        let backups = home.appendingPathComponent("Library/Application Support/MobileSync/Backup")
-        let backupFolders =
-            (try? fileManager.contentsOfDirectory(
-                at: backups, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
-        for url in backupFolders {
-            let plist =
-                NSDictionary(contentsOf: url.appendingPathComponent("Info.plist"))
-                as? [String: Any] ?? [:]
-            let detail = DeveloperData.backupDetail(infoPlist: plist)
+        for folder in gathered.builds {
             items.append(
                 DeveloperItem(
-                    path: url.path, kind: .backups, bytes: await FileSize.of(url),
-                    modified: detail.date, detail: detail.name))
+                    path: folder.url.path, kind: .buildFolders,
+                    bytes: await FileSize.of(folder.url), modified: folder.lastActivity,
+                    detail: "\(folder.label) in \(folder.project.lastPathComponent)"))
+        }
+        for backup in gathered.backups {
+            items.append(
+                DeveloperItem(
+                    path: backup.url.path, kind: .backups, bytes: await FileSize.of(backup.url),
+                    modified: backup.date, detail: backup.name))
         }
 
         // xcrun without developer tools would pop up an install dialog, so ask xcode-select first.
@@ -62,6 +51,38 @@ extension SystemModel {
 
         developerItems = items.sorted { $0.bytes > $1.bytes }
         developerScannedAt = Date()
+    }
+
+    nonisolated private static func gatherDeveloperData() -> DeveloperGather {
+        let fileManager = FileManager.default
+        let home = fileManager.homeDirectoryForCurrentUser
+        var gathered = DeveloperGather()
+
+        let xcodeRoot = home.appendingPathComponent("Library/Developer/Xcode")
+        for (url, kind) in DeveloperData.xcodeItems(xcodeRoot: xcodeRoot) {
+            let modified =
+                (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
+                .contentModificationDate
+            gathered.xcode.append((url, kind, modified))
+        }
+
+        // Dependency and build folders of projects nobody has touched for 60 days.
+        for name in ["Developer", "Projects", "Code", "dev", "src", "Sites"] {
+            gathered.builds += ProjectArtifacts.find(in: home.appendingPathComponent(name))
+        }
+
+        let backups = home.appendingPathComponent("Library/Application Support/MobileSync/Backup")
+        let backupFolders =
+            (try? fileManager.contentsOfDirectory(
+                at: backups, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
+        for url in backupFolders {
+            let plist =
+                NSDictionary(contentsOf: url.appendingPathComponent("Info.plist"))
+                as? [String: Any] ?? [:]
+            let detail = DeveloperData.backupDetail(infoPlist: plist)
+            gathered.backups.append((url, detail.name, detail.date))
+        }
+        return gathered
     }
 
     /// Moves the chosen device support and archive folders to the Trash, which can be undone.
