@@ -85,8 +85,8 @@ struct AppsView: View {
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 6)
+                .padding(.horizontal, WindowLayout.pageInset)
+                .padding(.vertical, WindowLayout.barInset)
                 .background(.bar)
             }
         }

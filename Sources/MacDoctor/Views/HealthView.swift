@@ -54,7 +54,7 @@ struct HealthView: View {
 
     private var verdictStrip: some View {
         let health = model.health
-        return HStack(spacing: 16) {
+        return HStack(spacing: 18) {
             Image(
                 systemName: health.verdict == .ok
                     ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
@@ -81,19 +81,19 @@ struct HealthView: View {
                     .accessibilityLabel("Page-in rate trend")
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 18)
         .background(
             health.verdict.color.opacity(0.10),
             in: RoundedRectangle(cornerRadius: 16, style: .continuous)
         )
-        .padding(.horizontal, 20)
-        .padding(.top, 16)
+        .padding(.horizontal, WindowLayout.pageInset)
+        .padding(.top, 20)
     }
 
     private var metricsStrip: some View {
         let health = model.health
-        return HStack(alignment: .top, spacing: 12) {
+        return HStack(alignment: .top, spacing: 20) {
             metric("Load", health.loadAverage, icon: "gauge.with.needle")
             metric("Free RAM", "\(health.freeMB) MB", icon: "memorychip")
             metric("Compressor", "\(health.compressorMB) MB", icon: "archivebox")
@@ -104,13 +104,13 @@ struct HealthView: View {
             metric("Cores", "\(health.cpuCount)", icon: "cpu")
             metric("Page-ins", "\(health.pageInsPerSec)/s", icon: "bolt.fill")
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 14)
-        .padding(.bottom, 14)
+        .padding(.horizontal, WindowLayout.pageInset)
+        .padding(.top, 20)
+        .padding(.bottom, 20)
     }
 
     private func metric(_ title: String, _ value: String, icon: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
@@ -191,8 +191,8 @@ struct HealthView: View {
         .font(.caption)
         .monospacedDigit()
         .foregroundStyle(.secondary)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 6)
+        .padding(.horizontal, WindowLayout.pageInset)
+        .padding(.vertical, WindowLayout.barInset)
         .background(.bar)
     }
 }

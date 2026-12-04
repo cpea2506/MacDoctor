@@ -16,7 +16,7 @@ struct MainWindowView: View {
         case .screen(.startup):
             StartupView(model: model)
         case .screen(.doctors):
-            ChecksOverviewView(model: model)
+            ChecksOverviewView(model: model, open: { selection = .check($0) })
         case .check(let id):
             if let check = DoctorChecks.all.first(where: { $0.id == id }) {
                 CheckDetailView(model: model, check: check)
@@ -36,8 +36,8 @@ struct MainWindowView: View {
             VStack(spacing: 0) {
                 if !model.hasFullDiskAccess {
                     FullAccessBanner(model: model)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
+                        .padding(.horizontal, WindowLayout.pageInset)
+                        .padding(.vertical, 12)
                 }
                 detailContent
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
