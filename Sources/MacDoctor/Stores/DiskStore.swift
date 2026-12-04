@@ -1,0 +1,102 @@
+import AppKit
+import MacDoctorCore
+import Observation
+
+/// Space on the startup disk: the volume reading behind the storage banner, and the Disk page's
+/// scans of big files, folders and deep folders.
+@Observable
+@MainActor
+final class DiskStore {
+    var report: DiskReport?
+    var scannedAt: Date?
+    var isScanning = false
+    /// Space on the startup disk. Refreshed every half minute and on re-focus: a cheap volume read.
+    var storage: StorageInfo?
+    /// Folders found by the deep analysis, largest first.
+    var deepFolders: [DiskItem] = []
+    var deepScannedAt: Date?
+    var isDeepScanning = false
+
+    func scan() async {
+        isScanning = true
+        defer { isScanning = false }
+
+        let home = NSHomeDirectory()
+
+        async let dfOut = CommandRunner.run("/bin/df", ["-k", "/System/Volumes/Data"])
+        async let homeOut = CommandRunner.run("/usr/bin/du", ["-k", "-d1", home])
+        async let filesOut = CommandRunner.run(
+            "/usr/bin/find",
+            [home, "-xdev", "-type", "f", "-size", "+1G", "-exec", "du", "-k", "{}", "+"]
+        )
+
+        var fresh = DiskReport()
+        SystemParsers.parseVolume(await dfOut, into: &fresh)
+        fresh.homeFolders = SystemParsers.diskItems(from: await homeOut)
+        fresh.bigFiles = SystemParsers.diskItems(from: await filesOut)
+
+        report = fresh
+        scannedAt = Date()
+    }
+
+    /// What is directly inside one folder, largest first. Used to drill down from the Disk list.
+    func listFolder(_ path: String) async -> [DiskItem] {
+        let output = await CommandRunner.run("/usr/bin/du", ["-kx", "-d1", path], timeout: 120)
+        return SystemParsers.children(of: path, from: output)
+    }
+
+    /// Deeper pass: nested folders under home and inside Library, where space actually hides.
+    func deepAnalyze() async {
+        isDeepScanning = true
+        defer { isDeepScanning = false }
+
+        let home = NSHomeDirectory()
+        let library = (home as NSString).appendingPathComponent("Library")
+
+        async let homeOut = CommandRunner.run("/usr/bin/du", ["-kx", "-d", "2", home])
+        async let libraryOut = CommandRunner.run("/usr/bin/du", ["-kx", "-d", "3", library])
+
+        var byPath: [String: DiskItem] = [:]
+        let homeItems = SystemParsers.deepItems(from: await homeOut, root: home)
+        let libraryItems = SystemParsers.deepItems(from: await libraryOut, root: library)
+        for item in homeItems + libraryItems {
+            byPath[item.path] = item
+        }
+
+        deepFolders = byPath.values
+            .sorted { $0.bytes > $1.bytes }
+            .prefix(300)
+            .map { $0 }
+        deepScannedAt = Date()
+    }
+
+    func refreshStorage() {
+        storage = Self.readStorage()
+    }
+
+    /// Share of the startup disk that is free, from two cheap volume reads (no process is spawned).
+    static func diskFreeFraction() -> Double? {
+        readStorage()?.freeFraction
+    }
+
+    static func readStorage() -> StorageInfo? {
+        let home = URL(fileURLWithPath: NSHomeDirectory())
+        let values = try? home.resourceValues(forKeys: [
+            .volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey,
+        ])
+        guard let free = values?.volumeAvailableCapacityForImportantUsage,
+            let total = values?.volumeTotalCapacity, total > 0
+        else {
+            return nil
+        }
+        return StorageInfo(totalBytes: Int64(total), freeBytes: free)
+    }
+
+    static func availableBytes() -> Int64 {
+        let home = URL(fileURLWithPath: NSHomeDirectory())
+        let values = try? home.resourceValues(forKeys: [
+            .volumeAvailableCapacityForImportantUsageKey
+        ])
+        return values?.volumeAvailableCapacityForImportantUsage ?? 0
+    }
+}

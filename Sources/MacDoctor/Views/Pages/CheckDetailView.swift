@@ -4,11 +4,11 @@ import SwiftUI
 
 /// One page per doctor check: verdict first, then what to do about it, then the evidence.
 struct CheckDetailView: View {
-    let model: SystemModel
+    let store: ChecksStore
     let check: DoctorCheck
 
-    private var result: CheckResult? { model.checks.first { $0.id == check.id } }
-    private var isRunning: Bool { model.runningChecks.contains(check.id) || model.isChecking }
+    private var result: CheckResult? { store.results.first { $0.id == check.id } }
+    private var isRunning: Bool { store.running.contains(check.id) || store.isChecking }
 
     var body: some View {
         Group {
@@ -32,7 +32,7 @@ struct CheckDetailView: View {
                 ScanPromptView(
                     icon: check.icon, title: check.title, message: check.about,
                     isScanning: isRunning || !check.isSlow, actionTitle: "Run Check",
-                    action: { Task { await model.runCheck(check) } })
+                    action: { Task { await store.run(check) } })
             }
         }
         .navigationTitle(check.title)
@@ -40,19 +40,19 @@ struct CheckDetailView: View {
             \.pageActions,
             PageActions(
                 scanTitle: "Run Check",
-                scan: check.isSlow && !isRunning ? { Task { await model.runCheck(check) } } : nil)
+                scan: check.isSlow && !isRunning ? { Task { await store.run(check) } } : nil)
         )
         // Quick checks refresh on open. A slow one runs once, then waits for the button.
         .task(id: check.id) {
             if !check.isSlow || result == nil {
-                await model.runCheck(check)
+                await store.run(check)
             }
         }
         .toolbar {
             if check.isSlow {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        Task { await model.runCheck(check) }
+                        Task { await store.run(check) }
                     } label: {
                         if isRunning {
                             ProgressView().controlSize(.small)

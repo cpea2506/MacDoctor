@@ -47,7 +47,7 @@ struct SidebarView: View {
                 Section(group) {
                     ForEach(DoctorChecks.all.filter { $0.section == group }, id: \.id) { check in
                         CheckSidebarRow(
-                            check: check, result: model.checks.first { $0.id == check.id }
+                            check: check, result: model.checks.results.first { $0.id == check.id }
                         )
                         .tag(SidebarItem.check(check.id))
                     }

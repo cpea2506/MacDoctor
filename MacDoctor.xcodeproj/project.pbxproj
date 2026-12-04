@@ -51,6 +51,7 @@
 		7507FF879BE34D0DB45A2A0C /* SystemLeftoversView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DFA82EE472CF1A9B612B34A /* SystemLeftoversView.swift */; };
 		7634C464D607F9A3416F6D76 /* DeveloperDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC67267D23DAAEBFFC606FC8 /* DeveloperDataView.swift */; };
 		7700F8A7DB8F1F2D4343D25E /* HealthMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45AE6F0DA5D1C9E9FAB1E418 /* HealthMonitor.swift */; };
+		77CC6B1D2C37B5E1C9B2695B /* DiskStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 339BCFDAE258AC80D63E74B2 /* DiskStore.swift */; };
 		791A5D2FEEA345D0D6F40ED6 /* FileIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A6C32E7AC241936ECC8B723 /* FileIconView.swift */; };
 		798416AF33893914AAF65E38 /* InstalledApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2779E63774AB0EDBD07CCED9 /* InstalledApps.swift */; };
 		7F8775DAFC4764F50F19AF49 /* DownloadsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 716768F847CEA9E57505CD38 /* DownloadsStore.swift */; };
@@ -65,6 +66,7 @@
 		8F619659B9F9585EBD92CA2A /* StatusColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1627CDD5CB965D6E387FE642 /* StatusColors.swift */; };
 		91C07F9CEB62E5C8E5ADF4B0 /* ProcessNotesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B91D37E55FAD214C1C0DD6E /* ProcessNotesTests.swift */; };
 		94D5AD7202E3BAA47521FD02 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B841F72107899332D03A707A /* SettingsView.swift */; };
+		96A03FD8020D262221FA0C3E /* CleanStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28792C21850AF0E9686A619F /* CleanStore.swift */; };
 		9B5A4812651C2A2B929312CB /* PermissionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D32304EB563F6F67867A7E70 /* PermissionsTests.swift */; };
 		9CC0F58E74F78A0A63AB46B5 /* MenuBarSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70373611EFDF5173014F4728 /* MenuBarSummary.swift */; };
 		9EDE37727BE3AF5292E6B668 /* LeftoversTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 832C019CDEADEDCE2172A544 /* LeftoversTests.swift */; };
@@ -93,6 +95,7 @@
 		DCCBD4CBD82B3BFA205D9CA2 /* NetworkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4B6A822A08F9BDD8F4F3D5C /* NetworkStore.swift */; };
 		DF768DA980D1D71B290E2D96 /* PageActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07E937D696ABC8AAD11A78D /* PageActions.swift */; };
 		E4A45C088F805E8741FDD4DE /* CheckDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 908E9086A3D72DC42A80DC8D /* CheckDetailView.swift */; };
+		E71BACBD64BAF49EAA28DF85 /* ChecksStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40C2EDE353AD41AC0C7078FD /* ChecksStore.swift */; };
 		E7680598789C9E2CC04C3513 /* DeveloperDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9683B93F8E8F538FC0CEFCF /* DeveloperDataTests.swift */; };
 		EAE16E63870EC7B78AB86382 /* AppsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C6DD1AAAA9092D6801079E /* AppsView.swift */; };
 		EE28CA62517FBFA0426A3EB3 /* MacDoctorCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D92C0891A71DC37AAE3798C /* MacDoctorCore.framework */; };
@@ -159,13 +162,16 @@
 		22B7BE385AB9DA07B90AAA3B /* MenuBarHeavyProcessRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarHeavyProcessRow.swift; sourceTree = "<group>"; };
 		27109E04E9C5B2FDA8F773A0 /* StartupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupView.swift; sourceTree = "<group>"; };
 		2779E63774AB0EDBD07CCED9 /* InstalledApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstalledApps.swift; sourceTree = "<group>"; };
+		28792C21850AF0E9686A619F /* CleanStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanStore.swift; sourceTree = "<group>"; };
 		31C8C73D70CEBCE3F9147C20 /* MacDoctor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacDoctor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		339BCFDAE258AC80D63E74B2 /* DiskStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskStore.swift; sourceTree = "<group>"; };
 		35EA736220E47B51B3140FF7 /* DeveloperStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeveloperStore.swift; sourceTree = "<group>"; };
 		3974F53B3EF6A9945CA95AD6 /* ScanPromptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanPromptView.swift; sourceTree = "<group>"; };
 		3A6D2866952699971630DCD2 /* MacDoctorCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacDoctorCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3E675211B75BFF8867603C7D /* NetworkServicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkServicesView.swift; sourceTree = "<group>"; };
 		3ECFE7F866CA5C7586BEE55A /* SystemLeftoversTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemLeftoversTests.swift; sourceTree = "<group>"; };
 		401E22516F5E3EAAF473E61C /* RemovalWording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemovalWording.swift; sourceTree = "<group>"; };
+		40C2EDE353AD41AC0C7078FD /* ChecksStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecksStore.swift; sourceTree = "<group>"; };
 		4455CF767167EECA400E1F03 /* ProjectArtifactsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectArtifactsTests.swift; sourceTree = "<group>"; };
 		45AE6F0DA5D1C9E9FAB1E418 /* HealthMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthMonitor.swift; sourceTree = "<group>"; };
 		48B860B471DC570AE06AF0B4 /* DoctorChecksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoctorChecksTests.swift; sourceTree = "<group>"; };
@@ -415,7 +421,10 @@
 			isa = PBXGroup;
 			children = (
 				BAC54344532D2C3ACA03A8AA /* AppsStore.swift */,
+				40C2EDE353AD41AC0C7078FD /* ChecksStore.swift */,
+				28792C21850AF0E9686A619F /* CleanStore.swift */,
 				35EA736220E47B51B3140FF7 /* DeveloperStore.swift */,
+				339BCFDAE258AC80D63E74B2 /* DiskStore.swift */,
 				716768F847CEA9E57505CD38 /* DownloadsStore.swift */,
 				BD79BC0A652CE46448C49604 /* LeftoversStore.swift */,
 				B4B6A822A08F9BDD8F4F3D5C /* NetworkStore.swift */,
@@ -558,9 +567,12 @@
 				677E8C6882CC1E116441FA84 /* CheckAttentionRow.swift in Sources */,
 				E4A45C088F805E8741FDD4DE /* CheckDetailView.swift in Sources */,
 				A30CDD62FE520AD09AC2C81D /* ChecksOverviewView.swift in Sources */,
+				E71BACBD64BAF49EAA28DF85 /* ChecksStore.swift in Sources */,
+				96A03FD8020D262221FA0C3E /* CleanStore.swift in Sources */,
 				52C5C423E490365A6629DB92 /* CleanView.swift in Sources */,
 				7634C464D607F9A3416F6D76 /* DeveloperDataView.swift in Sources */,
 				19202D0A5840DBFB9494840D /* DeveloperStore.swift in Sources */,
+				77CC6B1D2C37B5E1C9B2695B /* DiskStore.swift in Sources */,
 				D765898C95D277790129AA0E /* DiskView.swift in Sources */,
 				7F8775DAFC4764F50F19AF49 /* DownloadsStore.swift in Sources */,
 				ADD8FC0F220DDF28B1E2084C /* DownloadsView.swift in Sources */,

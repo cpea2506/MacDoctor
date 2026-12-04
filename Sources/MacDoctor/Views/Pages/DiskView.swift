@@ -13,7 +13,7 @@ private enum DiskFilter: String, CaseIterable, Identifiable {
 }
 
 struct DiskView: View {
-    let model: SystemModel
+    let store: DiskStore
     @State private var filter: DiskFilter = .files
     @State private var selection: DiskItem.ID?
     /// Folders opened by double-clicking, outermost first. Empty means the scan list itself.
@@ -22,17 +22,17 @@ struct DiskView: View {
     @State private var isLoadingFolder = false
 
     private var isScanning: Bool {
-        filter == .deep ? model.isDeepScanning : model.isScanningDisk
+        filter == .deep ? store.isDeepScanning : store.isScanning
     }
 
     private var tableItems: [DiskItem] {
         switch filter {
         case .files:
-            return model.disk?.bigFiles ?? []
+            return store.report?.bigFiles ?? []
         case .folders:
-            return model.disk?.homeFolders ?? []
+            return store.report?.homeFolders ?? []
         case .deep:
-            return model.deepFolders
+            return store.deepFolders
         }
     }
 
@@ -41,7 +41,7 @@ struct DiskView: View {
     }
 
     private var showsTable: Bool {
-        !trail.isEmpty || (filter == .deep ? !model.deepFolders.isEmpty : model.disk != nil)
+        !trail.isEmpty || (filter == .deep ? !store.deepFolders.isEmpty : store.report != nil)
     }
 
     var body: some View {
@@ -70,7 +70,7 @@ struct DiskView: View {
                 showInFinder: selection.map { id in { reveal([id]) } })
         )
         .onChange(of: filter) { trail = [] }
-        .onChange(of: model.diskScannedAt) { trail = [] }
+        .onChange(of: store.scannedAt) { trail = [] }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Show", selection: $filter) {
@@ -157,9 +157,9 @@ struct DiskView: View {
 
     private func scan() async {
         if filter == .deep {
-            await model.deepAnalyze()
+            await store.deepAnalyze()
         } else {
-            await model.refreshDisk()
+            await store.scan()
         }
     }
 
@@ -196,7 +196,7 @@ struct DiskView: View {
         }
         isLoadingFolder = true
         children = []
-        let items = await model.listFolder(path)
+        let items = await store.listFolder(path)
         // Ignore the answer if the person has already moved on to another folder.
         if trail.last == path {
             children = items
@@ -248,7 +248,7 @@ struct DiskView: View {
         case .deep:
             label = "deep folders"
         }
-        let scanned = filter == .deep ? model.deepScannedAt : model.diskScannedAt
+        let scanned = filter == .deep ? store.deepScannedAt : store.scannedAt
         return HStack(spacing: 16) {
             Text(trail.isEmpty ? "\(tableItems.count) \(label)" : "\(children.count) items inside")
             Text(
