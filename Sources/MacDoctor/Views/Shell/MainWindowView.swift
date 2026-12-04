@@ -59,7 +59,7 @@ struct MainWindowView: View {
                 CheckDetailView(store: model.checks, check: check)
             }
         default:
-            HealthView(model: model)
+            HealthView(store: model.health)
         }
     }
 

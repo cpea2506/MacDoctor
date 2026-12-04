@@ -27,7 +27,7 @@ struct MacDoctorApp: App {
         NSApplication.shared.setActivationPolicy(.regular)
         NSApplication.shared.activate()
         let model = SystemModel()
-        model.startMonitoring()
+        model.health.startMonitoring()
         Task { await model.privacy.load() }
         _model = State(initialValue: model)
     }
@@ -45,13 +45,13 @@ struct MacDoctorApp: App {
         MenuBarExtra(isInserted: $showInMenuBar) {
             MenuBarView(model: model)
         } label: {
-            Image(systemName: model.health.verdict.menuBarSymbol)
+            Image(systemName: model.health.snapshot.verdict.menuBarSymbol)
                 .accessibilityLabel("MacDoctor")
         }
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView(model: model)
+            SettingsView(store: model.health)
         }
     }
 }

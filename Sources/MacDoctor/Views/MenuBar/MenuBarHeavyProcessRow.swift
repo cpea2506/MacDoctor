@@ -3,7 +3,7 @@ import SwiftUI
 
 /// A busy process with its "is this normal?" note and, when safe, a Quit button.
 struct MenuBarHeavyProcessRow: View {
-    let model: SystemModel
+    let store: HealthStore
     let sample: ProcessSample
 
     var body: some View {
@@ -22,12 +22,12 @@ struct MenuBarHeavyProcessRow: View {
                 }
             }
             Spacer()
-            if model.canQuit(sample) {
-                if model.quitRequested.contains(sample.id) {
-                    Button("Force Quit") { model.forceQuit(sample) }
+            if store.canQuit(sample) {
+                if store.quitRequested.contains(sample.id) {
+                    Button("Force Quit") { store.forceQuit(sample) }
                         .help("The app was asked to quit and is still running.")
                 } else {
-                    Button("Quit") { model.quit(sample) }
+                    Button("Quit") { store.quit(sample) }
                 }
             }
         }

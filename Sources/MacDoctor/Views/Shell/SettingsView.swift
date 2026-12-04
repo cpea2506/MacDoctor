@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The standard Settings window (⌘,).
 struct SettingsView: View {
-    @Bindable var model: SystemModel
+    @Bindable var store: HealthStore
     @AppStorage("showInMenuBar") private var showInMenuBar = true
     @AppStorage("nudges") private var nudges = false
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -26,7 +26,7 @@ struct SettingsView: View {
                     }
             }
             Section("Monitoring") {
-                Picker("Refresh every", selection: $model.refreshInterval) {
+                Picker("Refresh every", selection: $store.refreshInterval) {
                     ForEach([1.0, 2.0, 3.0, 5.0], id: \.self) { Text("\(Int($0)) seconds").tag($0) }
                 }
                 Toggle("Tell me when my Mac is struggling", isOn: $nudges)
