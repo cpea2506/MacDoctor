@@ -1,13 +1,15 @@
 name: MacDoctor
 options:
-  xcodeVersion: "2730"
+  xcodeVersion: "2600"
   bundleIdPrefix: com.cpea2506
   deploymentTarget:
     macOS: "26.0"
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    DEVELOPMENT_TEAM: R5YS792LYS
+    # Ad-hoc signing, so a plain clone builds and runs. See CONTRIBUTING.md.
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
     DEAD_CODE_STRIPPING: YES
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     STRING_CATALOG_GENERATE_SYMBOLS: YES
@@ -31,7 +33,6 @@ targets:
         # Not sandboxed: the app runs system tools and scans the whole disk.
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: YES
-        CODE_SIGN_STYLE: Automatic
   MacDoctorCore:
     type: framework
     platform: macOS
