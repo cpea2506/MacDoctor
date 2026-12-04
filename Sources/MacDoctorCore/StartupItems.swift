@@ -42,6 +42,36 @@ public struct StartupItem: Identifiable, Sendable {
         return StartupItem(label: label, scope: scope, path: path, program: program, status: status)
     }
 
+    /// System-wide agents and daemons live in /Library and need an administrator password to remove.
+    public var needsAdmin: Bool {
+        scope == "Global Agent" || scope == "Daemon"
+    }
+
+    /// AppleScript that unloads a /Library plist and moves it to the Trash with the admin password prompt.
+    /// `domain` is the launchd domain ("system" for daemons, "gui/<uid>" for global agents).
+    public static func adminRemovalScript(
+        label: String, path: String, trashPath: String, domain: String, owner: String
+    ) -> String {
+        func quoted(_ text: String) -> String {
+            "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        }
+        func applescript(_ text: String) -> String {
+            text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        }
+        let shell =
+            "/bin/launchctl bootout \(domain) \(quoted(path)); /bin/mv \(quoted(path)) \(quoted(trashPath)); "
+            + "/usr/sbin/chown \(owner) \(quoted(trashPath))"
+        return
+            "do shell script \"\(applescript(shell))\" with prompt \"\(applescript("MacDoctor wants to remove \(label)."))\" "
+            + "with administrator privileges"
+    }
+
+    /// AppleScript that deletes one login item. Quotes and backslashes in the name are escaped.
+    public static func removeLoginItemScript(name: String) -> String {
+        let escaped = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        return "tell application \"System Events\" to delete login item \"\(escaped)\""
+    }
+
     /// Parses the osascript reply "Dropbox, Rectangle" into login items. Error text gives none.
     public static func loginItems(fromOsascript text: String) -> [StartupItem] {
         guard !text.contains("error") else { return [] }

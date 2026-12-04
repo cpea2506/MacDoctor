@@ -681,6 +681,12 @@ struct AppsView: View {
 
 struct StartupView: View {
     let doctor: Doctor
+    @State private var selection: StartupItem.ID?
+    @State private var pendingRemoval: StartupItem?
+
+    private var selected: StartupItem? {
+        doctor.startup.first { $0.id == selection }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -694,7 +700,7 @@ struct StartupView: View {
                     action: { Task { await doctor.scanStartup() } }
                 )
             } else {
-                Table(doctor.startup) {
+                Table(doctor.startup, selection: $selection) {
                     TableColumn("Item") { item in
                         VStack(alignment: .leading) {
                             Text(item.label).lineLimit(1)
@@ -710,11 +716,22 @@ struct StartupView: View {
                     .width(120)
                 }
                 .tableStyle(.inset(alternatesRowBackgrounds: true))
+                .contextMenu(forSelectionType: StartupItem.ID.self) { ids in
+                    if let item = doctor.startup.first(where: { $0.id == ids.first }) {
+                        if item.scope != "Login Item" {
+                            Button("Show in Finder") { revealInFinder(item.path) }
+                        }
+                        Button("Remove…", role: .destructive) { pendingRemoval = item }
+                    }
+                }
                 Divider()
                 let broken = doctor.startup.filter { $0.status == .missing }.count
                 HStack {
                     Text("\(doctor.startup.count) items · \(broken) with a missing program")
                     Spacer()
+                    if selected?.needsAdmin == true {
+                        Text("System-wide: removing asks for your administrator password.")
+                    }
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -726,12 +743,39 @@ struct StartupView: View {
         .navigationTitle("Startup")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
+                Button(role: .destructive) {
+                    pendingRemoval = selected
+                } label: {
+                    Label("Remove", systemImage: "minus.circle")
+                }
+                .disabled(selected == nil)
+                .help("Remove the selected startup item")
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Button {
                     Task { await doctor.scanStartup() }
                 } label: {
                     Label("Scan", systemImage: "arrow.clockwise")
                 }
             }
+        }
+        .confirmationDialog(
+            "Remove \(pendingRemoval?.label ?? "item")?",
+            isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingRemoval
+        ) { item in
+            Button("Remove", role: .destructive) {
+                Task { await doctor.removeStartupItem(item) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { item in
+            Text(
+                item.scope == "Login Item"
+                    ? "It will no longer open when you log in."
+                    : item.needsAdmin
+                        ? "System-wide item. macOS will ask for your administrator password. The plist moves to the Trash."
+                        : "It is unloaded now and its plist moves to the Trash, so you can put it back.")
         }
     }
 }
@@ -1034,8 +1078,28 @@ private final class IconCache {
         if images.count > 400 {
             images.removeAll()
         }
-        let image = NSWorkspace.shared.icon(forFile: path)
+        let image = Self.rasterized(NSWorkspace.shared.icon(forFile: path))
         images[path] = image
         return image
+    }
+
+    /// NSWorkspace icons draw lazily and can blink when the app is re-activated. A fixed bitmap never does.
+    private static func rasterized(_ icon: NSImage, points: CGFloat = 32) -> NSImage {
+        let pixels = Int(points * 2)
+        guard
+            let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels, bitsPerSample: 8, samplesPerPixel: 4,
+                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+            let context = NSGraphicsContext(bitmapImageRep: rep)
+        else {
+            return icon
+        }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        icon.draw(in: NSRect(x: 0, y: 0, width: pixels, height: pixels))
+        NSGraphicsContext.restoreGraphicsState()
+        let result = NSImage(size: NSSize(width: points, height: points))
+        result.addRepresentation(rep)
+        return result
     }
 }

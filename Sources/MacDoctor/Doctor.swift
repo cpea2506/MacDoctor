@@ -65,6 +65,44 @@ final class Doctor {
         startupScannedAt = Date()
     }
 
+    /// Removes a startup item. Plists are unloaded and moved to the Trash, so it is undoable.
+    /// System-wide items trigger the macOS administrator password prompt.
+    func removeStartupItem(_ item: StartupItem) async {
+        if item.scope == "Login Item" {
+            _ = await Shell.run("/usr/bin/osascript", ["-e", StartupItem.removeLoginItemScript(name: item.label)])
+        } else if item.needsAdmin {
+            guard item.path.hasPrefix("/Library/LaunchAgents/") || item.path.hasPrefix("/Library/LaunchDaemons/") else {
+                return
+            }
+            let name = (item.path as NSString).lastPathComponent
+            let trash = (NSHomeDirectory() as NSString).appendingPathComponent(
+                ".Trash/\(Int(Date().timeIntervalSince1970))-\(name)")
+            let script = StartupItem.adminRemovalScript(
+                label: item.label, path: item.path, trashPath: trash,
+                domain: item.scope == "Daemon" ? "system" : "gui/\(getuid())", owner: "\(getuid()):\(getgid())")
+            let reply = await Shell.run("/usr/bin/osascript", ["-e", script])
+            if reply.contains("error") {
+                status = reply.contains("-128") ? "Cancelled." : "Could not remove \(item.label)."
+                return
+            }
+        } else {
+            // Never touch anything outside the user's own LaunchAgents folder.
+            let folder = (NSHomeDirectory() as NSString).appendingPathComponent("Library/LaunchAgents/")
+            guard item.path.hasPrefix(folder) else {
+                return
+            }
+            _ = await Shell.run("/bin/launchctl", ["bootout", "gui/\(getuid())", item.path])
+            do {
+                try FileManager.default.trashItem(at: URL(fileURLWithPath: item.path), resultingItemURL: nil)
+            } catch {
+                status = "Could not remove \(item.label): \(error.localizedDescription)"
+                return
+            }
+        }
+        status = "Removed \(item.label)."
+        await scanStartup()
+    }
+
     // MARK: - Checks
 
     var runningChecks: Set<String> = []
@@ -153,7 +191,11 @@ final class Doctor {
     func checkFullDiskAccess() {
         let tcc = (NSHomeDirectory() as NSString)
             .appendingPathComponent("Library/Application Support/com.apple.TCC/TCC.db")
-        hasFullDiskAccess = FileManager.default.isReadableFile(atPath: tcc)
+        // Only write on change: this runs on every re-focus and a redundant write re-renders every screen.
+        let granted = FileManager.default.isReadableFile(atPath: tcc)
+        if granted != hasFullDiskAccess {
+            hasFullDiskAccess = granted
+        }
     }
 
     func requestFullDiskAccess() {
