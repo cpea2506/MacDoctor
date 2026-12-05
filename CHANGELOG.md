@@ -6,6 +6,15 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Tools** page under Space for what Homebrew, Docker and Xcode can remove. Homebrew lists the
+  dependencies nothing needs and what an old-version cleanup would free (`brew autoremove` and
+  `brew cleanup --prune=all`). Docker lists its build cache and dangling images, and Xcode its
+  unavailable simulators and unused runtimes. Each row says what is removed, asks first, cannot
+  be undone, and reports the space that came back as measured afterwards. A section says why it
+  is empty, for example that Docker is not running.
+
 ### Removed
 
 - The History page and its Put Back button. The Trash already holds what can be put back.

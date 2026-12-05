@@ -7,15 +7,31 @@ import Observation
 @MainActor
 final class DeveloperStore {
     var rows: [DeveloperItem] = []
-    var unavailableSimulators = 0
-    /// What Docker could give back, zero when Docker is missing or not running.
-    /// Simulator system images nothing needs, so the newest and recently used ones are left out.
-    var unusedRuntimes: [SimulatorRuntime] = []
-    var dockerBuildCache: Int64 = 0
-    var dockerDanglingImages: Int64 = 0
     var scannedAt: Date?
     var isScanning = false
     var message: String?
+
+    var unavailableSimulators = 0
+    /// Simulator system images nothing needs, so the newest and recently used ones are left out.
+    var unusedRuntimes: [SimulatorRuntime] = []
+    /// Whether Homebrew is installed, and what it says it can remove, read with dry runs.
+    var brewInstalled = false
+    var brewUnneeded: [String] = []
+    var brewCleanupBytes: Int64 = 0
+    /// How far Docker could be asked, and what it could give back.
+    var dockerState = DockerState.missing
+    var dockerBuildCache: Int64 = 0
+    var dockerDanglingImages: Int64 = 0
+    var toolsScannedAt: Date?
+    var isScanningTools = false
+    var toolsMessage: String?
+
+    /// Whether Docker is installed and whether it answered, since it is never started.
+    enum DockerState {
+        case missing
+        case stopped
+        case running
+    }
 
     /// What a walk of the developer folders found, before any size is measured.
     private struct DeveloperGather: Sendable {
@@ -79,6 +95,21 @@ final class DeveloperStore {
                     modified: backup.date, detail: backup.name))
         }
 
+        rows = items.sorted { $0.bytes > $1.bytes }
+        hideIgnored()
+        scannedAt = Date()
+    }
+
+    /// Reads what the tools could remove, apart from the folder scan since it asks several
+    /// programs and takes longer.
+    func scanTools() async {
+        guard !isScanningTools else {
+            return
+        }
+
+        isScanningTools = true
+        defer { isScanningTools = false }
+
         // xcrun without developer tools would pop up an install dialog, so ask xcode-select first.
         let selected = await CommandRunner.run("/usr/bin/xcode-select", ["-p"], timeout: 10)
 
@@ -94,10 +125,9 @@ final class DeveloperStore {
             unusedRuntimes = []
         }
 
-        rows = items.sorted { $0.bytes > $1.bytes }
-        hideIgnored()
         await readDocker()
-        scannedAt = Date()
+        await readBrew()
+        toolsScannedAt = Date()
     }
 
     /// What Docker can prune without touching a container or a volume.
@@ -132,15 +162,97 @@ final class DeveloperStore {
         return candidates.first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
+    /// Finds what `brew autoremove` and `brew cleanup` would take, using their dry runs.
+    func readBrew() async {
+        brewUnneeded = []
+        brewCleanupBytes = 0
+
+        guard
+            let brew = HomebrewCleanup.brewPaths.first(where: {
+                FileManager.default.isExecutableFile(atPath: $0)
+            })
+        else {
+            brewInstalled = false
+
+            return
+        }
+
+        brewInstalled = true
+
+        let environment = HomebrewEnvironment.variables().merging(HomebrewCleanup.quietEnvironment)
+        {
+            $1
+        }
+        let unneeded = await CommandRunner.run(
+            brew, ["autoremove", "--dry-run"], timeout: 60, environment: environment)
+        let cleanup = await CommandRunner.run(
+            brew, ["cleanup", "--prune=all", "--dry-run"], timeout: 60, environment: environment)
+        brewUnneeded = HomebrewCleanup.unneededFormulae(fromDryRun: unneeded)
+        brewCleanupBytes = HomebrewCleanup.freeableBytes(fromDryRun: cleanup)
+    }
+
+    /// What a Homebrew removal runs, which cannot be undone.
+    enum BrewRemoval {
+        case autoremove
+        case cleanup
+
+        var arguments: [String] {
+            switch self {
+            case .autoremove: ["autoremove"]
+            case .cleanup: ["cleanup", "--prune=all"]
+            }
+        }
+    }
+
+    /// Runs the removal, then reads Homebrew and the disk again so the result is measured.
+    func run(_ removal: BrewRemoval, subject: String) async {
+        guard
+            let brew = HomebrewCleanup.brewPaths.first(where: {
+                FileManager.default.isExecutableFile(atPath: $0)
+            })
+        else {
+            return
+        }
+
+        let wording = RemovalWording(.delete, subject: subject)
+        let before = DiskStore.rawAvailableBytes()
+        let environment = HomebrewEnvironment.variables().merging(HomebrewCleanup.quietEnvironment)
+        {
+            $1
+        }
+        let result = await CommandRunner.runChecked(
+            brew, removal.arguments, timeout: 600, environment: environment)
+
+        await readBrew()
+
+        guard result.exitStatus == 0 else {
+            toolsMessage = wording.failure(
+                result.timedOut ? "It took too long." : "Homebrew refused.")
+
+            return
+        }
+
+        let freed = max(0, DiskStore.rawAvailableBytes() - before)
+        toolsMessage = "Deleted \(subject). Free space grew by \(formatBytes(freed))."
+    }
+
     func readDocker() async {
         dockerBuildCache = 0
         dockerDanglingImages = 0
 
-        guard let docker = Self.dockerPath(),
-            await CommandRunner.runChecked(docker, ["info"], timeout: 5).exitStatus == 0
-        else {
+        guard let docker = Self.dockerPath() else {
+            dockerState = .missing
+
             return
         }
+
+        guard await CommandRunner.runChecked(docker, ["info"], timeout: 5).exitStatus == 0 else {
+            dockerState = .stopped
+
+            return
+        }
+
+        dockerState = .running
 
         let usage = await CommandRunner.run(
             docker, ["system", "df", "--format", "{{json .}}"], timeout: 30)
@@ -163,13 +275,14 @@ final class DeveloperStore {
         await readDocker()
 
         guard result.exitStatus == 0 else {
-            message = wording.failure(result.timedOut ? "It took too long." : "Docker refused.")
+            toolsMessage = wording.failure(
+                result.timedOut ? "It took too long." : "Docker refused.")
 
             return
         }
 
         let freed = max(0, before - dockerBuildCache - dockerDanglingImages)
-        message = "Deleted \(kind.subject). Docker now holds up to \(formatBytes(freed)) less."
+        toolsMessage = "Deleted \(kind.subject). Docker now holds up to \(formatBytes(freed)) less."
     }
 
     func hideIgnored() {
@@ -235,16 +348,18 @@ final class DeveloperStore {
         let result = await CommandRunner.runChecked(
             "/usr/bin/xcrun", ["simctl", "runtime", "delete", runtime.id], timeout: 300)
 
-        await scan()
+        await scanTools()
 
         guard result.exitStatus == 0 else {
-            message = wording.failure(result.timedOut ? "It took too long." : "simctl refused.")
+            toolsMessage = wording.failure(
+                result.timedOut ? "It took too long." : "simctl refused.")
 
             return
         }
 
         let freed = max(0, DiskStore.rawAvailableBytes() - before)
-        message = "Deleted the \(runtime.name) simulator. Free space grew by \(formatBytes(freed))."
+        toolsMessage =
+            "Deleted the \(runtime.name) simulator. Free space grew by \(formatBytes(freed))."
     }
 
     func deleteUnavailableSimulators() async {
@@ -259,8 +374,8 @@ final class DeveloperStore {
                 count: count, singular: "simulator", plural: "simulators"))
         _ = await CommandRunner.run(
             "/usr/bin/xcrun", ["simctl", "delete", "unavailable"], timeout: 120)
-        await scan()
-        message =
+        await scanTools()
+        toolsMessage =
             unavailableSimulators == 0
             ? wording.done : wording.failure("\(unavailableSimulators) are still listed.")
     }
