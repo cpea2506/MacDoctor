@@ -148,9 +148,11 @@ public enum DoctorChecks {
             id: "snapshots", title: "Local Snapshots", icon: "camera.metering.unknown",
             section: "Hardware",
             about:
-                "Time Machine keeps local snapshots on the startup disk. They can look like missing space, but macOS removes them by itself when it needs room, so this only reports how many exist.",
-            remedy: "macOS removes them on its own when it needs space.",
-            tool: "tmutil", args: ["listlocalsnapshots", "/"], parse: snapshots),
+                "Time Machine keeps local snapshots on the startup disk. They can look like missing space, but macOS removes them within about a day or when it needs room. One older than that was left behind.",
+            remedy:
+                "Remove the old snapshots. Time Machine keeps its backups, and only the local copies on this disk go.",
+            remedyCommand: "sudo tmutil thinlocalsnapshots / 9999999999999 4",
+            tool: "tmutil", args: ["listlocalsnapshots", "/"], parse: { snapshots($0) }),
         DoctorCheck(
             id: "spotlight", title: "Spotlight Index", icon: "magnifyingglass",
             section: "Software",
@@ -302,16 +304,40 @@ public enum DoctorChecks {
         }
     }
 
-    public static func snapshots(_ text: String) -> (CheckStatus, String) {
+    /// Reads the date in each snapshot name such as `com.apple.TimeMachine.2026-12-01-123456.local`.
+    public static func snapshotDates(_ text: String) -> [Date] {
+        let format = Date.ISO8601FormatStyle().year().month().day()
+
+        return text.split(separator: "\n").compactMap { line in
+            guard line.hasPrefix("com.apple.") else {
+                return nil
+            }
+
+            let parts = line.split(separator: ".")
+
+            return parts.compactMap { try? Date(String($0.prefix(10)), strategy: format) }.first
+        }
+    }
+
+    public static func snapshots(_ text: String, now: Date = Date()) -> (CheckStatus, String) {
         guard text.contains("Snapshots for disk") else {
             return (.skipped, "Not available")
         }
 
         let count = text.split(separator: "\n").filter { $0.hasPrefix("com.apple.") }.count
 
-        return count == 0
-            ? (.ok, "None")
-            : (.ok, "\(count) held. macOS frees them when it needs space")
+        guard count > 0 else {
+            return (.ok, "None")
+        }
+
+        // The snapshot name holds only a date, so two days is the first age that cannot be today's.
+        let days = snapshotDates(text).min().map { Int(now.timeIntervalSince($0)) / 86_400 }
+
+        if let days, days >= 2 {
+            return (.warn, "\(count) held, the oldest from \(counted(days, "day")) ago")
+        }
+
+        return (.ok, "\(count) held. macOS frees them when it needs space")
     }
 
     public static func uptime(from text: String, now: Date = Date()) -> (CheckStatus, String) {
