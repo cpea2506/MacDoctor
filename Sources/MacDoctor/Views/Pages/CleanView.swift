@@ -78,11 +78,7 @@ struct CleanView: View {
                 }
             }
 
-            ToolbarItem(placement: .primaryAction) {
-                if store.isScanning {
-                    ProgressView().controlSize(.small)
-                }
-            }
+            ScanActivityItem(isActive: store.isScanning)
         }
         .removalDialog(
             wording, isPresented: $showConfirm,

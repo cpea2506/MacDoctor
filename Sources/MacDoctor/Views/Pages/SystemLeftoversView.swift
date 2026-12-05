@@ -55,11 +55,7 @@ struct SystemLeftoversView: View {
                 destructive: selected.isEmpty ? nil : { removeSelection() })
         )
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                if store.isScanning {
-                    ProgressView().controlSize(.small)
-                }
-            }
+            ScanActivityItem(isActive: store.isScanning)
         }
     }
 

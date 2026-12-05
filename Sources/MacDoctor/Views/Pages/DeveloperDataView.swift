@@ -88,11 +88,7 @@ struct DeveloperDataView: View {
                 .labelsHidden()
                 .fixedSize()
             }
-            ToolbarItem(placement: .primaryAction) {
-                if store.isScanning {
-                    ProgressView().controlSize(.small)
-                }
-            }
+            ScanActivityItem(isActive: store.isScanning)
         }
     }
 

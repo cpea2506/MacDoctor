@@ -154,6 +154,7 @@ struct StartupView: View {
                 .labelsHidden()
                 .fixedSize()
             }
+            ScanActivityItem(isActive: false)
         }
         .task { await store.scan() }
         .onChange(of: selection) { store.message = nil }

@@ -61,11 +61,7 @@ struct ChecksOverviewView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                if store.isChecking {
-                    ProgressView().controlSize(.small)
-                }
-            }
+            ScanActivityItem(isActive: store.isChecking)
         }
     }
 
