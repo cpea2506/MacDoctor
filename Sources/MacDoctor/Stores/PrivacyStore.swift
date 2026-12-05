@@ -55,7 +55,8 @@ final class PrivacyStore {
             {
                 denied = true
             }
-            for entry in parsed where seen.insert(entry.id).inserted {
+            for var entry in parsed where seen.insert(entry.id).inserted {
+                entry.isSystemWide = path == Self.systemTCCPath
                 entries.append(entry)
             }
         }
@@ -109,16 +110,53 @@ final class PrivacyStore {
         let stubs = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Caches/MacDoctorStubs")
         let tccName = StubBundle.tccutilService(for: service)
-        for row in targets {
+        for row in targets where !row.entry.isSystemWide {
             await resetWithStandIn(
                 bundleID: row.entry.client, tccName: tccName, in: stubs)
         }
+        // Entries in the system-wide list can only be changed as root: one password prompt.
+        let systemWide = targets.filter(\.entry.isSystemWide)
+        let outcome = await resetSystemWide(systemWide, in: stubs)
         try? FileManager.default.removeItem(at: stubs)
 
         // Trust the database, not the command output: re-read it and count what is really gone.
         await load()
         let remaining = notFoundCount(for: service)
-        message = Self.resultMessage(removed: targets.count - remaining, remaining: remaining)
+        switch outcome {
+        case .cancelled:
+            message = "Cancelled. \(counted(remaining, "entry")) still need your password."
+        case .failed(let reason):
+            message = RemovalWording(
+                .remove,
+                subject: RemovalWording.subject(
+                    count: systemWide.count, singular: "entry", plural: "entries")
+            ).failure(reason)
+        case .success:
+            message = Self.resultMessage(removed: targets.count - remaining, remaining: remaining)
+        }
+    }
+
+    /// Resets the system-wide entries behind the administrator prompt. Nothing to do is a success.
+    private func resetSystemWide(_ rows: [PermissionRow], in folder: URL) async
+        -> AdminScript.Outcome
+    {
+        var resets: [(service: String, bundleID: String, stub: String)] = []
+        for row in rows {
+            let stub = folder.appendingPathComponent("\(row.entry.client).app")
+            if (try? Self.writeStandIn(at: stub, bundleID: row.entry.client)) != nil {
+                resets.append((row.entry.service, row.entry.client, stub.path))
+            }
+        }
+        guard
+            let command = StubBundle.adminResetCommand(resets: resets, lsregister: Self.lsregister)
+        else {
+            return .success
+        }
+        return await AdminScript.run(
+            command,
+            prompt:
+                "MacDoctor wants to reset \(counted(resets.count, "permission")) of apps that are no longer installed."
+        )
     }
 
     /// Registers a stand-in app for `bundleID`, resets its permission, and removes the stand-in.

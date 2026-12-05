@@ -72,7 +72,8 @@ struct PermissionListView: View {
         .task { await store.load() }
         .removalDialog(
             wording, isPresented: $confirmRemoval,
-            details: "From \(title). Installed apps keep their access."
+            details:
+                "From \(title). Installed apps keep their access. System-wide entries ask for your administrator password."
         ) {
             Task { await store.removeStale(service: service) }
         }
@@ -161,10 +162,13 @@ struct PermissionListView: View {
     private var bar: some View {
         let all = store.permissions.filter { $0.entry.service == service }
         let missing = all.filter { $0.status == .notFound }.count
+        let needsPassword = all.contains { $0.status == .notFound && $0.entry.isSystemWide }
         return HStack(spacing: 16) {
             BarSummary(
                 title: "\(all.count) entries · \(missing) not found",
-                hint: "Remove resets every entry whose app is no longer installed.",
+                hint: "Remove resets every entry whose app is no longer installed."
+                    + (needsPassword
+                        ? " This list is system-wide, so it asks for your password." : ""),
                 result: store.message)
             Spacer()
             Button("Open in System Settings") { store.openPrivacySettings(for: service) }
