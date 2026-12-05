@@ -121,3 +121,15 @@ struct LeftoversView: View {
         .glassBar()
     }
 }
+
+#Preview("Leftovers") {
+    let store = LeftoversStore()
+    store.rows = [
+        LeftoverItem(
+            path: "/Users/example/Library/Application Support/org.example.Gone",
+            bundleID: "org.example.Gone", kind: "Data", bytes: 250_000_000)
+    ]
+    store.scannedAt = Date()
+
+    return LeftoversView(store: store)
+}

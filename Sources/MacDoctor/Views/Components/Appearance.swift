@@ -131,3 +131,8 @@ extension View {
         modifier(AppAppearance())
     }
 }
+
+#Preview {
+    @Previewable @State var appearance = Appearance.dark
+    AppearancePicker(selection: $appearance)
+}

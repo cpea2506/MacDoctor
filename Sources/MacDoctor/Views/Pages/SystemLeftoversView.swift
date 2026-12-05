@@ -109,3 +109,16 @@ struct SystemLeftoversView: View {
         .glassBar()
     }
 }
+
+#Preview("System Leftovers") {
+    let store = SystemLeftoversStore()
+    store.rows = [
+        SystemLeftover(
+            path: "/Library/PrivilegedHelperTools/org.example.helper", kind: .privilegedHelper,
+            bundleID: "org.example.helper", bytes: 2_000_000,
+            launchDaemonPlist: "/Library/LaunchDaemons/org.example.helper.plist")
+    ]
+    store.scannedAt = Date()
+
+    return SystemLeftoversView(store: store)
+}

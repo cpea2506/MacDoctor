@@ -124,3 +124,18 @@ struct DownloadsView: View {
         .glassBar()
     }
 }
+
+#Preview("Downloads") {
+    let store = DownloadsStore()
+    store.rows = [
+        DownloadItem(
+            path: "/Users/example/Downloads/Installer.dmg", kind: .installers,
+            bytes: 2_000_000_000, lastTouched: Date() - 17_000_000, lastOpened: nil),
+        DownloadItem(
+            path: "/Users/example/Downloads/archive.zip", kind: .archives, bytes: 600_000_000,
+            lastTouched: Date() - 10_000_000, lastOpened: nil),
+    ]
+    store.scannedAt = Date()
+
+    return DownloadsView(store: store)
+}

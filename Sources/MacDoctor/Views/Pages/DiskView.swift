@@ -436,3 +436,19 @@ struct DiskView: View {
         .glassBar()
     }
 }
+
+#Preview("Disk") {
+    let store = DiskStore()
+    store.storage = StorageInfo(
+        totalBytes: 500_000_000_000, freeBytes: 140_000_000_000, purgeableBytes: 20_000_000_000)
+    store.hotspots = [
+        DiskItem(bytes: 60_000_000_000, path: "/Users/example/Library/Application Support/Example"),
+        DiskItem(bytes: 25_000_000_000, path: "/Users/example/Library/Developer/Xcode"),
+        DiskItem(bytes: 9_000_000_000, path: "/Users/example/Library/Caches"),
+    ]
+    store.hotspotsScannedAt = Date()
+    store.report = DiskReport()
+    store.scannedAt = Date()
+
+    return DiskView(store: store)
+}

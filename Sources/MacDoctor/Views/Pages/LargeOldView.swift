@@ -111,3 +111,18 @@ struct LargeOldView: View {
         .glassBar()
     }
 }
+
+#Preview("Large & Old") {
+    let store = LargeOldStore()
+    store.rows = [
+        LargeFile(
+            path: "/Users/example/Movies/old-capture.mov", bytes: 3_000_000_000,
+            lastTouched: Date() - 43_000_000),
+        LargeFile(
+            path: "/Users/example/Projects/backup.sparseimage", bytes: 1_200_000_000,
+            lastTouched: Date() - 60_000_000),
+    ]
+    store.scannedAt = Date()
+
+    return LargeOldView(store: store)
+}

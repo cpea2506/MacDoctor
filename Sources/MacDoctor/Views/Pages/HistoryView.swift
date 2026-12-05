@@ -86,3 +86,7 @@ struct HistoryView: View {
         .glassBar()
     }
 }
+
+#Preview("History") {
+    HistoryView(store: HistoryStore.shared)
+}

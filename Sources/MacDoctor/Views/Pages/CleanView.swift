@@ -177,3 +177,21 @@ struct CleanView: View {
         .glassBar()
     }
 }
+
+#Preview("Clean") {
+    let store = CleanStore()
+    store.targets = [
+        CleanTarget(
+            path: URL(fileURLWithPath: "/Users/example/Library/Caches/org.example.Editor"),
+            bytes: 1_800_000_000, kind: "App caches"),
+        CleanTarget(
+            path: URL(fileURLWithPath: "/Users/example/Library/Logs/Example"),
+            bytes: 300_000_000, kind: "Logs"),
+        CleanTarget(
+            path: URL(fileURLWithPath: "/Library/Caches/org.example.Helper"),
+            bytes: 120_000_000, kind: "System caches", needsAdmin: true),
+    ]
+    store.scannedAt = Date()
+
+    return CleanView(store: store)
+}

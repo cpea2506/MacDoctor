@@ -263,3 +263,53 @@ struct ChecksOverviewView: View {
         }
     }
 }
+
+#Preview("Overview") {
+    let model = SystemModel()
+    model.clean.targets = [
+        CleanTarget(
+            path: URL(fileURLWithPath: "/Users/example/Library/Caches/org.example.Editor"),
+            bytes: 1_800_000_000, kind: "App caches"),
+        CleanTarget(
+            path: URL(fileURLWithPath: "/Users/example/Library/Logs/Example"),
+            bytes: 300_000_000, kind: "Logs"),
+    ]
+    model.clean.scannedAt = Date()
+    model.downloads.rows = [
+        DownloadItem(
+            path: "/Users/example/Downloads/Installer.dmg", kind: .installers,
+            bytes: 2_000_000_000, lastTouched: Date() - 17_000_000, lastOpened: nil)
+    ]
+    model.downloads.scannedAt = Date()
+    model.leftovers.rows = [
+        LeftoverItem(
+            path: "/Users/example/Library/Application Support/org.example.Gone",
+            bundleID: "org.example.Gone", kind: "Data", bytes: 250_000_000)
+    ]
+    model.leftovers.scannedAt = Date()
+    model.developer.rows = [
+        DeveloperItem(
+            path: "/Users/example/Library/Developer/Xcode/DerivedData/Example-abc",
+            kind: .buildFolders, bytes: 6_000_000_000, modified: nil, detail: "DerivedData")
+    ]
+    model.developer.scannedAt = Date()
+    model.trash.bytes = 1_500_000_000
+    model.trash.scannedAt = Date()
+    model.largeOld.rows = [
+        LargeFile(
+            path: "/Users/example/Movies/old-capture.mov", bytes: 3_000_000_000,
+            lastTouched: Date() - 43_000_000)
+    ]
+    model.largeOld.scannedAt = Date()
+    model.health.snapshot.pressure = .warning
+    model.health.snapshot.diskFreeFraction = 0.28
+    model.checks.results = DoctorChecks.all.prefix(4).enumerated().map { index, check in
+        CheckResult(
+            id: check.id, title: check.title, icon: check.icon, section: check.section,
+            status: index == 1 ? .warn : .ok, summary: index == 1 ? "3 outdated" : "All good",
+            details: "")
+    }
+
+    return ChecksOverviewView(
+        overview: model.overview, store: model.checks, openPage: { _ in }, open: { _ in })
+}

@@ -107,3 +107,7 @@ struct SettingsView: View {
         }
     }
 }
+
+#Preview("Settings") {
+    SettingsView(store: HealthStore(), update: UpdateStore())
+}

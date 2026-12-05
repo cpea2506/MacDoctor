@@ -250,3 +250,20 @@ extension DeveloperDataKind {
         }
     }
 }
+
+#Preview("Developer Data") {
+    let store = DeveloperStore()
+    store.rows = [
+        DeveloperItem(
+            path: "/Users/example/Library/Developer/Xcode/DerivedData/Example-abc",
+            kind: .buildFolders, bytes: 6_000_000_000, modified: Date() - 3_000_000,
+            detail: "DerivedData"),
+        DeveloperItem(
+            path: "/Users/example/Library/Developer/Xcode/Archives/Example.xcarchive",
+            kind: .archives, bytes: 900_000_000, modified: Date() - 26_000_000, detail: nil),
+    ]
+    store.dockerBuildCache = 3_000_000_000
+    store.scannedAt = Date()
+
+    return DeveloperDataView(store: store)
+}

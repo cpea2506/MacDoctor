@@ -271,3 +271,23 @@ private struct RefreshIntervalPicker: View {
         .help("Automatic refresh interval")
     }
 }
+
+#Preview("Health") {
+    let store = HealthStore()
+    store.snapshot.loadAverage = "2.1 1.9 1.7"
+    store.snapshot.cpuCount = 8
+    store.snapshot.compressorMB = 1_800
+    store.snapshot.wiredMB = 1_600
+    store.snapshot.swapTotalMB = 4_096
+    store.snapshot.swapUsedMB = 2_300
+    store.snapshot.pressure = .warning
+    store.snapshot.suggestion = "Editor"
+    store.snapshot.topCPU = [
+        ProcessSample(id: 10, cpu: 62, rssKB: 900_000, name: "/Applications/Editor"),
+        ProcessSample(id: 11, cpu: 18, rssKB: 200_000, name: "/usr/libexec/windowd"),
+    ]
+    store.snapshot.topMem = store.snapshot.topCPU
+    store.pageInHistory = [0, 5, 30, 220, 80, 20, 10]
+
+    return HealthView(store: store)
+}

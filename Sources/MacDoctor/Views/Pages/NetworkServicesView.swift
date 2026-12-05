@@ -47,7 +47,7 @@ struct NetworkServicesView: View {
         .toolbar { ScanActivityItem(isActive: store.isLoading) }
         .searchable(text: $query, prompt: "Search services")
         .onChange(of: query) { selection.formIntersection(entries.map(\.id)) }
-        .task { await store.load() }
+        .task { if !store.isLoaded { await store.load() } }
         .focusedSceneValue(
             \.pageActions,
             PageActions(
@@ -109,4 +109,17 @@ struct NetworkServicesView: View {
         }
         .glassBar()
     }
+}
+
+#Preview("Network Services") {
+    let store = NetworkStore()
+    store.entries = [
+        NetworkService(name: "Wi-Fi", hardwarePort: "Wi-Fi", device: "en0", isDisabled: false),
+        NetworkService(
+            name: "Example VPN", hardwarePort: "com.example.vpn", device: "", isDisabled: false),
+    ]
+    store.stale = ["Example VPN"]
+    store.isLoaded = true
+
+    return NetworkServicesView(store: store)
 }

@@ -142,3 +142,15 @@ struct CheckDetailView: View {
         }
     }
 }
+
+#Preview("Check") {
+    let store = ChecksStore()
+    let check = DoctorChecks.all[0]
+    store.results = [
+        CheckResult(
+            id: check.id, title: check.title, icon: check.icon, section: check.section,
+            status: .warn, summary: "Needs a look", details: "No output.")
+    ]
+
+    return CheckDetailView(store: store, check: check)
+}

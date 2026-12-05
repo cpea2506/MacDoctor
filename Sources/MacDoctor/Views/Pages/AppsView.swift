@@ -173,3 +173,20 @@ struct AppsView: View {
         Task { plan = await store.plan(for: app) }
     }
 }
+
+#Preview("Apps") {
+    let store = AppsStore()
+    store.rows = [
+        AppInfo(
+            name: "Example Editor", path: "/Applications/Example Editor.app", version: "2.1",
+            source: .other, arch: .native, bytes: 400_000_000, lastUsed: Date() - 260_000,
+            bundleID: "org.example.Editor"),
+        AppInfo(
+            name: "Old Player", path: "/Applications/Old Player.app", version: "1.0",
+            source: .appStore, arch: .intel, bytes: 90_000_000, lastUsed: Date() - 34_000_000,
+            bundleID: "org.example.Player"),
+    ]
+    store.scannedAt = Date()
+
+    return AppsView(store: store)
+}

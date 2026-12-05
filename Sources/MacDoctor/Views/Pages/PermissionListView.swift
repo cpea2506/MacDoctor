@@ -196,3 +196,21 @@ struct PermissionListView: View {
         .glassBar()
     }
 }
+
+#Preview("Permission") {
+    let store = PrivacyStore()
+    store.permissions = [
+        PermissionRow(
+            entry: PermissionEntry(
+                service: "kTCCServiceAccessibility", client: "org.example.Editor", clientType: 0,
+                authValue: 2, lastModified: Date() - 2_000_000),
+            status: .installed, appPath: "/Applications/Example Editor.app"),
+        PermissionRow(
+            entry: PermissionEntry(
+                service: "kTCCServiceAccessibility", client: "org.example.Gone", clientType: 0,
+                authValue: 2, lastModified: Date() - 26_000_000),
+            status: .notFound, appPath: nil),
+    ]
+
+    return PermissionListView(store: store, service: "kTCCServiceAccessibility")
+}

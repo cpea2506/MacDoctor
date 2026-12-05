@@ -186,7 +186,7 @@ struct StartupView: View {
             }
             ScanActivityItem(isActive: false)
         }
-        .task { await store.scan() }
+        .task { if store.scannedAt == nil { await store.scan() } }
         .onChange(of: selection) { store.message = nil }
         .removalDialog(
             pendingRemoval?.removalWording ?? RemovalWording(.remove, subject: "item"),
@@ -199,4 +199,23 @@ struct StartupView: View {
             }
         }
     }
+}
+
+#Preview("Startup") {
+    let store = StartupStore()
+    let agent = StartupItem(
+        label: "org.example.sync", scope: "User Agent",
+        path: "/Users/example/Library/LaunchAgents/org.example.sync.plist",
+        program: "/opt/example/sync", status: .active)
+    let login = StartupItem(
+        label: "Example Editor", scope: "Login Item", path: "login-item:Example Editor",
+        program: "System Settings", status: .active)
+    store.items = [login, agent]
+    store.usage = [
+        login.id: ProcessSample(id: 1, cpu: 4, rssKB: 480_000, name: "Example Editor"),
+        agent.id: ProcessSample(id: 2, cpu: 1, rssKB: 30_000, name: "org.example.sync"),
+    ]
+    store.scannedAt = Date()
+
+    return StartupView(store: store)
 }
