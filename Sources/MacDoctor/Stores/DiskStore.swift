@@ -17,9 +17,6 @@ final class DiskStore {
     var hotspotsScannedAt: Date?
     var isFindingHotspots = false
     var message: String?
-    /// Folder contents already read, so going back and forth does not run `du` again.
-    /// Dropped whenever a scan runs, since sizes may have changed.
-    private(set) var folderCache: [String: [DiskItem]] = [:]
 
     /// Reads the volume, the home folders and the big files, then the hotspots. Starts
     /// nothing if a scan is already running.
@@ -60,25 +57,14 @@ final class DiskStore {
             $0.bytes >= 1 << 30
         }
 
-        folderCache = [:]
         report = fresh
         scannedAt = Date()
     }
 
-    /// What is directly inside one folder, largest first. Used to drill down from the Disk list.
-    func listFolder(_ path: String) async -> [DiskItem] {
-        if let cached = folderCache[path] {
-            return cached
-        }
-        // `du -d1` lists subfolders only, so a folder holding one huge file would look empty. Asking
-        // `du` for each child instead covers files too.
-        let output = await CommandRunner.run(
-            "/usr/bin/find",
-            [path, "-mindepth", "1", "-maxdepth", "1", "-exec", "/usr/bin/du", "-skx", "{}", "+"],
-            timeout: 120)
-        let items = SystemParsers.children(of: path, from: output)
-        folderCache[path] = items
-        return items
+    /// What is in a folder right now, at once: files with their sizes, folders marked as still
+    /// being measured. Nothing is remembered, so a listing is never out of date.
+    func entries(in path: String) async -> [DiskItem] {
+        await Task.detached { DiskListing.entries(in: URL(fileURLWithPath: path)) }.value
     }
 
     /// Finds the hotspots: nested folders under home and inside Library, where space actually hides.
@@ -102,7 +88,6 @@ final class DiskStore {
             byPath[item.path] = item
         }
 
-        folderCache = [:]
         hotspots = SystemParsers.collapsingNested(Array(byPath.values))
             .sorted { $0.bytes > $1.bytes }
             .prefix(300)
@@ -125,8 +110,6 @@ final class DiskStore {
         report?.bigFiles.removeAll { $0.id == item.id }
         report?.homeFolders.removeAll { $0.id == item.id }
         hotspots.removeAll { $0.id == item.id }
-        folderCache = folderCache.mapValues { $0.filter { $0.id != item.id } }
-        folderCache[item.path] = nil
         message = wording.done
         refreshStorage()
         return true

@@ -154,9 +154,14 @@ struct DiskView: View {
                 }
             }
             TableColumn("Size", value: \.bytes) { item in
-                Text(item.sizeText)
-                    .monospacedDigit()
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                Group {
+                    if item.isMeasuring {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Text(item.sizeText).monospacedDigit()
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .width(100)
         }
@@ -230,18 +235,43 @@ struct DiskView: View {
         guard let path = trail.last else {
             return
         }
-        if let cached = store.folderCache[path] {
-            children = cached
-            isLoadingFolder = false
-            return
-        }
         isLoadingFolder = true
         children = []
-        let items = await store.listFolder(path)
+        let entries = await store.entries(in: path)
         // Ignore the answer if the user has already moved on to another folder.
-        if trail.last == path {
-            children = items
-            isLoadingFolder = false
+        guard trail.last == path else {
+            return
+        }
+        children = entries
+        isLoadingFolder = false
+        await measureFolders(in: path)
+    }
+
+    /// Works out the sizes of the open folder's subfolders, several at a time, and fills each in as
+    /// it finishes, so the list is usable at once. Sizes are measured fresh on every visit.
+    private func measureFolders(in path: String) async {
+        let pending = children.filter(\.isMeasuring)
+        let parallel = min(max(ProcessInfo.processInfo.activeProcessorCount / 2, 2), 8)
+        await withTaskGroup(of: (DiskItem.ID, Int64).self) { group in
+            var queue = pending.makeIterator()
+            for _ in 0..<parallel {
+                if let item = queue.next() {
+                    group.addTask { (item.id, await FileSize.of(URL(fileURLWithPath: item.path))) }
+                }
+            }
+            for await (id, bytes) in group {
+                guard trail.last == path else {
+                    group.cancelAll()
+                    return
+                }
+                if let index = children.firstIndex(where: { $0.id == id }) {
+                    children[index].bytes = bytes
+                    children[index].isMeasuring = false
+                }
+                if let item = queue.next() {
+                    group.addTask { (item.id, await FileSize.of(URL(fileURLWithPath: item.path))) }
+                }
+            }
         }
     }
 

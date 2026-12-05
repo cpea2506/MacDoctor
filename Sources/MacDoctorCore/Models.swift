@@ -156,17 +156,20 @@ public struct StorageInfo: Sendable, Equatable {
 
 public struct DiskItem: Identifiable, Sendable {
     public let id: UUID
-    public let bytes: Int64
+    public var bytes: Int64
     public let path: String
+    /// True for a folder whose size is still being worked out, so `bytes` is not final.
+    public var isMeasuring: Bool
 
-    public init(id: UUID = UUID(), bytes: Int64, path: String) {
+    public init(id: UUID = UUID(), bytes: Int64, path: String, isMeasuring: Bool = false) {
         self.id = id
         self.bytes = bytes
         self.path = path
+        self.isMeasuring = isMeasuring
     }
 
     public var sizeText: String {
-        formatBytes(bytes)
+        isMeasuring ? "Measuring…" : formatBytes(bytes)
     }
 }
 
