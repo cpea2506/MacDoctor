@@ -8,6 +8,7 @@ enum MainScreen: String, CaseIterable, Identifiable {
     case leftovers = "Leftovers"
     case startup = "Startup"
     case downloads = "Downloads"
+    case largeOld = "Large & Old"
     case developerData = "Developer Data"
     case networkServices = "Network Services"
     case systemLeftovers = "System Leftovers"
@@ -33,6 +34,8 @@ enum MainScreen: String, CaseIterable, Identifiable {
             return "power"
         case .downloads:
             return "arrow.down.circle"
+        case .largeOld:
+            return "externaldrive.badge.timemachine"
         case .developerData:
             return "wrench.and.screwdriver"
         case .networkServices:
@@ -61,7 +64,7 @@ enum SidebarGroup: CaseIterable {
 
     var screens: [MainScreen] {
         switch self {
-        case .space: [.disk, .clean, .downloads, .developerData]
+        case .space: [.disk, .clean, .downloads, .largeOld, .developerData]
         case .speed: [.health, .startup, .apps]
         case .staleData: [.leftovers, .systemLeftovers, .networkServices]
         }
