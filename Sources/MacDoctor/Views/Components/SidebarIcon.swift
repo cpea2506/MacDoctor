@@ -46,7 +46,6 @@ extension MainScreen {
         case .apps: TileColor.indigo
         case .leftovers: TileColor.purple
         case .startup: TileColor.green
-        case .wifi: TileColor.blue
         case .downloads: TileColor.cyan
         case .developerData: TileColor.teal
         case .networkServices: TileColor.blue

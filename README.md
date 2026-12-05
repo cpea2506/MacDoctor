@@ -17,9 +17,8 @@ undone. Things that can be undone go to the Trash.
   wallpaper cache.
 - **Inventory:** every installed app with size, source, chip and last use;
   leftovers of apps that are gone; launch agents, daemons and login items.
-- **Stale data:** saved Wi-Fi networks, old downloads and macOS installers,
-  developer and device data, network services and kernel extensions left by
-  removed apps.
+- **Stale data:** old downloads and macOS installers, developer and device
+  data, network services and kernel extensions left by removed apps.
 - **Privacy:** permissions granted to apps that no longer exist, per service,
   with a way to reset them.
 - **Doctors:** read-only checks (System Integrity Protection, Homebrew,

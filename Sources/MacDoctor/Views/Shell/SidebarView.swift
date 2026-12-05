@@ -19,7 +19,6 @@ struct SidebarView: View {
                 sidebarRow(.startup)
             }
             Section("Stale Data") {
-                sidebarRow(.wifi)
                 sidebarRow(.downloads)
                 sidebarRow(.developerData)
                 sidebarRow(.networkServices)
