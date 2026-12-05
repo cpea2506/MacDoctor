@@ -2,25 +2,37 @@ import MacDoctorCore
 import SwiftUI
 
 struct CleanView: View {
-    /// What a clean can touch. One sentence, reused by the prompt, the scan and the confirmation.
+    /// What a clean can touch. One sentence, reused by the prompt and the scan.
     static let scope =
-        "logs, Discord and Slack caches (logins kept), Xcode build caches while Xcode is closed, and the aerial wallpaper cache."
+        "logs, caches of apps that are not running, Xcode build caches while Xcode is closed, and system-wide caches."
 
     let store: CleanStore
     @State private var showConfirm = false
-    @State private var selection: CleanTarget.ID?
+    @State private var selection: Set<CleanTarget.ID> = []
+    @State private var query = ""
+    /// Nil shows every kind.
+    @State private var kind: String?
+
+    private var kinds: [String] {
+        Array(Set(store.targets.map(\.kind))).sorted()
+    }
+
+    private var shown: [CleanTarget] {
+        store.targets.filter { kind == nil || $0.kind == kind }
+            .matching(query) { [$0.path.path] }
+    }
+
+    private var selected: [CleanTarget] {
+        store.targets.filter { selection.contains($0.id) }
+    }
 
     private var wording: RemovalWording {
         RemovalWording(
             .delete,
-            subject: RemovalWording.subject(count: store.targets.count, size: totalSize))
+            subject: RemovalWording.subject(
+                count: selected.count, size: formatBytes(selected.reduce(0) { $0 + $1.bytes })))
     }
 
-    private var totalSize: String {
-        formatBytes(store.targets.reduce(0) { $0 + $1.bytes })
-    }
-
-    /// True while the "run a scan" or "scanning" screen replaces the results.
     private var showsScanPrompt: Bool {
         store.targets.isEmpty && (store.isScanning || store.scannedAt == nil)
     }
@@ -30,48 +42,39 @@ struct CleanView: View {
             if store.targets.isEmpty {
                 emptyState
             } else {
-                Table(store.targets, selection: $selection) {
-                    TableColumn("Target") { target in
-                        HStack(spacing: 6) {
-                            FileIconView(path: target.path.path, size: 14)
-                            Text(target.path.path)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                        }
-                    }
-                    TableColumn("Size") { target in
-                        Text(target.sizeText)
-                            .monospacedDigit()
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                    .width(100)
-                }
-                .pageTable()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .contextMenu(forSelectionType: CleanTarget.ID.self) { ids in
-                    Button("Show in Finder") {
-                        reveal(ids)
-                    }
-                } primaryAction: { ids in
-                    reveal(ids)
-                }
+                table
             }
             if !showsScanPrompt {
                 footer
             }
         }
         .navigationTitle("Clean")
+        .searchable(text: $query, prompt: "Search caches and logs")
+        .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
+        .onChange(of: kind) { selection.formIntersection(shown.map(\.id)) }
         .focusedSceneValue(
             \.pageActions,
             PageActions(
                 scanTitle: "Scan for Caches",
                 scan: store.isScanning ? nil : { Task { await store.scan() } },
-                showInFinder: selection.map { id in { reveal([id]) } },
-                destructiveTitle: wording.button,
-                destructive: store.targets.isEmpty || store.isScanning
+                showInFinder: selection.first.map { id in { reveal([id]) } },
+                destructiveTitle: selection.isEmpty ? "Delete…" : wording.button,
+                destructive: selection.isEmpty || store.isScanning
                     ? nil : { showConfirm = true })
         )
+        .onChange(of: selection) { store.message = nil }
         .toolbar {
+            if store.scannedAt != nil, kinds.count > 1 {
+                ToolbarItem(placement: .principal) {
+                    Picker("Kind", selection: $kind) {
+                        Text("All").tag(String?.none)
+                        ForEach(kinds, id: \.self) { Text($0).tag(String?.some($0)) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     Task { await store.scan() }
@@ -85,14 +88,47 @@ struct CleanView: View {
                     }
                 }
                 .disabled(store.isScanning)
-
             }
         }
         .removalDialog(
             wording, isPresented: $showConfirm,
-            details: "It clears logs and app caches. Apps rebuild them as needed."
+            details: "Apps rebuild caches as needed. System caches ask for your password."
         ) {
-            Task { await store.clean() }
+            let ids = selection
+            selection = []
+            Task { await store.clean(ids) }
+        }
+    }
+
+    private var table: some View {
+        Table(shown, selection: $selection) {
+            TableColumn("Target") { target in
+                HStack(spacing: 6) {
+                    FileIconView(path: target.path.path, size: 14)
+                    Text((target.path.path as NSString).abbreviatingWithTildeInPath)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
+            TableColumn("Kind") { target in
+                Text(target.kind).foregroundStyle(.secondary)
+            }
+            .width(110)
+            TableColumn("Size") { target in
+                Text(target.sizeText)
+                    .monospacedDigit()
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .width(100)
+        }
+        .pageTable()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contextMenu(forSelectionType: CleanTarget.ID.self) { ids in
+            Button("Show in Finder") {
+                reveal(ids)
+            }
+        } primaryAction: { ids in
+            reveal(ids)
         }
     }
 
@@ -130,12 +166,14 @@ struct CleanView: View {
         revealInFinder(target.path.path)
     }
 
-    /// The one place to act: what will be deleted, and a clearly labelled button to do it.
+    /// The one place to act: what is selected, and a clearly labelled button to delete it.
     private var footer: some View {
         HStack(spacing: 16) {
             BarSummary(
-                title: "\(store.targets.count) items · \(totalSize)",
-                hint: "Deleting is permanent. Double-click a row to show it in Finder first.")
+                title: "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))",
+                hint:
+                    "Select what to clear, or press ⌘A for all of it. Deleting is permanent. System caches ask for your password.",
+                result: store.message)
             Spacer()
             if store.failedCount > 0 {
                 StatusLabel(
@@ -153,10 +191,10 @@ struct CleanView: View {
             Button {
                 showConfirm = true
             } label: {
-                Label(wording.button, systemImage: "trash")
+                Label(selection.isEmpty ? "Delete…" : wording.button, systemImage: "trash")
             }
             .removalStyle(.delete)
-            .disabled(store.targets.isEmpty || store.isScanning)
+            .disabled(selection.isEmpty || store.isScanning)
         }
         .glassBar()
     }
