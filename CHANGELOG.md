@@ -23,6 +23,8 @@ All notable changes are listed here. The format follows
 
 - Hotspots on the Disk page include dot-folders directly under your home folder, such as
   `~/.cache`, which were left out because only their subfolders were counted.
+- The Appearance tiles in Settings draw a window on a wallpaper in the order Auto, Light and
+  Dark.
 - Background items stay on the Startup page after you read them, so the list shows on every
   visit and the button changes to Refresh Background Items.
 - An empty page shows its message on a plain background instead of over empty table rows.
@@ -110,7 +112,7 @@ All notable changes are listed here. The format follows
   SwiftPM, Go, Cargo, Gradle and uv). A project that a running process works in is skipped.
 - Two doctor checks: **Spotlight Index** and **Download History**.
 - **Appearance** in Settings: System, Light or Dark.
-- Coloured icon tiles in the sidebar, in the style of System Settings.
+- Coloured icon tiles in the sidebar.
 - A shared safety check that every move to the Trash goes through. It refuses empty and
   relative paths, the folders the system and your home folder are built on, and paths that
   reach a protected place through a symlink.

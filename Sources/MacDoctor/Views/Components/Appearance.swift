@@ -9,6 +9,11 @@ enum Appearance: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The name shown for each look, where the system one is called Auto.
+    var title: String {
+        self == .system ? "Auto" : rawValue
+    }
+
     /// Nil makes every window follow macOS again.
     var nsAppearance: NSAppearance? {
         switch self {
@@ -19,38 +24,61 @@ enum Appearance: String, CaseIterable, Identifiable {
     }
 }
 
-/// A drawn miniature of the app window in one look. Drawing it avoids shipping pictures, and
-/// nothing on the user's Mac ends up in them.
+/// A drawn miniature of a window on a wallpaper, in one look.
+/// Drawing it avoids shipping pictures, and nothing on the user's Mac ends up in them.
 private struct AppearanceThumbnail: View {
     let isDark: Bool
 
-    private var window: Color { isDark ? Color(white: 0.13) : Color(white: 0.97) }
-    private var sidebar: Color { isDark ? Color(white: 0.19) : Color(white: 0.90) }
-    private var line: Color { isDark ? Color(white: 0.34) : Color(white: 0.78) }
+    private var window: Color { isDark ? Color(white: 0.16) : Color(white: 0.98) }
+    private var sidebar: Color { isDark ? Color(white: 0.24) : Color(white: 0.90) }
+    private var line: Color { isDark ? Color(white: 0.42) : Color(white: 0.72) }
 
     var body: some View {
-        HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 5) {
-                Capsule().fill(Color.accentColor).frame(height: 5)
-                ForEach(0..<4, id: \.self) { _ in
-                    Capsule().fill(line).frame(height: 5)
-                }
-            }
-            .padding(8)
-            .frame(width: 38)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .background(sidebar)
+        ZStack(alignment: .topLeading) {
+            LinearGradient(
+                colors: isDark
+                    ? [
+                        Color(red: 0.16, green: 0.20, blue: 0.40),
+                        Color(red: 0.36, green: 0.22, blue: 0.46),
+                    ]
+                    : [
+                        Color(red: 0.45, green: 0.66, blue: 0.95),
+                        Color(red: 0.74, green: 0.60, blue: 0.92),
+                    ],
+                startPoint: .topLeading, endPoint: .bottomTrailing)
 
-            VStack(alignment: .leading, spacing: 6) {
-                Capsule().fill(line).frame(width: 34, height: 6)
-                ForEach(0..<4, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: 3).fill(sidebar).frame(height: 9)
+            HStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 2) {
+                        ForEach(0..<3, id: \.self) { _ in
+                            Circle().fill(line).frame(width: 3, height: 3)
+                        }
+                    }
+                    Capsule().fill(Color.accentColor).frame(height: 3)
+                    ForEach(0..<2, id: \.self) { _ in
+                        Capsule().fill(line).frame(height: 3)
+                    }
                 }
+                .padding(5)
+                .frame(width: 26)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .background(sidebar)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Capsule().fill(line).frame(width: 22, height: 3)
+                    ForEach(0..<3, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: 2).fill(sidebar).frame(height: 6)
+                    }
+                }
+                .padding(5)
+                .frame(maxHeight: .infinity, alignment: .top)
             }
-            .padding(8)
-            .frame(maxHeight: .infinity, alignment: .top)
+            .background(window)
+            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .padding(.leading, 12)
+            .padding(.top, 10)
+            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
         }
-        .background(window)
     }
 }
 
@@ -72,12 +100,12 @@ struct AppearancePicker: View {
         case .dark:
             AppearanceThumbnail(isDark: true)
         case .system:
-            // Light on the left and dark on the right, as System Settings draws Auto.
+            // Light on the left and dark on the right for Auto.
             AppearanceThumbnail(isDark: true)
                 .overlay {
                     AppearanceThumbnail(isDark: false)
                         .mask(alignment: .leading) {
-                            Rectangle().frame(width: 55)
+                            Rectangle().frame(width: 42)
                         }
                 }
         }
@@ -91,21 +119,21 @@ struct AppearancePicker: View {
                 } label: {
                     VStack(spacing: 6) {
                         thumbnail(appearance)
-                            .frame(width: 110, height: 76, alignment: .topLeading)
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .frame(width: 84, height: 58, alignment: .topLeading)
+                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                             .overlay {
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
                                     .strokeBorder(
                                         selection == appearance
                                             ? Color.accentColor : Color.secondary.opacity(0.3),
                                         lineWidth: selection == appearance ? 3 : 1)
                             }
-                        Text(appearance.rawValue)
+                        Text(appearance.title)
                             .font(.callout)
                     }
                 }
                 .buttonStyle(SteadyButtonStyle())
-                .accessibilityLabel(appearance.rawValue)
+                .accessibilityLabel(appearance.title)
                 .accessibilityAddTraits(selection == appearance ? .isSelected : [])
             }
         }
