@@ -16,10 +16,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("Appearance") {
-                Picker("Appearance", selection: $appearance) {
-                    ForEach(Appearance.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
+                AppearancePicker(selection: $appearance)
             }
             Section("Updates") {
                 Toggle("Check for updates automatically", isOn: $checkForUpdates)
