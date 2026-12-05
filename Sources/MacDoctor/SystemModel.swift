@@ -14,4 +14,11 @@ final class SystemModel {
     let privacy = PrivacyStore()
     let health = HealthStore()
     let update = UpdateStore()
+    let overview: OverviewStore
+
+    init() {
+        overview = OverviewStore(
+            clean: clean, downloads: downloads, leftovers: leftovers, developer: developer,
+            health: health)
+    }
 }

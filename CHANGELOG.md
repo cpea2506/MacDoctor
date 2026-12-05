@@ -13,6 +13,10 @@ All notable changes are listed here. The format follows
   switch and a Check Now button, and the app menu has Check for Updates…. Turning the switch
   off stops the daily request.
 - An app icon.
+- **Overview answers two questions.** "Space you can get back" adds up caches, old downloads,
+  leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
+  causes, with a link to the page that helps.
+- The sidebar groups pages under Space, Speed and Stale Data.
 
 ### Fixed
 

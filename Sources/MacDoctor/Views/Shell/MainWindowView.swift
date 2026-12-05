@@ -53,7 +53,9 @@ struct MainWindowView: View {
         case .screen(.startup):
             StartupView(store: model.startup)
         case .screen(.overview):
-            ChecksOverviewView(store: model.checks, open: { selection = .check($0) })
+            ChecksOverviewView(
+                overview: model.overview, store: model.checks,
+                openPage: { selection = .screen($0) }, open: { selection = .check($0) })
         case .permission(let service):
             PermissionListView(store: model.privacy, service: service)
         case .check(let id):
