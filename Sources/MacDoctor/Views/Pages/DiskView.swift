@@ -3,9 +3,9 @@ import MacDoctorCore
 import SwiftUI
 
 private enum DiskFilter: String, CaseIterable, Identifiable {
+    case hotspots = "Hotspots"
     case files = "Files"
     case folders = "Folders"
-    case hotspots = "Hotspots"
 
     var id: String {
         rawValue
@@ -14,7 +14,7 @@ private enum DiskFilter: String, CaseIterable, Identifiable {
 
 struct DiskView: View {
     let store: DiskStore
-    @State private var filter: DiskFilter = .files
+    @State private var filter: DiskFilter = .hotspots
     @State private var selection: DiskItem.ID?
     @State private var query = ""
     /// The folders opened by double-clicking, outermost first, where empty means the scan list.
