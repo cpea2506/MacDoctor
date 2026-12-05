@@ -25,6 +25,9 @@ final class HealthStore {
     /// Result of the last menu bar action ("Finder relaunched.", "Cancelled.").
     var actionMessage: String?
 
+    /// Times the Mac struggled, kept on this Mac only.
+    private(set) var slowMoments = SlowMomentLog.load()
+
     private var monitoringTask: Task<Void, Never>?
     private var nudgeTracker = NudgeTracker()
 
@@ -71,6 +74,7 @@ final class HealthStore {
         self.snapshot = snapshot
         lastUpdated = now
         postNudgesIfEnabled(for: snapshot, now: now)
+        recordSlowMoment(snapshot, now: now)
         recordPageIns(snapshot.pageInsPerSec)
     }
 
@@ -174,6 +178,24 @@ final class HealthStore {
         }
     }
 
+    private func recordSlowMoment(_ snapshot: HealthSnapshot, now: Date) {
+        guard UserDefaults.standard.object(forKey: "logSlowMoments") as? Bool ?? true else {
+            return
+        }
+
+        let before = slowMoments
+        slowMoments.observe(snapshot, now: now)
+
+        if slowMoments != before {
+            slowMoments.save()
+        }
+    }
+
+    func clearSlowMoments() {
+        slowMoments.clear()
+        slowMoments.save()
+    }
+
     /// Keeps the last 60 samples for the sparkline.
     private func recordPageIns(_ rate: Int) {
         pageInHistory.append(Double(rate))
@@ -255,5 +277,22 @@ final class HealthStore {
         case .failed(let reason):
             actionMessage = "That did not work: \(reason)"
         }
+    }
+}
+
+extension SlowMomentLog {
+    private static var fileURL: URL {
+        URL.applicationSupportDirectory.appending(path: "MacDoctor/slow-moments.json")
+    }
+
+    static func load() -> SlowMomentLog {
+        (try? JSONDecoder().decode(SlowMomentLog.self, from: Data(contentsOf: fileURL)))
+            ?? SlowMomentLog()
+    }
+
+    func save() {
+        try? FileManager.default.createDirectory(
+            at: Self.fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder().encode(self).write(to: Self.fileURL, options: .atomic)
     }
 }
