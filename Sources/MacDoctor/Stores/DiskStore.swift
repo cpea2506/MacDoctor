@@ -21,7 +21,24 @@ final class DiskStore {
     /// Dropped whenever a scan runs, since sizes may have changed.
     private(set) var folderCache: [String: [DiskItem]] = [:]
 
+    /// Reads the volume, the home folders and the big files, then the deep analysis. Starts
+    /// nothing if a scan is already running.
+    func scanAll() async {
+        await scan()
+        await deepAnalyze()
+    }
+
+    /// Scans once, the first time the Disk page opens.
+    func ensureScanned() async {
+        if report == nil, !isScanning, !isDeepScanning {
+            await scanAll()
+        }
+    }
+
     func scan() async {
+        guard !isScanning else {
+            return
+        }
         isScanning = true
         defer { isScanning = false }
 
@@ -61,6 +78,9 @@ final class DiskStore {
 
     /// Deeper pass: nested folders under home and inside Library, where space actually hides.
     func deepAnalyze() async {
+        guard !isDeepScanning else {
+            return
+        }
         isDeepScanning = true
         defer { isDeepScanning = false }
 
@@ -78,7 +98,7 @@ final class DiskStore {
         }
 
         folderCache = [:]
-        deepFolders = byPath.values
+        deepFolders = SystemParsers.collapsingNested(Array(byPath.values))
             .sorted { $0.bytes > $1.bytes }
             .prefix(300)
             .map { $0 }

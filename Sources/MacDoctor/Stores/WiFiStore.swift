@@ -13,6 +13,9 @@ final class WiFiStore {
     var message: String?
 
     func load() async {
+        guard !isLoading else {
+            return
+        }
         isLoading = true
         defer { isLoading = false }
 

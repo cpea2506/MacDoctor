@@ -28,6 +28,9 @@ final class PrivacyStore {
 
     /// Reads the system database (and the user's, if present) and checks each app is still installed.
     func load() async {
+        guard !isLoading else {
+            return
+        }
         isLoading = true
         defer { isLoading = false }
 

@@ -68,7 +68,7 @@ struct DiskView: View {
     }
 
     private var showsTable: Bool {
-        !trail.isEmpty || (filter == .deep ? !store.deepFolders.isEmpty : store.report != nil)
+        !trail.isEmpty || (filter == .deep ? store.deepScannedAt != nil : store.report != nil)
     }
 
     var body: some View {
@@ -89,6 +89,7 @@ struct DiskView: View {
             }
         }
         .navigationTitle("Disk")
+        .task { await store.ensureScanned() }
         .searchable(text: $query, prompt: "Search files and folders")
         .onChange(of: query) {
             if !displayedItems.contains(where: { $0.id == selection }) { selection = nil }
@@ -96,7 +97,7 @@ struct DiskView: View {
         .focusedSceneValue(
             \.pageActions,
             PageActions(
-                scanTitle: filter == .deep ? "Deep Analyze" : "Rescan Disk",
+                scanTitle: "Rescan Disk",
                 scan: isScanning ? nil : { Task { await scan() } },
                 showInFinder: selection.map { id in { reveal([id]) } },
                 destructiveTitle: selected.map { wording($0).button },
@@ -129,19 +130,9 @@ struct DiskView: View {
                 .fixedSize()
             }
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await scan() }
-                } label: {
-                    if isScanning {
-                        ProgressView()
-                            .controlSize(.small)
-                    } else {
-                        Label("Scan", systemImage: "arrow.clockwise")
-                            .labelStyle(.titleAndIcon)
-                    }
+                if isScanning {
+                    ProgressView().controlSize(.small)
                 }
-                .disabled(isScanning)
-                .help(filter == .deep ? "Deep analyze disk usage" : "Rescan disk usage")
             }
         }
     }
@@ -186,35 +177,23 @@ struct DiskView: View {
     }
 
     @ViewBuilder private var placeholder: some View {
-        if isScanning {
-            ScanPromptView(
-                icon: "internaldrive",
-                title: "Scanning…",
-                message: "Reading folders and looking for the biggest files.",
-                isScanning: true,
-                actionTitle: "Scan Now",
-                action: {}
+        if filter == .deep {
+            ScanningView(
+                icon: "sparkle.magnifyingglass", title: "Analyzing folders…",
+                message:
+                    "Looks inside your home folder and Library to find where space really goes. You can use other pages meanwhile."
             )
         } else {
-            ScanPromptView(
-                icon: filter == .deep ? "sparkle.magnifyingglass" : "internaldrive",
-                title: filter == .deep ? "Deep analysis" : "No scan yet",
-                message: filter == .deep
-                    ? "Looks inside your home folder and Library to find where space really goes."
-                    : "Reads volume usage, the largest home folders and the big files.",
-                isScanning: false,
-                actionTitle: filter == .deep ? "Deep Analyze" : "Scan Now",
-                action: { Task { await scan() } }
+            ScanningView(
+                icon: "internaldrive", title: "Scanning…",
+                message:
+                    "Reads volume usage, the largest home folders and the big files. You can use other pages meanwhile."
             )
         }
     }
 
     private func scan() async {
-        if filter == .deep {
-            await store.deepAnalyze()
-        } else {
-            await store.scan()
-        }
+        await store.scanAll()
     }
 
     private func reveal(_ ids: Set<DiskItem.ID>) {
