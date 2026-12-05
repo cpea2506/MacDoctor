@@ -21,7 +21,6 @@ final class DeveloperStore {
         var backups: [(url: URL, name: String, date: Date?)] = []
     }
 
-    /// Folders under the home folder where projects usually live.
     nonisolated private static let projectFolders = [
         "Projects", "Code", "dev", "src", "Sites", "GitHub", "Workspace", "Repos", "Development",
         "www",

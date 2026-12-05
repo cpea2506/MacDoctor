@@ -62,7 +62,6 @@ struct MainWindowView: View {
     }
 
     var body: some View {
-        // The sidebar is always visible: fixed visibility and no toggle in the toolbar.
         NavigationSplitView(columnVisibility: .constant(.all)) {
             SidebarView(model: model, selection: $selection)
                 .navigationSplitViewColumnWidth(250)
@@ -83,7 +82,6 @@ struct MainWindowView: View {
                 detailContent
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            // Anchor to the top edge even when the page below is empty or short.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .navigationSplitViewStyle(.balanced)

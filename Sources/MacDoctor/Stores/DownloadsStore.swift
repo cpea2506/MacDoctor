@@ -79,7 +79,6 @@ final class DownloadsStore {
         return found
     }
 
-    /// Moves the chosen items to the Trash, which can be undone.
     func trash(_ ids: Set<DownloadItem.ID>) async {
         let chosen = rows.filter { ids.contains($0.id) }
         guard !chosen.isEmpty else {

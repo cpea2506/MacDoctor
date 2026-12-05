@@ -63,7 +63,6 @@ final class LeftoversStore {
         return candidates
     }
 
-    /// Moves the chosen leftovers to the Trash, which can be undone.
     func trash(_ ids: Set<LeftoverItem.ID>) async {
         let chosen = rows.filter { ids.contains($0.id) }
         guard !chosen.isEmpty else {
