@@ -16,9 +16,14 @@ final class StartupStore {
     private var backgroundItems = StartupStore.savedBackgroundItems()
     private(set) var hasReadBackgroundItems = UserDefaults.standard.bool(
         forKey: StartupStore.readKey)
+    /// Whether the password prompt was shown once, so a cancel is not asked again on every visit.
+    private(set) var hasAskedForBackgroundItems =
+        UserDefaults.standard.bool(forKey: StartupStore.askedKey)
+        || UserDefaults.standard.bool(forKey: StartupStore.readKey)
 
     private static let itemsKey = "backgroundItems"
     private static let readKey = "backgroundItemsRead"
+    private static let askedKey = "backgroundItemsAsked"
 
     private static func savedBackgroundItems() -> [StartupItem] {
         let saved = UserDefaults.standard.array(forKey: itemsKey) as? [[String: String]] ?? []
@@ -54,6 +59,8 @@ final class StartupStore {
     /// Reads the background items macOS keeps, which only root can list, through one password
     /// prompt. The list is read-only because System Settings owns these switches.
     func readBackgroundItems() async {
+        hasAskedForBackgroundItems = true
+        UserDefaults.standard.set(true, forKey: Self.askedKey)
         let file = FileManager.default.temporaryDirectory
             .appendingPathComponent("macdoctor-btm-\(UUID().uuidString).txt")
         defer { try? FileManager.default.removeItem(at: file) }

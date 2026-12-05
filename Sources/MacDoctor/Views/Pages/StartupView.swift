@@ -67,6 +67,13 @@ struct StartupView: View {
                 title: "\(store.items.count) items · \(broken) with a missing program", hint: hint,
                 result: store.message)
             Spacer()
+            Button(
+                store.hasReadBackgroundItems ? "Refresh Background Items" : "Read Background Items"
+            ) {
+                Task { await store.readBackgroundItems() }
+            }
+            .help("List the background items macOS keeps. Asks for your password.")
+            .controlSize(.large)
             Button {
                 if let item = selected { requestRemoval(item) }
             } label: {
@@ -85,7 +92,7 @@ struct StartupView: View {
         guard let selected else {
             return store.hasReadBackgroundItems
                 ? "Select an item to remove it."
-                : "Select an item to remove it. Read Background Items lists what macOS keeps and asks for your password once."
+                : "Select an item to remove it. Read Background Items asks for your password."
         }
 
         if !selected.isRemovable {
@@ -180,19 +187,12 @@ struct StartupView: View {
                 .labelsHidden()
                 .fixedSize()
             }
-            ToolbarItem {
-                Button(
-                    store.hasReadBackgroundItems
-                        ? "Refresh Background Items" : "Read Background Items",
-                    systemImage: "list.bullet.rectangle"
-                ) {
-                    Task { await store.readBackgroundItems() }
-                }
-                .help("List the background items macOS keeps. Asks for your password.")
-            }
             ScanActivityItem(isActive: false)
         }
-        .task { if store.scannedAt == nil { await store.scan() } }
+        .task {
+            if store.scannedAt == nil { await store.scan() }
+            if !store.hasAskedForBackgroundItems { await store.readBackgroundItems() }
+        }
         .onChange(of: selection) { store.message = nil }
         .removalDialog(
             pendingRemoval?.removalWording ?? RemovalWording(.remove, subject: "item"),
