@@ -1,0 +1,92 @@
+import MacDoctorCore
+import Observation
+
+/// What the Overview page adds up, taken from the stores that already scan for their own pages.
+@Observable
+@MainActor
+final class OverviewStore {
+    /// One place the user can get space back from, linked to the page that removes it.
+    struct SpaceRow: Identifiable {
+        let screen: MainScreen
+        let title: String
+        let bytes: Int64
+        let isMeasuring: Bool
+
+        var id: MainScreen { screen }
+    }
+
+    private let clean: CleanStore
+    private let downloads: DownloadsStore
+    private let leftovers: LeftoversStore
+    private let developer: DeveloperStore
+    private let health: HealthStore
+
+    init(
+        clean: CleanStore, downloads: DownloadsStore, leftovers: LeftoversStore,
+        developer: DeveloperStore, health: HealthStore
+    ) {
+        self.clean = clean
+        self.downloads = downloads
+        self.leftovers = leftovers
+        self.developer = developer
+        self.health = health
+    }
+
+    var spaceRows: [SpaceRow] {
+        [
+            SpaceRow(
+                screen: .clean, title: "Caches and logs",
+                bytes: clean.targets.reduce(0) { $0 + $1.bytes },
+                isMeasuring: clean.isScanning || clean.scannedAt == nil),
+            SpaceRow(
+                screen: .downloads, title: "Old downloads",
+                bytes: downloads.rows.reduce(0) { $0 + $1.bytes },
+                isMeasuring: downloads.isScanning || downloads.scannedAt == nil),
+            SpaceRow(
+                screen: .leftovers, title: "Leftovers of removed apps",
+                bytes: leftovers.rows.reduce(0) { $0 + $1.bytes },
+                isMeasuring: leftovers.isScanning || leftovers.scannedAt == nil),
+            SpaceRow(
+                screen: .developerData, title: "Developer data",
+                bytes: developer.rows.filter(\.movesToTrash).reduce(0) { $0 + $1.bytes },
+                isMeasuring: developer.isScanning || developer.scannedAt == nil),
+        ]
+    }
+
+    /// The sum is an upper bound, since cloned and sparse files can free less than their size.
+    var spaceTotal: Int64 {
+        spaceRows.reduce(0) { $0 + $1.bytes }
+    }
+
+    var isMeasuring: Bool {
+        spaceRows.contains(where: \.isMeasuring)
+    }
+
+    /// Whether the first health sample has arrived, so an empty list means nothing is wrong.
+    var hasHealthSample: Bool {
+        health.snapshot.diskFreeFraction != nil
+    }
+
+    var causes: [SlowCause] {
+        SlownessCauses.rank(SlownessInputs(health: health.snapshot))
+    }
+
+    /// Scans one source after another so a page that opens at launch never starts every walk at once.
+    func measureSpace(force: Bool = false) async {
+        if force || clean.scannedAt == nil {
+            await clean.scan()
+        }
+
+        if force || downloads.scannedAt == nil {
+            await downloads.scan()
+        }
+
+        if force || leftovers.scannedAt == nil {
+            await leftovers.scan()
+        }
+
+        if force || developer.scannedAt == nil {
+            await developer.scan()
+        }
+    }
+}

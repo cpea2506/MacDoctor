@@ -1,9 +1,12 @@
 import MacDoctorCore
 import SwiftUI
 
-/// The overview that triages checks, with what needs attention first and the rest compact.
+/// The overview that answers what space can be recovered and why the Mac feels slow, then
+/// triages the checks with what needs attention first.
 struct ChecksOverviewView: View {
+    let overview: OverviewStore
     let store: ChecksStore
+    let openPage: (MainScreen) -> Void
     let open: (String) -> Void
 
     private var attention: [CheckResult] {
@@ -17,36 +20,33 @@ struct ChecksOverviewView: View {
     }
 
     var body: some View {
-        Group {
-            if store.results.isEmpty {
-                ScanningView(
-                    icon: "stethoscope", title: "Running checks…",
-                    message:
-                        "System Integrity Protection, Homebrew, developer tools, disk health and uptime. Everything is read-only."
-                )
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 28) {
-                        summaryCard
-                        if !attention.isEmpty {
-                            group("Needs attention") {
-                                ForEach(attention) { result in
-                                    CheckAttentionRow(
-                                        result: result, remedy: remedy(for: result),
-                                        open: { open(result.id) })
-                                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                spaceCard
+                slowCard
+
+                if store.results.isEmpty {
+                    Label("Running checks…", systemImage: "stethoscope")
+                        .foregroundStyle(.secondary)
+                } else {
+                    summaryCard
+                    if !attention.isEmpty {
+                        group("Needs attention") {
+                            ForEach(attention) { result in
+                                CheckAttentionRow(
+                                    result: result, remedy: remedy(for: result),
+                                    open: { open(result.id) })
                             }
                         }
-
-                        compactGroup("Passed", results(.ok), symbol: CheckStatus.ok)
-                        compactGroup(
-                            "Not available", results(.skipped), symbol: CheckStatus.skipped)
                     }
-                    .padding(WindowLayout.pageInset)
-                    .frame(maxWidth: 760, alignment: .leading)
-                    .frame(maxWidth: .infinity)
+
+                    compactGroup("Passed", results(.ok), symbol: CheckStatus.ok)
+                    compactGroup("Not available", results(.skipped), symbol: CheckStatus.skipped)
                 }
             }
+            .padding(WindowLayout.pageInset)
+            .frame(maxWidth: 760, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .navigationTitle("Overview")
         .focusedSceneValue(
@@ -56,12 +56,89 @@ struct ChecksOverviewView: View {
                 scan: store.isChecking ? nil : { Task { await store.runAll() } })
         )
         .task {
+            async let measured: Void = overview.measureSpace()
+
             if store.results.isEmpty {
                 await store.runAll()
             }
+
+            await measured
         }
         .toolbar {
-            ScanActivityItem(isActive: store.isChecking)
+            ScanActivityItem(isActive: store.isChecking || overview.isMeasuring)
+        }
+    }
+
+    private var spaceCard: some View {
+        group("Space you can get back") {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(overview.spaceRows) { row in
+                    Button {
+                        openPage(row.screen)
+                    } label: {
+                        HStack {
+                            Text(row.title)
+                            Spacer()
+                            if row.isMeasuring && row.bytes == 0 {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Text(formatBytes(row.bytes)).monospacedDigit()
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Divider()
+                Text("Up to \(formatBytes(overview.spaceTotal))")
+                    .font(.headline).monospacedDigit()
+            }
+            .padding(WindowLayout.cardPadding)
+            .background(
+                .quaternary.opacity(0.5),
+                in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
+        }
+    }
+
+    private var slowCard: some View {
+        group("Why it feels slow") {
+            VStack(alignment: .leading, spacing: 12) {
+                if overview.causes.isEmpty {
+                    Label(
+                        overview.hasHealthSample ? "Nothing is slowing this Mac" : "Checking…",
+                        systemImage: overview.hasHealthSample ? "checkmark.circle" : "clock"
+                    )
+                    .foregroundStyle(.secondary)
+                }
+
+                ForEach(overview.causes) { cause in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(cause.title).font(.headline)
+                        Text(cause.detail).font(.callout).foregroundStyle(.secondary)
+
+                        if let screen = screen(for: cause.target) {
+                            Button("Open \(screen.rawValue)") { openPage(screen) }
+                                .buttonStyle(.link)
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(WindowLayout.cardPadding)
+            .background(
+                .quaternary.opacity(0.5),
+                in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
+        }
+    }
+
+    private func screen(for target: SlowCause.Target) -> MainScreen? {
+        switch target {
+        case .diskSpace: .disk
+        case .memory: .health
+        case .startup: .startup
+        case .none: nil
         }
     }
 
