@@ -56,6 +56,20 @@ struct SettingsView: View {
                 Button("Clear History") { HistoryStore.shared.clear() }
                     .disabled(HistoryStore.shared.log.entries.isEmpty)
             }
+            if !IgnoreStore.shared.list.paths.isEmpty {
+                Section("Never suggested") {
+                    ForEach(IgnoreStore.shared.list.paths, id: \.self) { path in
+                        HStack {
+                            Text(path).lineLimit(1).truncationMode(.middle)
+                            Spacer()
+                            Button("Remove") { IgnoreStore.shared.remove(path) }
+                        }
+                    }
+                    Text("A removed item shows up again after the next scan.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
             Section("Monitoring") {
                 Picker("Refresh every", selection: $store.refreshInterval) {
                     ForEach([1.0, 2.0, 3.0, 5.0], id: \.self) { Text("\(Int($0)) seconds").tag($0) }
