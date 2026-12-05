@@ -1,9 +1,8 @@
 import Foundation
 
-/// Builds AppleScript that runs one shell command behind the macOS administrator password prompt.
+/// A wrapper that runs one shell command behind the macOS administrator password prompt.
 /// The system dialog is the confirmation, so callers never handle the password.
 public enum AdminScript {
-    /// Single-quotes `text` for /bin/sh.
     public static func quote(_ text: String) -> String {
         "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
@@ -13,23 +12,21 @@ public enum AdminScript {
             + "with administrator privileges"
     }
 
-    /// Escapes text for use inside an AppleScript string literal.
     public static func escaped(_ text: String) -> String {
         text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(
             of: "\"", with: "\\\"")
     }
 
-    /// What an administrator-prompt command came to.
+    /// The result of a command run behind the administrator prompt.
     public enum Outcome: Sendable, Equatable {
         case success
-        /// The user dismissed the password prompt. Nothing was changed.
+        /// The dismissal of the password prompt, after which nothing was changed.
         case cancelled
         case failed(String)
     }
 
-    /// osascript exits 0 on success and reports a dismissed password prompt as error -128. Anything
-    /// else is a failure, with osascript's first line as the reason. This replaces searching the
-    /// output for the word "error", which also matched harmless text.
+    /// Treats error -128 as a cancel because `osascript` reports a dismissed password prompt that
+    /// way, and anything else as a failure that shows the first line of its output.
     public static func outcome(status: Int32, output: String) -> Outcome {
         if status == 0 {
             return .success
@@ -44,7 +41,6 @@ public enum AdminScript {
         return .failed(reason)
     }
 
-    /// Runs `command` as root behind the macOS password prompt.
     public static func run(_ command: String, prompt: String, timeout: TimeInterval = 120) async
         -> Outcome
     {

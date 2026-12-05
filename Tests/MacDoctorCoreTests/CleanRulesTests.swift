@@ -25,8 +25,7 @@ struct CleanRulesTests {
         let found = CleanRules.cacheFolders(
             in: root, skipping: [root.appendingPathComponent("Homebrew").path],
             runningNames: ["com.example.chat", "browser"])
-        // Apple's, hidden, skipped and running apps' folders are left out. "com.example.chat.ShipIt"
-        // belongs to the running Slack too.
+        // Hidden, skipped and running apps keep their folders, and so do a running app's helpers.
         #expect(Set(found.map(\.lastPathComponent)) == ["com.example.player"])
     }
 

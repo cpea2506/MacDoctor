@@ -3,7 +3,7 @@ import MacDoctorCore
 import Testing
 
 struct AppFootprintTests {
-    /// A throwaway home folder with the given files and folders under Library.
+    /// Creates a throwaway home so no test ever touches the real Library.
     private func makeHome(_ paths: [String]) throws -> URL {
         let home = FileManager.default.temporaryDirectory
             .appendingPathComponent("footprint-\(UUID().uuidString)")

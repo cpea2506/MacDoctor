@@ -9,8 +9,7 @@ public struct PermissionEntry: Identifiable, Sendable, Equatable {
     public let clientType: Int
     public let authValue: Int
     public let lastModified: Date
-    /// True when the entry is in the system-wide database, which only root can change. Services
-    /// such as Accessibility, Screen Recording and Full Disk Access live there.
+    /// Whether the entry is in the system-wide database, which only root can change.
     public var isSystemWide = false
 
     public init(
@@ -23,8 +22,8 @@ public struct PermissionEntry: Identifiable, Sendable, Equatable {
         self.lastModified = lastModified
     }
 
-    /// A readable name for an entry that has no app to ask: the last part of its identifier,
-    /// skipping a trailing hash ("Helper.4DB4563826BAD0EB2F6…" shows as "Helper").
+    /// A readable name for an entry that has no app to ask, the last part of its identifier
+    /// without a trailing hash.
     public var displayName: String {
         if clientType != 0 {
             return (client as NSString).lastPathComponent
@@ -57,9 +56,9 @@ public struct PermissionEntry: Identifiable, Sendable, Equatable {
 /// What MacDoctor concluded about an entry's app.
 public enum PermissionStatus: Sendable {
     case installed
-    /// Neither LaunchServices nor Spotlight knows the app. The only status that may be removed.
+    /// An app that neither LaunchServices nor Spotlight knows, the only status that may be removed.
     case notFound
-    /// Never offered for removal: Apple's own clients and path-type clients.
+    /// An entry never offered for removal, such as Apple's own clients and path-type clients.
     case kept
 
     public var label: String {
@@ -102,8 +101,8 @@ public enum PermissionServices {
         ("kTCCServiceAppleEvents", "Automation"),
     ]
 
-    /// Friendly name for a TCC service. Unknown ones lose the prefix and get spaces,
-    /// for example `kTCCServiceSystemPolicyDesktopFolder` becomes "System Policy Desktop Folder".
+    /// Turns a TCC service into a readable name, because unknown ones would otherwise show a raw
+    /// `kTCCService` key.
     public static func name(for service: String) -> String {
         if let match = known.first(where: { $0.service == service }) {
             return match.name
@@ -123,7 +122,6 @@ public enum PermissionServices {
         return result
     }
 
-    /// Known services first in a fixed order, then the rest alphabetically.
     public static func sorted(_ services: [String]) -> [String] {
         func rank(_ service: String) -> Int {
             known.firstIndex { $0.service == service } ?? known.count
@@ -149,8 +147,8 @@ public enum PermissionParser {
         }
     }
 
-    /// Reads `sqlite3 -readonly -json` output. sqlite3 prints nothing for zero rows. One entry per
-    /// (service, client): the table's key also includes an indirect object, which would repeat rows.
+    /// Merges rows into one entry per service and client, because the table's key also includes
+    /// an indirect object that would repeat rows.
     public static func entries(fromJSON text: String) -> [PermissionEntry] {
         guard let start = text.firstIndex(of: "["),
             let rows = try? JSONDecoder().decode([Row].self, from: Data(text[start...].utf8))
@@ -167,7 +165,6 @@ public enum PermissionParser {
                 lastModified: Date(timeIntervalSince1970: TimeInterval(row.lastModified)))
 
             if let existing = byID[entry.id] {
-                // Keep the newest row, and call it allowed if any row allows it.
                 let allowed = existing.authValue == 2 || entry.authValue == 2
                 let newest = existing.lastModified >= entry.lastModified ? existing : entry
                 byID[entry.id] = PermissionEntry(
@@ -183,9 +180,8 @@ public enum PermissionParser {
 }
 
 public enum PermissionAudit {
-    /// A false "not installed" is the dangerous mistake: resetting a helper's access breaks an
-    /// app that is still there. So an entry is only `notFound` when two independent lookups
-    /// both miss, and Apple's own clients and path-type clients are never removable.
+    /// Calls an entry `notFound` only when two independent lookups both miss, because a false
+    /// "not installed" is the dangerous mistake.
     public static func status(
         for entry: PermissionEntry, foundByLaunchServices: Bool, foundBySpotlight: Bool
     ) -> PermissionStatus {
@@ -196,17 +192,16 @@ public enum PermissionAudit {
         return foundByLaunchServices || foundBySpotlight ? .installed : .notFound
     }
 
-    /// One `mdfind` query that finds every bundle identifier in `ids`.
     public static func spotlightQuery(ids: [String]) -> String {
         ids.map { "kMDItemCFBundleIdentifier == '\($0.replacingOccurrences(of: "'", with: ""))'" }
             .joined(separator: " || ")
     }
 }
 
-/// A throwaway app bundle used to make `tccutil reset` work for an app that is gone: `tccutil`
-/// resolves the bundle identifier through LaunchServices and refuses unknown ones (error -10814).
+/// A throwaway app bundle that lets `tccutil reset` work for an app that is gone, because it
+/// refuses identifiers LaunchServices does not know (error -10814).
 public enum StubBundle {
-    /// Identifiers come from a database and end up in file paths and commands, so they must be plain.
+    /// Rejects odd identifiers because they come from a database and end up in paths and commands.
     public static func isSafeBundleID(_ id: String) -> Bool {
         guard let first = id.first, id.count <= 200, !id.contains("..") else {
             return false
@@ -219,10 +214,8 @@ public enum StubBundle {
         return plain(first) && id.allSatisfy { plain($0) || ".-_".contains($0) }
     }
 
-    /// Whether a TCC client name may be passed to `tccutil` and written into a stand-in bundle.
-    /// Some apps register names with spaces and colons, such as "unity.Studio Name.Game", so those
-    /// are allowed. Every name is quoted in commands and escaped in the plist, and the stand-in
-    /// folder is named by number, so the name never reaches a path.
+    /// Allows names with spaces or colons, as Unity games register, because they are quoted in
+    /// commands and escaped in the plist, and the stand-in folder is named by number.
     public static func isSafeTCCClient(_ id: String) -> Bool {
         guard let first = id.first, id.count <= 200, !id.contains("..") else {
             return false
@@ -250,9 +243,8 @@ public enum StubBundle {
             """
     }
 
-    /// One shell command that resets the permission of each app with `tccutil`, for entries that
-    /// only root can change. Each app has a stand-in bundle at `stub`, which is registered for the
-    /// moment `tccutil` needs it and unregistered afterwards. Returns nil if nothing is safe to run.
+    /// Resets permissions that only root can change, registering each stand-in bundle at `stub`
+    /// only while `tccutil` runs so that nothing stays registered.
     public static func adminResetCommand(
         resets: [(service: String, bundleID: String, stub: String)], lsregister: String
     ) -> String? {
@@ -276,7 +268,6 @@ public enum StubBundle {
         .replacingOccurrences(of: ">", with: "&gt;")
     }
 
-    /// The name `tccutil` takes: the TCC service without its `kTCCService` prefix.
     public static func tccutilService(for service: String) -> String {
         service.hasPrefix("kTCCService") ? String(service.dropFirst(11)) : service
     }

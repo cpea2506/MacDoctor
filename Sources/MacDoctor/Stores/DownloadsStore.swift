@@ -28,7 +28,8 @@ final class DownloadsStore {
         isScanning = true
         defer { isScanning = false }
 
-        // Walking folders and asking Spotlight for dates is blocking work: keep it off the main thread.
+        // Walking folders and asking Spotlight for dates is blocking work, so keep it off the main
+        // thread.
         let found = await Task.detached { Self.findStaleDownloads() }.value
         var items: [DownloadItem] = []
 

@@ -79,7 +79,7 @@ struct DeveloperDataTests {
         }
 
         let found = DeveloperData.packageCacheFolders(home: home)
-        // ".cargo/registry/src" holds unpacked sources, not the download cache.
+        // The cargo registry source folder holds unpacked sources, not the download cache.
         #expect(Set(found.map(\.tool)) == ["npm", "pip"])
     }
 }

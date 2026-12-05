@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The left side of every action bar: what the page holds, then one line saying what to do next.
-/// After an action, its result takes the place of the instruction until the selection changes.
+/// The left side of every action bar. After an action its result replaces the instruction
+/// until the selection changes.
 struct BarSummary: View {
     let title: String
     let hint: String

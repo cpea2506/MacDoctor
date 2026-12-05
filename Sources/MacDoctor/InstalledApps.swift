@@ -1,14 +1,11 @@
 import AppKit
 import MacDoctorCore
 
-/// "Is this app still on this Mac?" asked two independent ways, LaunchServices first and Spotlight
-/// for what it missed, because a wrong "not installed" is the dangerous answer. The lookups run
-/// off the main thread.
+/// Whether an app is still installed. A wrong "not installed" is the dangerous answer,
+/// so two sources are asked.
 enum InstalledApps {
     struct Lookup: Sendable {
-        /// Where LaunchServices found each app, by bundle identifier.
         let paths: [String: String]
-        /// The identifiers Spotlight found among those LaunchServices missed.
         let spotlight: Set<String>
 
         func isInstalled(_ id: String) -> Bool {
@@ -33,7 +30,6 @@ enum InstalledApps {
         return Lookup(paths: paths, spotlight: await spotlight(missing))
     }
 
-    /// The identifier of every app Spotlight knows.
     static func allBundleIDs() async -> Set<String> {
         let output = await CommandRunner.run(
             "/usr/bin/mdfind", ["kMDItemContentType == 'com.apple.application-bundle'"],
@@ -53,7 +49,7 @@ enum InstalledApps {
         return await bundleIDs(listedIn: output)
     }
 
-    /// Reads each app path in `output` for its identifier, off the main thread.
+    /// Keeps the blocking bundle reads off the main thread.
     private static func bundleIDs(listedIn output: String) async -> Set<String> {
         await Task.detached { () -> Set<String> in
             var found: Set<String> = []

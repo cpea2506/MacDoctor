@@ -20,7 +20,7 @@ struct HealthView: View {
         rows.first { $0.id == selection }
     }
 
-    /// Where the program of a process lives. Kernel and virtual processes have no file.
+    /// Returns nil for kernel and virtual processes, which have no file.
     private func executablePath(_ sample: ProcessSample) -> String? {
         sample.name.hasPrefix("/") && FileManager.default.fileExists(atPath: sample.name)
             ? sample.name : nil

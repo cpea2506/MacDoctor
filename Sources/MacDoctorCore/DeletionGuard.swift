@@ -1,10 +1,7 @@
 import Foundation
 
-/// The last check before anything is moved to the Trash, whichever page asked. It refuses paths
-/// that are malformed or that point at a place the system or the user's home is built on.
-///
-/// Symlinks are resolved first: a symlinked folder in the middle of a path would otherwise let a
-/// harmless-looking name lead into a protected one.
+/// The last check before anything goes to the Trash, whichever page asked.
+/// It protects the places the system and the home folder are built on.
 public enum DeletionGuard {
     /// Folders that are never removed as a whole, only what is inside them.
     private static let protectedFolders: Set<String> = [
@@ -19,7 +16,8 @@ public enum DeletionGuard {
         "Library", "Desktop", "Documents", "Downloads", "Movies", "Music", "Pictures", "Public",
     ]
 
-    /// Why `path` must not be removed, or nil when it may be.
+    /// Returns the reason `path` must not be removed, or nil when it may be, so a caller can show
+    /// it.
     public static func rejection(for path: String, home: String = NSHomeDirectory()) -> String? {
         guard !path.isEmpty, path.hasPrefix("/") else {
             return "The path is not absolute."
@@ -45,8 +43,8 @@ public enum DeletionGuard {
         return nil
     }
 
-    /// Where the item really is: every folder above it resolved through symlinks. The item itself
-    /// is kept as named, because moving a symlink to the Trash moves the link, not its target.
+    /// Keeps the item itself as named, because moving a symlink to the Trash moves the link, not
+    /// its target.
     public static func effectivePath(_ path: String) -> String {
         let url = URL(fileURLWithPath: path).standardized
 

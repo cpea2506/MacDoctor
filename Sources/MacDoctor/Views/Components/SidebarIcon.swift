@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The colours of System Settings' icon tiles. They stay the same in light and dark mode, richer
-/// than the adaptive system tints, so the sidebar reads like the Settings sidebar.
+/// The fixed tile colours, richer than the adaptive system tints, that stay the same in light
+/// and dark mode.
 enum TileColor {
     static let blue = Color(red: 0.00, green: 0.48, blue: 1.00)
     static let cyan = Color(red: 0.20, green: 0.68, blue: 0.90)
@@ -15,9 +15,8 @@ enum TileColor {
     static let gray = Color(red: 0.56, green: 0.56, blue: 0.58)
 }
 
-/// A sidebar icon in the System Settings style: a white symbol on a coloured rounded square that
-/// is a little lighter at the top. The text beside it carries the meaning, so the icon is
-/// decoration for VoiceOver.
+/// A sidebar icon that shows a white symbol on a coloured rounded square. It is decoration for
+/// assistive technology, since the text beside it carries the meaning.
 struct SidebarIcon: View {
     let systemName: String
     let tint: Color

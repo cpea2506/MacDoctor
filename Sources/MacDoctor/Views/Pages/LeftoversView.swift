@@ -1,12 +1,12 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Settings, caches and data in ~/Library named after apps that can no longer be found.
+/// The page that lists settings, caches and data in ~/Library of apps that are gone.
 struct LeftoversView: View {
     let store: LeftoversStore
     @State private var selection: Set<LeftoverItem.ID> = []
     @State private var query = ""
-    /// Nil shows every kind.
+    /// The kind the list is limited to, or nil for every kind.
     @State private var kind: String?
 
     private var kinds: [String] {
@@ -21,7 +21,7 @@ struct LeftoversView: View {
             subject: RemovalWording.subject(count: selection.count, size: formatBytes(size)))
     }
 
-    /// Moves the selection to the Trash at once: the Trash is the undo, so no alert asks first.
+    /// Skips the confirmation because the Trash already lets the user undo the move.
     private func trashSelection() {
         let ids = selection
         selection = []

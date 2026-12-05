@@ -1,10 +1,8 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Review before an uninstall: the app and the files it keeps, each with a size and a checkbox.
-/// Files named after the app's bundle identifier or exactly like the app start checked, so the
-/// main data goes with the app. Name matches start unchecked only when another installed app has
-/// the same name. Everything goes to the Trash, so the user can put it back.
+/// The review before an uninstall. Data named after the app starts checked, unless another
+/// installed app shares its name.
 struct UninstallSheet: View {
     let plan: UninstallPlan
     let wording: RemovalWording

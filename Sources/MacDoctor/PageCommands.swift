@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The Page menu: the toolbar actions of whichever page is in front, with their shortcuts.
 struct PageCommands: Commands {
     @FocusedValue(\.pageActions) private var actions
 

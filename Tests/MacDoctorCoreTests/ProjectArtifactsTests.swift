@@ -43,7 +43,7 @@ struct ProjectArtifactsTests {
     @Test func aFolderWithoutItsManifestIsLeftAlone() throws {
         let root = root()
         defer { try? FileManager.default.removeItem(at: root) }
-        // "target" and "build" next to nothing that proves a project: not ours to judge.
+        // A folder named "target" or "build" with no manifest beside it is not provably a project.
         try make(root, ["docs/target/"], date: old)
         #expect(ProjectArtifacts.find(in: root, now: now).isEmpty)
     }

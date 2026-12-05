@@ -1,9 +1,9 @@
 import AppKit
 import MacDoctorCore
 
-/// Moving files to the Trash, from where they can be put back.
+/// The way files are removed so they can always be put back.
 enum Trash {
-    /// Returns the reason it failed, or nil when everything moved.
+    /// Returns a failure as text so callers can show it without handling errors.
     static func recycle(_ paths: [String]) async -> String? {
         if let refusal = paths.lazy.compactMap({ DeletionGuard.rejection(for: $0) }).first {
             Log.trash.error("Refused to move to the Trash: \(refusal, privacy: .public)")

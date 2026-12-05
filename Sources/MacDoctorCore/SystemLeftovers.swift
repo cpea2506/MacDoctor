@@ -5,8 +5,8 @@ public enum SystemLeftoverKind: String, Sendable {
     case privilegedHelper = "Privileged helper"
 }
 
-/// A system-wide file left behind by an app that is gone: a kernel extension in /Library/Extensions
-/// or a privileged helper in /Library/PrivilegedHelperTools, with the launchd plist that starts it.
+/// A system-wide file left behind by an app that is gone, such as a kernel extension or a
+/// privileged helper, with the launchd plist that starts it.
 public struct SystemLeftover: Identifiable, Sendable {
     public var id: String { path }
     public let path: String
@@ -29,16 +29,15 @@ public struct SystemLeftover: Identifiable, Sendable {
 }
 
 public enum SystemLeftoverRules {
-    /// The first two labels of a bundle identifier: "com.example" for "com.example.driver.Disk".
+    /// Returns the vendor of a bundle identifier, its first two labels, such as com.example.
     public static func vendorPrefix(_ id: String) -> String? {
         let labels = id.split(separator: ".")
 
         return labels.count >= 3 ? labels.prefix(2).joined(separator: ".") : nil
     }
 
-    /// Conservative on purpose: a helper or extension is only a leftover when no installed or running
-    /// app shares its vendor. A real leftover from a vendor that still has another app is missed,
-    /// which is better than removing something a live app depends on.
+    /// Treats an item as a leftover only when no installed or running app shares its vendor,
+    /// because missing a real one is better than removing what a live app depends on.
     public static func isInUse(bundleID: String, installed: Set<String>, running: Set<String>)
         -> Bool
     {
@@ -49,8 +48,7 @@ public enum SystemLeftoverRules {
         return (installed.union(running)).contains { vendorPrefix($0) == vendor }
     }
 
-    /// One shell command that stops each helper and moves every item, with its launchd plist, into
-    /// the user's Trash, owned by them so they can empty it. Run it behind the admin prompt.
+    /// Moves every item into the user's Trash, owned by them so they can empty it.
     public static func removalCommand(
         items: [SystemLeftover], trashFolder: String, stamp: Int, owner: String
     ) -> String {

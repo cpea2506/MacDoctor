@@ -43,7 +43,6 @@ public struct AppInfo: Identifiable, Sendable {
     public var sourceName: String { source.rawValue }
     public var archName: String { arch.rawValue }
 
-    /// Third-party app nobody opened for `days` days (or ever, as far as Spotlight knows).
     public func isUnused(days: Int = 90, now: Date = Date()) -> Bool {
         guard source != .builtIn else { return false }
         guard let lastUsed else { return true }
@@ -54,8 +53,7 @@ public struct AppInfo: Identifiable, Sendable {
 
 public enum AppScanner {
 
-    /// Reads the CPU types of a bundle's executable (`Bundle.executableArchitectures`).
-    /// 16777228 is arm64 and 16777223 is x86_64. Universal binaries with an arm64 slice count as native.
+    /// Counts a universal binary with an arm64 slice as native because it runs natively.
     public static func architecture(fromCPUTypes types: [Int]) -> AppArch {
         if types.contains(16_777_228) { return .native }
 
@@ -78,7 +76,7 @@ public enum AppScanner {
         }
         let casks = caskApps()
         var apps: [AppInfo] = []
-        // At most 8 apps in flight: each one spawns a couple of processes.
+        // At most 8 apps in flight, since each one spawns a couple of processes.
         await withTaskGroup(of: AppInfo.self) { group in
             var iterator = urls.makeIterator()
 
@@ -99,18 +97,14 @@ public enum AppScanner {
         return apps.sorted { $0.bytes > $1.bytes }
     }
 
-    /// The Homebrew cask that installed the app with this file name, such as "slack" for
-    /// "Slack.app", or nil when no cask did.
     public static func caskToken(forAppFile fileName: String) -> String? {
         caskTokens()[fileName]
     }
 
-    /// File names of apps installed by Homebrew casks (Caskroom/<token>/<version>/<App>.app).
     static func caskApps() -> Set<String> {
         Set(caskTokens().keys)
     }
 
-    /// App file name to cask token, read from the Caskroom folders.
     private static func caskTokens() -> [String: String] {
         let fileManager = FileManager.default
         var tokens: [String: String] = [:]

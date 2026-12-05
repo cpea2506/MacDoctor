@@ -2,11 +2,11 @@ import Foundation
 
 /// What a remove button does, which decides its verb everywhere in the app.
 public enum RemovalKind: Sendable {
-    /// Goes to the Trash and can be put back.
+    /// An item sent to the Trash, which can be put back.
     case trash
-    /// Gone for good.
+    /// A removal that cannot be undone.
     case delete
-    /// An entry is reset or removed, with nothing to put back from the Trash.
+    /// A reset or removal with nothing to put back from the Trash.
     case remove
 }
 
@@ -14,7 +14,7 @@ public enum RemovalKind: Sendable {
 /// never reads three different ways. Pages build one of these and use its strings.
 public struct RemovalWording: Sendable {
     public let kind: RemovalKind
-    /// "“Slack”", "3 items", "12 items (640 MB)" or "56 entries".
+    /// The subject of the sentence, such as a quoted name, a count of items or a count with a size.
     public let subject: String
 
     public init(_ kind: RemovalKind, subject: String) {
@@ -22,7 +22,6 @@ public struct RemovalWording: Sendable {
         self.subject = subject
     }
 
-    /// One item by name, otherwise a count and a noun, with the size in brackets when known.
     public static func subject(
         name: String? = nil, count: Int, singular: String = "item", plural: String = "items",
         size: String? = nil
@@ -59,7 +58,6 @@ public struct RemovalWording: Sendable {
         }
     }
 
-    /// The confirm button in the dialog: the bare verb.
     public var confirm: String {
         switch kind {
         case .trash:
@@ -71,7 +69,7 @@ public struct RemovalWording: Sendable {
         }
     }
 
-    /// First line of the dialog message: what happens, and whether it can be undone.
+    /// The first line of the dialog message, which says whether the action can be undone.
     public var outcome: String {
         switch kind {
         case .trash:
@@ -83,7 +81,7 @@ public struct RemovalWording: Sendable {
         }
     }
 
-    /// The dialog message: the outcome, then the page's own details.
+    /// Builds the dialog message so every page states the outcome before its own details.
     public func message(_ details: String) -> String {
         [outcome, details].filter { !$0.isEmpty }.joined(separator: " ")
     }

@@ -2,8 +2,7 @@ import AppKit
 import MacDoctorCore
 import Observation
 
-/// Logs and caches that can be deleted for good: found by a scan, deleted for the ones the user
-/// selects. Apps rebuild them as needed.
+/// The logs and caches deleted for good, which apps rebuild as needed.
 @Observable
 @MainActor
 final class CleanStore {
@@ -67,7 +66,7 @@ final class CleanStore {
         scannedAt = Date()
     }
 
-    /// Bundle identifiers and names of the running apps: their caches are in use.
+    /// Collects running apps' identifiers and names because their caches are in use.
     private func runningAppNames() -> Set<String> {
         var names: Set<String> = []
 
@@ -78,7 +77,6 @@ final class CleanStore {
         return names
     }
 
-    /// What is directly inside a folder, or nothing when it is missing.
     private func contents(of folder: URL) -> [URL] {
         (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil))
             ?? []
@@ -88,8 +86,7 @@ final class CleanStore {
         contents(of: home.appendingPathComponent("Library/Logs"))
     }
 
-    /// Discord and Slack keep their caches in a few folders next to the login data. Only the
-    /// caches and the stale cookie files go, so the user stays signed in.
+    /// Returns only the caches and stale cookie files of chat apps, so the user stays signed in.
     private func chatAppCaches(in home: URL) -> [URL] {
         var urls: [URL] = []
 
@@ -109,7 +106,7 @@ final class CleanStore {
                 "Library/Application Support/com.apple.wallpaper/aerials"))
     }
 
-    /// Xcode rebuilds these on the next build, but not while it is running and using them.
+    /// Returns Xcode caches, which it rebuilds but not while it is running and using them.
     private func xcodeCaches(in home: URL) -> [URL] {
         let xcodeRunning = NSWorkspace.shared.runningApplications.contains {
             $0.bundleIdentifier == "com.apple.dt.Xcode"
@@ -124,8 +121,7 @@ final class CleanStore {
             + [home.appendingPathComponent("Library/Caches/com.apple.dt.Xcode")]
     }
 
-    /// Deletes the chosen targets for good. System caches need the administrator password and go
-    /// in one prompt; the rest are deleted directly.
+    /// Batches system caches into one administrator prompt so the user is asked only once.
     func clean(_ ids: Set<CleanTarget.ID>) async {
         let chosen = targets.filter { ids.contains($0.id) }
         guard !chosen.isEmpty else {
@@ -159,7 +155,6 @@ final class CleanStore {
         await scan()
     }
 
-    /// Returns how many of them could not be deleted.
     private func removeSystemCaches(_ system: [CleanTarget]) async -> Int {
         guard let command = CleanRules.systemRemovalCommand(paths: system.map(\.path.path)) else {
             return system.count

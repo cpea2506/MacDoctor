@@ -1,14 +1,14 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Kernel extensions and privileged helpers whose app is gone. Nothing is preselected, and
-/// anything that shares a vendor with an installed or running app is left out.
+/// The page that lists kernel extensions and privileged helpers whose app is gone. Anything
+/// that shares a vendor with an installed or running app is left out.
 struct SystemLeftoversView: View {
     let store: SystemLeftoversStore
     @State private var selection: Set<SystemLeftover.ID> = []
     @State private var query = ""
 
-    /// The administrator password prompt is the confirmation, so no alert asks first.
+    /// Skips the confirmation because the administrator password prompt already confirms.
     private func removeSelection() {
         let ids = selection
         selection = []

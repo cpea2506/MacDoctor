@@ -24,7 +24,7 @@ public struct StartupItem: Identifiable, Sendable {
         self.status = status
     }
 
-    /// Pure: turns a launchd plist into an item. `exists` answers whether a program path is executable.
+    /// Turns a launchd plist into an item without touching the disk, so tests can fake `exists`.
     public static func parse(
         _ plist: [String: Any], path: String, scope: String, exists: (String) -> Bool
     ) -> StartupItem {
@@ -47,21 +47,20 @@ public struct StartupItem: Identifiable, Sendable {
         return StartupItem(label: label, scope: scope, path: path, program: program, status: status)
     }
 
-    /// Login items are simply removed; an agent or daemon plist goes to the Trash.
+    /// The wording that matches how the item is removed, since a plist goes to the Trash.
     public var removalWording: RemovalWording {
         RemovalWording(
             scope == "Login Item" ? .remove : .trash,
             subject: RemovalWording.subject(name: label, count: 1))
     }
 
-    /// System-wide agents and daemons live in /Library and need an administrator password to remove.
+    /// Whether removal needs an administrator password, since system-wide items live in /Library.
     public var needsAdmin: Bool {
         scope == "Global Agent" || scope == "Daemon"
     }
 
-    /// The shell command that unloads a /Library plist and moves it to the Trash, to run as root
-    /// through `AdminScript.run`. `domain` is the launchd domain ("system" for daemons,
-    /// "gui/<uid>" for global agents).
+    /// Unloads a /Library plist and moves it to the Trash rather than deleting it, so the user
+    /// can undo it.
     public static func adminRemovalCommand(
         path: String, trashPath: String, domain: String, owner: String
     ) -> String {
@@ -72,7 +71,7 @@ public struct StartupItem: Identifiable, Sendable {
             + "/usr/sbin/chown \(owner) \(quote(trashPath))"
     }
 
-    /// AppleScript that deletes one login item. Quotes and backslashes in the name are escaped.
+    /// Escapes quotes and backslashes so the name cannot break out of the AppleScript string.
     public static func removeLoginItemScript(name: String) -> String {
         let escaped = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(
             of: "\"", with: "\\\"")
@@ -80,7 +79,6 @@ public struct StartupItem: Identifiable, Sendable {
         return "tell application \"System Events\" to delete login item \"\(escaped)\""
     }
 
-    /// Parses a successful osascript reply such as "Dropbox, Rectangle" into login items.
     public static func loginItems(fromOsascript text: String) -> [StartupItem] {
         return text.split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }

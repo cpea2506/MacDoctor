@@ -1,8 +1,7 @@
 import Foundation
 
-/// One entry of `networksetup -listnetworkserviceorder`. A VPN or other virtual service has no
-/// device, and the app that owns it puts its bundle identifier where the hardware port goes, which
-/// is how a service left behind by a removed app can be recognised.
+/// One entry of `networksetup -listnetworkserviceorder`. A virtual service such as a VPN has no
+/// device, and its app's bundle identifier sits where the hardware port goes.
 public struct NetworkService: Identifiable, Sendable, Equatable {
     public var id: String { name }
     public let name: String
@@ -30,8 +29,6 @@ public struct NetworkService: Identifiable, Sendable, Equatable {
 }
 
 public enum NetworkServices {
-    /// Reads `networksetup -listnetworkserviceorder`: "(1) Name" (or "(*) Name" when disabled),
-    /// then "(Hardware Port: X, Device: Y)".
     public static func parse(_ text: String) -> [NetworkService] {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
         var services: [NetworkService] = []
@@ -72,7 +69,6 @@ public enum NetworkServices {
         return services
     }
 
-    /// One shell command that removes each named service, each name quoted.
     public static func removalCommand(names: [String]) -> String {
         names.map { "/usr/sbin/networksetup -removenetworkservice \(AdminScript.quote($0))" }
             .joined(separator: "; ")

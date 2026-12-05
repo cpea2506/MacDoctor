@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Shown while a page finds its first results. Pages scan on their own when they open, so there
-/// is nothing to press; only the Disk page, whose scan is slow, waits for the user.
+/// The placeholder a page shows while it finds its first results. Only the slow Disk scan
+/// waits for the user, so every other page has nothing to press.
 struct ScanningView: View {
     let icon: String
     let title: String

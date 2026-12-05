@@ -1,8 +1,7 @@
 import Foundation
 
-/// Decides which items on the Disk page may be moved to the Trash. The scan also lists the
-/// top-level home folders and whole Library folders; those are places, not clutter, so only what
-/// sits inside them is offered.
+/// The rules for which Disk page items may go to the Trash. Top-level home and Library folders are
+/// places, not clutter, so only what is inside them is offered.
 public enum DiskGuard {
     public static func canTrash(_ path: String, home: String = NSHomeDirectory()) -> Bool {
         guard DeletionGuard.rejection(for: path, home: home) == nil else {

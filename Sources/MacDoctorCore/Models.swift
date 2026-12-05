@@ -25,7 +25,7 @@ public struct ProcessSample: Identifiable, Sendable {
 }
 
 /// The kernel's own memory pressure level. This, not the amount of free RAM, says whether the Mac
-/// is short of memory: macOS keeps free RAM low on purpose and uses the rest as cache.
+/// is short of memory, because macOS keeps free RAM low on purpose and uses the rest as cache.
 public enum MemoryPressure: Int, Sendable {
     case normal = 1
     case warning = 2
@@ -79,8 +79,8 @@ public struct HealthSnapshot: Sendable {
     public var diskFreeFraction: Double?
     public var uptimeSummary: String?
     public var restartSuggested = false
-    /// The biggest memory user a user could actually close: an app of theirs, never a system
-    /// helper such as a WebKit process, which would make for useless advice.
+    /// The biggest memory user the user could close. A system helper such as a WebKit process is
+    /// never named because closing it would be useless advice.
     public var suggestion: String?
     public var topCPU: [ProcessSample] = []
     public var topMem: [ProcessSample] = []
@@ -95,7 +95,8 @@ public struct HealthSnapshot: Sendable {
         return pressure == .warning ? .warn : .ok
     }
 
-    /// Causes of slowness other than memory: heat and Low Power Mode. Empty when there are none.
+    /// Causes of slowness other than memory, such as heat and Low Power Mode. Empty when there are
+    /// none.
     public var slowdownNotes: [String] {
         var notes: [String] = []
 
@@ -144,7 +145,8 @@ public struct StorageInfo: Sendable, Equatable {
     public var usedFraction: Double {
         totalBytes > 0 ? Double(usedBytes) / Double(totalBytes) : 0
     }
-    /// Computed straight from the free bytes: `1 - usedFraction` rounds 0.10 down to 0.0999….
+    /// The fraction of free space, computed straight from the free bytes because `1 - usedFraction`
+    /// rounds 0.10 down to 0.0999....
     public var freeFraction: Double {
         totalBytes > 0 ? min(1, max(0, Double(freeBytes) / Double(totalBytes))) : 1
     }
@@ -153,7 +155,8 @@ public struct StorageInfo: Sendable, Equatable {
         case healthy, filling, critical
     }
 
-    /// The same thresholds as the Disk Space check: under 10 percent free is filling, under 5 critical.
+    /// The same thresholds as the Disk Space check. Under 10 percent free is filling, under 5
+    /// critical.
     public var level: Level {
         freeFraction < 0.05 ? .critical : freeFraction < 0.10 ? .filling : .healthy
     }
@@ -163,7 +166,7 @@ public struct DiskItem: Identifiable, Sendable {
     public let id: UUID
     public var bytes: Int64
     public let path: String
-    /// True for a folder whose size is still being worked out, so `bytes` is not final.
+    /// Whether the folder's size is still being worked out, so `bytes` is not final.
     public var isMeasuring: Bool
 
     public init(id: UUID = UUID(), bytes: Int64, path: String, isMeasuring: Bool = false) {
@@ -189,14 +192,14 @@ public struct DiskReport: Sendable {
     public init() {}
 }
 
-/// Something the Clean page can delete for good: a log folder, an app's cache and so on.
+/// Something the Clean page can delete for good, such as a log folder or an app's cache.
 public struct CleanTarget: Identifiable, Sendable {
     public var id: String { path.path }
     public let path: URL
     public let bytes: Int64
-    /// "Logs", "App caches", "Xcode" or "System caches": what the filter and the Kind column show.
+    /// The label the filter and the Kind column show, such as "Logs", "App caches" or "Xcode".
     public let kind: String
-    /// True for system-wide caches, which only an administrator can delete.
+    /// Whether the target is a system-wide cache, which only an administrator can delete.
     public let needsAdmin: Bool
 
     public init(path: URL, bytes: Int64, kind: String, needsAdmin: Bool = false) {
@@ -211,7 +214,7 @@ public struct CleanTarget: Identifiable, Sendable {
     }
 }
 
-/// "1 item" or "3 items": Foundation agrees the noun with the count.
+/// Lets Foundation agree the noun with the count, giving "1 item" or "3 items".
 public func counted(_ count: Int, _ noun: String) -> String {
     String(AttributedString(localized: "^[\(count) \(noun)](inflect: true)").characters)
 }

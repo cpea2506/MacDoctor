@@ -3,8 +3,8 @@ import Foundation
 import MacDoctorCore
 import Observation
 
-/// Live health of the Mac: sampled in the background for the menu bar and the Health page, plus
-/// the one-click fixes the menu bar offers.
+/// The live health of the Mac, sampled in the background for the menu bar and Health page,
+/// plus the menu bar's one-click fixes.
 @Observable
 @MainActor
 final class HealthStore {
@@ -30,9 +30,7 @@ final class HealthStore {
 
     private var lastPageSample: (pages: Int, at: Date)?
 
-    /// Samples health for the whole app, not for one window: the menu bar needs it with every window
-    /// closed. Fast while something live is on screen, slow while only the menu bar icon shows,
-    /// and paused when nothing needs it.
+    /// Samples health app-wide so the menu bar works with every window closed.
     func startMonitoring() {
         guard monitoringTask == nil else {
             return
@@ -64,7 +62,6 @@ final class HealthStore {
         return menuBarShown ? 10 : nil
     }
 
-    /// One health sample: read the system, publish the result, then react to it.
     func refreshHealth() async {
         let readings = await Self.readSystem()
         let now = Date()
@@ -103,7 +100,7 @@ final class HealthStore {
         }
     }
 
-    /// Runs the three tools at the same time.
+    /// Runs the three tools at once so one sample takes only as long as the slowest.
     private static func readSystem() async -> Readings {
         async let vmStat = CommandRunner.run("/usr/bin/vm_stat", [])
         async let sysctl = CommandRunner.run(
@@ -117,7 +114,7 @@ final class HealthStore {
             processes: SystemParsers.processes(from: await ps))
     }
 
-    /// Everything except the page-in rate, which needs the previous sample.
+    /// Builds everything but the page-in rate, which needs the previous sample.
     private static func makeSnapshot(from readings: Readings) -> HealthSnapshot {
         let info = ProcessInfo.processInfo
         let vmStat = readings.vmStat
@@ -154,7 +151,7 @@ final class HealthStore {
         return snapshot
     }
 
-    /// Page-ins per second since the previous sample, so no sleep is needed to measure it.
+    /// Returns the rate since the previous sample so no sleep is needed to measure it.
     private func pageInRate(vmStat: String, now: Date) -> Int {
         let pages = SystemParsers.value(after: "Pageins:", in: vmStat)
         defer { lastPageSample = (pages, now) }
@@ -221,7 +218,7 @@ final class HealthStore {
         actionMessage = "Force quit \(sample.shortName)."
     }
 
-    /// Finder and Dock start themselves again, so this is the low-risk fix for a laggy desktop.
+    /// Relaunches apps that start themselves again, the low-risk fix for a laggy desktop.
     func relaunch(_ appName: String) async {
         _ = await CommandRunner.run("/usr/bin/killall", [appName])
         actionMessage = "\(appName) relaunched."
@@ -233,7 +230,7 @@ final class HealthStore {
             prompt: "MacDoctor wants to flush the DNS cache.", success: "DNS cache flushed.")
     }
 
-    /// Empties the file cache. Note: it often helps only briefly.
+    /// Empties the file cache, though it often helps only briefly.
     func freeInactiveMemory() async {
         await runAsAdmin(
             "/usr/sbin/purge", prompt: "MacDoctor wants to free inactive memory.",

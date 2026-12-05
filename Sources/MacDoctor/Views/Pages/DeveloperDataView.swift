@@ -1,8 +1,8 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Old Xcode and device data: device support and archives that can be moved to the Trash,
-/// unavailable simulators that can be deleted, and iPhone backups, which are only listed. Nothing is preselected.
+/// The page that lists old Xcode and device data. Backups are only listed, never removed,
+/// and nothing is preselected.
 struct DeveloperDataView: View {
     let store: DeveloperStore
     @State private var selection: Set<DeveloperItem.ID> = []
@@ -10,7 +10,7 @@ struct DeveloperDataView: View {
     @State private var confirmSimulators = false
     @State private var kind: DeveloperDataKind?
 
-    /// Moves the selection to the Trash at once: the Trash is the undo, so no alert asks first.
+    /// Skips the confirmation because the Trash already lets the user undo the move.
     private func trashSelection() {
         let ids = selection
         selection = []
@@ -24,7 +24,7 @@ struct DeveloperDataView: View {
         .matching(query) { [$0.path, $0.detail ?? ""] }
     }
 
-    /// The selection that can go to the Trash. Backups in the selection are ignored.
+    /// The selection that can go to the Trash, which leaves out backups.
     private var removable: [DeveloperItem] {
         store.rows.filter { selection.contains($0.id) && $0.movesToTrash }
     }
@@ -160,7 +160,7 @@ struct DeveloperDataView: View {
 }
 
 extension DeveloperDataKind {
-    /// Short enough for five segments in the toolbar at the minimum window width.
+    /// The short name that fits five toolbar segments at the minimum window width.
     fileprivate var shortName: String {
         switch self {
         case .deviceSupport: "Devices"

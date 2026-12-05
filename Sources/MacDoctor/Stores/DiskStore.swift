@@ -2,30 +2,27 @@ import AppKit
 import MacDoctorCore
 import Observation
 
-/// Space on the startup disk: the volume reading behind the storage banner, and the Disk page's
-/// scans of big files, folders and deep folders.
+/// The startup disk's space and the Disk page's scans of big files, folders and deep folders.
 @Observable
 @MainActor
 final class DiskStore {
     var report: DiskReport?
     var scannedAt: Date?
     var isScanning = false
-    /// Space on the startup disk. Refreshed every half minute and on re-focus: a cheap volume read.
+    /// The startup disk's space, refreshed often because reading the volume is cheap.
     var storage: StorageInfo?
-    /// Hotspots: the places where space piles up, each listed once, largest first.
+    /// The places where space piles up, each listed once, largest first.
     var hotspots: [DiskItem] = []
     var hotspotsScannedAt: Date?
     var isFindingHotspots = false
     var message: String?
 
-    /// Reads the volume, the home folders and the big files, then the hotspots. Starts
-    /// nothing if a scan is already running.
+    /// Does nothing when a scan is already running so refreshes do not pile up.
     func scanAll() async {
         await scan()
         await findHotspots()
     }
 
-    /// Scans once, the first time the Disk page opens.
     func ensureScanned() async {
         if report == nil, !isScanning, !isFindingHotspots {
             await scanAll()
@@ -62,13 +59,12 @@ final class DiskStore {
         scannedAt = Date()
     }
 
-    /// What is in a folder right now, at once: files with their sizes, folders marked as still
-    /// being measured. Nothing is remembered, so a listing is never out of date.
+    /// Lists a folder fresh each time because nothing is cached, so it is never out of date.
     func entries(in path: String) async -> [DiskItem] {
         await Task.detached { DiskListing.entries(in: URL(fileURLWithPath: path)) }.value
     }
 
-    /// Finds the hotspots: nested folders under home and inside Library, where space actually hides.
+    /// Finds nested folders under home and in Library, since that is where space actually hides.
     func findHotspots() async {
         guard !isFindingHotspots else {
             return
@@ -98,8 +94,7 @@ final class DiskStore {
         hotspotsScannedAt = Date()
     }
 
-    /// Moves one item to the Trash, which can be undone, and drops it from every list.
-    /// Returns whether it moved.
+    /// Moves the item to the Trash so the user can undo it.
     func moveToTrash(_ item: DiskItem) async -> Bool {
         guard DiskGuard.canTrash(item.path) else {
             return false
@@ -127,7 +122,7 @@ final class DiskStore {
         storage = Self.readStorage()
     }
 
-    /// Share of the startup disk that is free, from two cheap volume reads (no process is spawned).
+    /// Reads free space without spawning a process, so it is cheap enough to call often.
     static func diskFreeFraction() -> Double? {
         readStorage()?.freeFraction
     }

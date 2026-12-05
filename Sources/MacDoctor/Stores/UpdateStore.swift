@@ -2,9 +2,8 @@ import AppKit
 import MacDoctorCore
 import Observation
 
-/// Whether a newer MacDoctor has been published on GitHub. It asks GitHub's releases API, which is
-/// the only request the app makes by itself, and it never installs anything: downloading opens the
-/// release page.
+/// Whether a newer MacDoctor is on GitHub. The release request is the app's only network call,
+/// and downloading just opens the release page.
 @Observable
 @MainActor
 final class UpdateStore {
@@ -34,7 +33,7 @@ final class UpdateStore {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         ?? "0"
 
-    /// The release to announce in the banner: newer than this one and not dismissed.
+    /// The release to announce in the banner, which is newer than this one and not dismissed.
     var announced: AppRelease? {
         if case .available(let release) = state, release.version != dismissedVersion {
             return release
@@ -55,7 +54,7 @@ final class UpdateStore {
         await check(userInitiated: false)
     }
 
-    /// A check the user asked for also ends in an alert. An automatic one only updates the state.
+    /// Ends a check the user asked for in an alert, while an automatic one only updates the state.
     func check(userInitiated: Bool) async {
         guard state != .checking else {
             return

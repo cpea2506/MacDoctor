@@ -1,18 +1,16 @@
 import AppKit
 import SwiftUI
 
-/// Default and minimum window sizes; the window is user-resizable.
 enum WindowLayout {
     static let size = CGSize(width: 1120, height: 820)
     static let pageInset: CGFloat = 24
     static let cardPadding: CGFloat = 16
-    /// Vertical gap between stacked blocks: banners, bars, strips.
     static let gap: CGFloat = 12
     static let cardRadius: CGFloat = 16
     static let minSize = CGSize(width: 960, height: 560)
 }
 
-/// With the menu bar item on, closing the window must not quit the app.
+/// The delegate that keeps the app running when the window closes while the menu bar item is on.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         !(UserDefaults.standard.object(forKey: "showInMenuBar") as? Bool ?? true)

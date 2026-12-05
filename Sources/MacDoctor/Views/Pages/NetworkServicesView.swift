@@ -1,8 +1,8 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Network services and the apps that own them. A VPN service whose app is gone can be removed;
-/// real hardware (Wi-Fi, Ethernet, Thunderbolt) and services of installed apps never can.
+/// The page that lists network services and the apps that own them. Only a VPN service whose
+/// app is gone can be removed, never real hardware or services of installed apps.
 struct NetworkServicesView: View {
     let store: NetworkStore
     @State private var selection: Set<String> = []

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Real Finder icon for a path, with a generic document fallback.
+/// A file's real icon, with a generic document fallback.
 struct FileIconView: View {
     let path: String
     var size: CGFloat = 16
@@ -16,7 +16,7 @@ struct FileIconView: View {
     }
 }
 
-/// Avoids a LaunchServices icon lookup for every row on every refresh.
+/// The cache that avoids a LaunchServices icon lookup for every row on every refresh.
 @MainActor
 private final class IconCache {
     static let shared = IconCache()

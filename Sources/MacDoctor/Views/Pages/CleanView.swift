@@ -2,7 +2,7 @@ import MacDoctorCore
 import SwiftUI
 
 struct CleanView: View {
-    /// What a clean can touch. One sentence, reused by the prompt and the scan.
+    /// The one sentence on what a clean can touch, reused by the prompt and the scan.
     static let scope =
         "logs, caches of apps that are not running, Xcode build caches while Xcode is closed, and system-wide caches."
 
@@ -10,7 +10,7 @@ struct CleanView: View {
     @State private var showConfirm = false
     @State private var selection: Set<CleanTarget.ID> = []
     @State private var query = ""
-    /// Nil shows every kind.
+    /// The kind the list is limited to, or nil for every kind.
     @State private var kind: String?
 
     private var kinds: [String] {
@@ -141,7 +141,7 @@ struct CleanView: View {
         revealInFinder(target.path.path)
     }
 
-    /// The one place to act: what is selected, and a clearly labelled button to delete it.
+    /// The one place to act, with a clearly labelled button to delete the selection.
     private var footer: some View {
         HStack(spacing: 16) {
             BarSummary(

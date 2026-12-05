@@ -1,17 +1,14 @@
 import Foundation
 
-/// An app opened from Finder does not get what a shell sets up, and Homebrew depends on two of
-/// those things. Without them `brew doctor` reports problems that a terminal does not.
+/// The shell setup Homebrew depends on, which an app opened from Finder does not get.
+/// Without it `brew doctor` reports problems that a terminal does not.
 public enum HomebrewEnvironment {
     private static let brewFolders = [
         "/opt/homebrew/bin", "/opt/homebrew/sbin", "/usr/local/bin", "/usr/local/sbin",
     ]
 
-    /// The variables to add when running `brew`, given the ones the app has.
-    /// - PATH starts with Homebrew's folders, or doctor warns that system tools come first.
-    /// - XDG_CONFIG_HOME points at ~/.config when Homebrew's trust list lives there. Homebrew reads
-    ///   it from $XDG_CONFIG_HOME/homebrew, and falls back to ~/.homebrew without the variable, so
-    ///   every tap would look untrusted.
+    /// Puts Homebrew's folders first in PATH or doctor warns about the order. Points
+    /// XDG_CONFIG_HOME at ~/.config when the tap trust list is there, or Homebrew trusts no tap.
     public static func variables(
         base: [String: String] = ProcessInfo.processInfo.environment,
         home: String = NSHomeDirectory(), fileManager: FileManager = .default

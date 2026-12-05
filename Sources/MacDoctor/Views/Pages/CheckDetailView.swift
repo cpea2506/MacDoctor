@@ -2,7 +2,7 @@ import AppKit
 import MacDoctorCore
 import SwiftUI
 
-/// One page per doctor check: verdict first, then what to do about it, then the evidence.
+/// The page for one doctor check, with the verdict first, then what to do, then the evidence.
 struct CheckDetailView: View {
     let store: ChecksStore
     let check: DoctorCheck

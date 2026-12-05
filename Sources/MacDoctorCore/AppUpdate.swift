@@ -15,12 +15,12 @@ public struct AppRelease: Equatable, Sendable {
     }
 }
 
-/// Finding out whether a newer MacDoctor exists. Reading GitHub's answer and comparing versions are
-/// here, where tests can reach them; the request itself is made by the app.
+/// The update check for MacDoctor. Parsing and version comparison live here so tests can reach
+/// them, and the app makes the request itself.
 public enum AppUpdate {
     public static let repository = "cpea2506/MacDoctor"
 
-    /// GitHub's "latest release": the newest one that is published and not a pre-release.
+    /// GitHub's "latest release" address, which skips drafts and pre-releases.
     public static var latestReleaseURL: URL {
         URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!
     }
@@ -41,8 +41,8 @@ public enum AppUpdate {
         }
     }
 
-    /// The release in GitHub's JSON, or nil when it is a draft, a pre-release or has no version
-    /// in its tag.
+    /// Returns nil for a draft, a pre-release or a tag with no version, so only a real release is
+    /// offered.
     public static func release(fromJSON data: Data) -> AppRelease? {
         guard let payload = try? JSONDecoder().decode(Payload.self, from: data),
             payload.draft != true, payload.prerelease != true
@@ -63,8 +63,8 @@ public enum AppUpdate {
         )
     }
 
-    /// True when `candidate` is a higher version than `current`. "0.10.0" is newer than "0.9.0",
-    /// and a missing part counts as zero, so "1.0" equals "1.0.0".
+    /// Compares the parts as numbers because "0.10.0" is newer than "0.9.0", and counts a missing
+    /// part as zero so "1.0" equals "1.0.0".
     public static func isNewer(_ candidate: String, than current: String) -> Bool {
         guard let new = numbers(in: candidate), let old = numbers(in: current) else {
             return false
@@ -81,7 +81,6 @@ public enum AppUpdate {
         return false
     }
 
-    /// The numeric parts of a version, or nil if any part is not a number.
     private static func numbers(in version: String) -> [Int]? {
         let parts = version.split(separator: ".", omittingEmptySubsequences: false).map {
             Int($0)

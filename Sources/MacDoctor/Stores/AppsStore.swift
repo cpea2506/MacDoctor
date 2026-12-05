@@ -2,7 +2,7 @@ import AppKit
 import MacDoctorCore
 import Observation
 
-/// Installed apps, and uninstalling one: the app and, if the user agrees, the files it keeps.
+/// Installed apps and their uninstall, which offers the app and, if the user agrees, its files.
 @Observable
 @MainActor
 final class AppsStore {
@@ -30,14 +30,14 @@ final class AppsStore {
         NSWorkspace.shared.runningApplications.contains { $0.bundleURL?.path == app.path }
     }
 
-    /// Another installed copy shares the bundle identifier, so both use the same settings and data.
+    /// Detects a second copy with the same bundle identifier, which shares settings and data.
     private func hasOtherCopy(of bundleID: String, besides app: AppInfo) -> Bool {
         NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID).contains {
             $0.path != app.path && !$0.path.contains("/.Trash/")
         }
     }
 
-    /// What uninstalling the app would remove: the app first, then the files it keeps in ~/Library.
+    /// Builds the plan before anything is touched so the user can review it first.
     func plan(for app: AppInfo) async -> UninstallPlan {
         var items = [FootprintItem(path: app.path, kind: "App", isExact: true, bytes: app.bytes)]
         var keptNote: String?
@@ -55,7 +55,7 @@ final class AppsStore {
         }
 
         // A folder named exactly like the app is its own data, unless another installed app shares
-        // the name; then it could be that app's, so it is offered but not checked.
+        // the name. Then it could be that app's, so it is offered but not checked.
         let nameIsShared = rows.contains { $0.name == app.name && $0.path != app.path }
         var homebrewNote: String?
 
@@ -72,8 +72,7 @@ final class AppsStore {
             homebrewNote: homebrewNote)
     }
 
-    /// Moves the chosen items to the Trash, which can be undone. Launch agents are stopped first
-    /// so nothing restarts the app's helper while its files are being moved.
+    /// Stops launch agents before moving files so nothing restarts the app's helper mid-move.
     func uninstall(_ plan: UninstallPlan, paths: Set<String>) async {
         let app = plan.app
         guard canRemove(app) else {
@@ -118,11 +117,8 @@ final class AppsStore {
 struct UninstallPlan: Identifiable {
     let app: AppInfo
     var id: String { app.id }
-    /// The app first, then its files.
     let items: [FootprintItem]
-    /// Whether files matched by the app's name can start checked.
     let nameMatchesAreSafe: Bool
-    /// Why the app's files are not listed, when they are shared with another copy.
     let keptNote: String?
     let homebrewNote: String?
 }
