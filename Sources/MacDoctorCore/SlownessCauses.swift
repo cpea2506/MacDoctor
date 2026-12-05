@@ -131,8 +131,9 @@ public enum SlownessCauses {
         return SlowCause(
             id: "thermal",
             title: hot ? "The Mac is hot" : "The Mac is warming up",
-            detail: message
-                + (hot ? ". Cooler air or a lighter workload brings the speed back." : "."),
+            detail: hot
+                ? "\(message). Cooler air or a lighter workload brings the speed back."
+                : "macOS may slow the processor a little. It passes as the Mac cools.",
             confidence: hot ? .high : .low,
             target: .none
         )

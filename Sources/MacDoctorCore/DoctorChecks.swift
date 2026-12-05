@@ -227,7 +227,8 @@ public enum DoctorChecks {
     /// line.
     public static func outdated(_ text: String) -> (CheckStatus, String) {
         let lines = text.split(separator: "\n").map(String.init).filter {
-            !$0.hasPrefix("Warning") && !$0.isEmpty
+            // Homebrew prints progress such as "==> Auto-updating" and "✔ Fetched" with the names.
+            !$0.hasPrefix("Warning") && !$0.hasPrefix("==>") && !$0.hasPrefix("✔") && !$0.isEmpty
         }
 
         if lines.isEmpty {
