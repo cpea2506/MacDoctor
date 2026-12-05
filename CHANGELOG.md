@@ -15,6 +15,12 @@ All notable changes are listed here. The format follows
   be undone, and reports the space that came back as measured afterwards. A section says why it
   is empty, for example that Docker is not running.
 
+### Changed
+
+- The Full Disk Access banner shows only on Disk, Clean, Leftovers and Developer Data, the pages
+  that list places macOS protects, and no longer has a Recheck button since the app checks
+  again whenever it becomes active.
+
 ### Removed
 
 - The History page and its Put Back button. The Trash already holds what can be put back.

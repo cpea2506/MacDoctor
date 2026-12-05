@@ -19,6 +19,15 @@ enum MainScreen: String, CaseIterable, Identifiable {
         rawValue
     }
 
+    /// Whether the page lists places macOS keeps from apps without Full Disk Access, such as the
+    /// Library and iPhone backups.
+    var needsFullDiskAccess: Bool {
+        switch self {
+        case .disk, .clean, .leftovers, .developerData: true
+        default: false
+        }
+    }
+
     var systemImage: String {
         switch self {
         case .health:

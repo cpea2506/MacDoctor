@@ -22,9 +22,6 @@ struct FullAccessBanner: View {
             Button("Open Settings") {
                 store.requestFullDiskAccess()
             }
-            Button("Recheck") {
-                store.checkFullDiskAccess()
-            }
         }
         .padding(WindowLayout.cardPadding)
         .glassEffect(

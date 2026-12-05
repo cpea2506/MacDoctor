@@ -78,7 +78,9 @@ struct MainWindowView: View {
                 .navigationTitle("MacDoctor")
         } detail: {
             VStack(spacing: 0) {
-                if !model.privacy.hasFullDiskAccess {
+                if !model.privacy.hasFullDiskAccess, case .screen(let screen) = selection,
+                    screen.needsFullDiskAccess
+                {
                     FullAccessBanner(store: model.privacy)
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, WindowLayout.gap)
