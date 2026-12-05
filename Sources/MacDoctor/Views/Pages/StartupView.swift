@@ -135,6 +135,8 @@ struct StartupView: View {
                 .overlay {
                     if shown.isEmpty {
                         ContentUnavailableView("Nothing here", systemImage: "power")
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(.background)
                     }
                 }
                 .contextMenu(forSelectionType: StartupItem.ID.self) { ids in

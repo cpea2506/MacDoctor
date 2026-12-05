@@ -140,10 +140,15 @@ struct PermissionListView: View {
         .overlay {
             if store.isLoading && store.permissions.isEmpty {
                 ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.background)
             } else if rows.isEmpty {
                 ContentUnavailableView(
                     onlyNotFound ? "Nothing stale" : "No entries",
-                    systemImage: "checkmark.seal")
+                    systemImage: "checkmark.seal"
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.background)
             }
         }
     }

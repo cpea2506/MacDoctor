@@ -113,6 +113,8 @@ struct DeveloperDataView: View {
         .overlay {
             if shown.isEmpty {
                 ContentUnavailableView("Nothing to review", systemImage: "checkmark.seal")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.background)
             }
         }
         .contextMenu(forSelectionType: DeveloperItem.ID.self) { ids in

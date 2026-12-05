@@ -83,6 +83,8 @@ struct SystemLeftoversView: View {
         .overlay {
             if store.rows.isEmpty {
                 ContentUnavailableView("No system leftovers found", systemImage: "checkmark.seal")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.background)
             }
         }
         .contextMenu(forSelectionType: SystemLeftover.ID.self) { ids in

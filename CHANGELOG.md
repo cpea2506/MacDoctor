@@ -21,6 +21,8 @@ All notable changes are listed here. The format follows
   that list places macOS protects, and no longer has a Recheck button since the app checks
   again whenever it becomes active.
 
+- An empty page shows its message on a plain background instead of over empty table rows.
+
 ### Removed
 
 - The History page and its Put Back button. The Trash already holds what can be put back.

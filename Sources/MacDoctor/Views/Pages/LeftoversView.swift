@@ -62,6 +62,8 @@ struct LeftoversView: View {
                 .overlay {
                     if shown.isEmpty {
                         ContentUnavailableView("No leftovers found", systemImage: "checkmark.seal")
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(.background)
                     }
                 }
                 .contextMenu(forSelectionType: LeftoverItem.ID.self) { ids in

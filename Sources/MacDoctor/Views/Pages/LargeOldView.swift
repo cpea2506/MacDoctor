@@ -83,7 +83,10 @@ struct LargeOldView: View {
             if shown.isEmpty {
                 ContentUnavailableView(
                     "No big file is older than a year",
-                    systemImage: "checkmark.seal")
+                    systemImage: "checkmark.seal"
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.background)
             }
         }
         .contextMenu(forSelectionType: LargeFile.ID.self) { ids in

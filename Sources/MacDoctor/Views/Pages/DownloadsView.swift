@@ -96,7 +96,10 @@ struct DownloadsView: View {
             if shown.isEmpty {
                 ContentUnavailableView(
                     "Nothing older than \(DownloadsAudit.staleAfterDays) days",
-                    systemImage: "checkmark.seal")
+                    systemImage: "checkmark.seal"
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.background)
             }
         }
         .contextMenu(forSelectionType: DownloadItem.ID.self) { ids in
