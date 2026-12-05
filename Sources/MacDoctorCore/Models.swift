@@ -158,8 +158,8 @@ public struct StorageInfo: Sendable, Equatable {
         case healthy, filling, critical
     }
 
-    /// The same thresholds as the Disk Space check. Under 10 percent free is filling, under 5
-    /// critical.
+    /// Under 10 percent free is filling and under 5 critical, the point where macOS has little
+    /// room for swap and caches.
     public var level: Level {
         freeFraction < 0.05 ? .critical : freeFraction < 0.10 ? .filling : .healthy
     }

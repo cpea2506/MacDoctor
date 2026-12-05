@@ -25,6 +25,8 @@ All notable changes are listed here. The format follows
 
 - The History page and its Put Back button. The Trash already holds what can be put back.
 - The Homebrew Updates check.
+- The Disk Space check. The storage card on the Disk page already shows the same levels, and now
+  says what to do when the disk is filling.
 
 ## [0.3.0] - 2026-12-05
 

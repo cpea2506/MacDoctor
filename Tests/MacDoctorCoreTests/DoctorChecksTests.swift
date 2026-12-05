@@ -34,16 +34,6 @@ struct DoctorChecksTests {
         #expect(DoctorChecks.snapshots(text, now: now.addingTimeInterval(4 * 86_400)).0 == .warn)
     }
 
-    @Test func storageWarnsBelowTenPercentFree() {
-        func df(freeKB: Int) -> String {
-            "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/disk3s5 1000000 0 \(freeKB) 0% /System/Volumes/Data"
-        }
-        #expect(DoctorChecks.storage(df(freeKB: 500_000)).0 == .ok)
-        #expect(DoctorChecks.storage(df(freeKB: 90_000)).0 == .warn)
-        #expect(DoctorChecks.storage(df(freeKB: 40_000)).0 == .critical)
-        #expect(DoctorChecks.storage("").0 == .skipped)
-    }
-
     @Test func pendingRemovalsNameTheExtensionsAwaitingARestart() {
         let output =
             "--- com.apple.system_extension.network_extension\n"

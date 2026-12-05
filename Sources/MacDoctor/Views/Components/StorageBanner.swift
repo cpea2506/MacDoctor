@@ -71,6 +71,14 @@ struct StorageBanner: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
 
+                if storage.level != .healthy {
+                    Text(
+                        "A nearly full disk slows the Mac. Clean removes caches, and Hotspots shows where space goes."
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+
                 if storage.purgeableBytes > 0 {
                     Text("\(formatBytes(storage.purgeableBytes)) of it macOS frees when needed")
                         .font(.caption)
