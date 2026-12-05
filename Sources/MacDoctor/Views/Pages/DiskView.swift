@@ -202,7 +202,7 @@ struct DiskView: View {
                 icon: "sparkle.magnifyingglass",
                 title: "Analyzing folders…",
                 message:
-                    "Looks inside your home folder and Library to find where space really goes. You can use other pages meanwhile."
+                    "Looks inside your home folder and Library to find where space really goes."
             )
         }
         else {
@@ -210,7 +210,7 @@ struct DiskView: View {
                 icon: "internaldrive",
                 title: "Scanning…",
                 message:
-                    "Reads volume usage, the largest home folders and the big files. You can use other pages meanwhile."
+                    "Reads volume usage, the largest home folders and the big files."
             )
         }
     }
