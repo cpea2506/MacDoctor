@@ -151,7 +151,7 @@ public enum DoctorChecks {
                 "Time Machine keeps local snapshots on the startup disk. They can look like missing space, but macOS removes them within about a day or when it needs room. One older than that was left behind.",
             remedy:
                 "Remove the old snapshots. Time Machine keeps its backups, and only the local copies on this disk go.",
-            remedyCommand: "sudo tmutil thinlocalsnapshots / 9999999999999 4",
+            remedyCommand: "sudo \(thinSnapshotsCommand)",
             tool: "tmutil", args: ["listlocalsnapshots", "/"], parse: { snapshots($0) }),
         DoctorCheck(
             id: "spotlight", title: "Spotlight Index", icon: "magnifyingglass",
@@ -303,6 +303,10 @@ public enum DoctorChecks {
             return (.warn, "\(names.count) extensions wait for a restart")
         }
     }
+
+    /// Asks for more space than any disk has, so every local snapshot is thinned, at the most urgent
+    /// level so none is spared.
+    public static let thinSnapshotsCommand = "/usr/bin/tmutil thinlocalsnapshots / 9999999999999 4"
 
     /// Reads the date in each snapshot name such as `com.apple.TimeMachine.2026-12-01-123456.local`.
     public static func snapshotDates(_ text: String) -> [Date] {
