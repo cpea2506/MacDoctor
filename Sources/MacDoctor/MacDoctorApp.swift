@@ -9,7 +9,7 @@ enum WindowLayout {
     /// Vertical gap between stacked blocks: banners, bars, strips.
     static let gap: CGFloat = 12
     static let cardRadius: CGFloat = 16
-    static let minSize = CGSize(width: 860, height: 560)
+    static let minSize = CGSize(width: 960, height: 560)
 }
 
 /// With the menu bar item on, closing the window must not quit the app.
@@ -39,14 +39,20 @@ struct MacDoctorApp: App {
         // One window, reopened from the menu bar by id instead of piling up copies.
         Window("MacDoctor", id: "main") {
             MainWindowView(model: model)
+                .appAppearance()
         }
-        .commands { PageCommands() }
+        .commands {
+            PageCommands()
+            // The sidebar always stays open, so there is nothing to show or hide.
+            CommandGroup(replacing: .sidebar) {}
+        }
         .windowToolbarStyle(.unified)
         .windowResizability(.contentMinSize)
         .defaultSize(WindowLayout.size)
 
         MenuBarExtra(isInserted: $showInMenuBar) {
             MenuBarView(model: model)
+                .appAppearance()
         } label: {
             Image(systemName: model.health.snapshot.verdict.menuBarSymbol)
                 .accessibilityLabel("MacDoctor")
