@@ -101,6 +101,19 @@ public enum SystemParsers {
 
     /// Keeps only entries at least `minimumDepth` levels below `root`, so deep
     /// analysis lists what is inside folders instead of repeating the folders.
+    /// Drops a folder when one of its own subfolders already holds at least `share` of its size,
+    /// because that subfolder tells the same story more precisely. "Mail", "Mail/V10" and the
+    /// account folder inside it become the account folder, while "Containers", whose subfolders
+    /// are all small, stays.
+    public static func collapsingNested(_ items: [DiskItem], share: Double = 0.5) -> [DiskItem] {
+        var largestChild: [String: Int64] = [:]
+        for item in items {
+            let parent = (item.path as NSString).deletingLastPathComponent
+            largestChild[parent] = max(largestChild[parent] ?? 0, item.bytes)
+        }
+        return items.filter { Double(largestChild[$0.path] ?? 0) < share * Double($0.bytes) }
+    }
+
     public static func deepItems(from text: String, root: String, minimumDepth: Int = 2)
         -> [DiskItem]
     {
