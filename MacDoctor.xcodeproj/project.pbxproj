@@ -396,7 +396,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = MacDoctor;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "MacDoctor uses System Events to list and remove your login items.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "MacDoctor uses System Events to list and remove your login items, and Finder to empty the Trash.";
 				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "MacDoctor lists old files in your Downloads folder so you can decide what to move to the Trash.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -530,7 +530,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = MacDoctor;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "MacDoctor uses System Events to list and remove your login items.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "MacDoctor uses System Events to list and remove your login items, and Finder to empty the Trash.";
 				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "MacDoctor lists old files in your Downloads folder so you can decide what to move to the Trash.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

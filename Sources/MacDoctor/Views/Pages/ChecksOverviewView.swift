@@ -8,6 +8,7 @@ struct ChecksOverviewView: View {
     let store: ChecksStore
     let openPage: (MainScreen) -> Void
     let open: (String) -> Void
+    @State private var confirmEmpty = false
 
     private var attention: [CheckResult] {
         store.results
@@ -73,22 +74,17 @@ struct ChecksOverviewView: View {
         group("Space you can get back") {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(overview.spaceRows) { row in
-                    Button {
-                        openPage(row.screen)
-                    } label: {
-                        HStack {
-                            Text(row.title)
-                            Spacer()
-                            if row.isMeasuring && row.bytes == 0 {
-                                ProgressView().controlSize(.small)
-                            } else {
-                                Text(formatBytes(row.bytes)).monospacedDigit()
-                                    .foregroundStyle(.secondary)
-                            }
+                    if let screen = row.screen {
+                        Button {
+                            openPage(screen)
+                        } label: {
+                            spaceLine(row)
+                                .contentShape(Rectangle())
                         }
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                    } else {
+                        trashLine(row)
                     }
-                    .buttonStyle(.plain)
                 }
 
                 Divider()
@@ -99,6 +95,46 @@ struct ChecksOverviewView: View {
             .background(
                 .quaternary.opacity(0.5),
                 in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
+        }
+    }
+
+    private func spaceLine(_ row: OverviewStore.SpaceRow) -> some View {
+        HStack {
+            Text(row.title)
+            Spacer()
+            if row.isMeasuring && row.bytes == 0 {
+                ProgressView().controlSize(.small)
+            } else {
+                Text(formatBytes(row.bytes)).monospacedDigit().foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func trashLine(_ row: OverviewStore.SpaceRow) -> some View {
+        let trash = overview.trash
+        let wording = RemovalWording(
+            .delete, subject: "everything in the Trash (\(formatBytes(trash.bytes)))")
+
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                if trash.isDenied {
+                    Text(row.title)
+                    Spacer()
+                    Text("Needs Full Disk Access").foregroundStyle(.secondary)
+                } else {
+                    spaceLine(row)
+                    Button("Empty…") { confirmEmpty = true }
+                        .disabled(trash.bytes == 0 || trash.isWorking)
+                }
+            }
+            .removalDialog(
+                wording, isPresented: $confirmEmpty,
+                details: "",
+                action: { Task { await trash.empty() } })
+
+            if let message = trash.message {
+                Text(message).font(.caption).foregroundStyle(.secondary)
+            }
         }
     }
 
