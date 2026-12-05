@@ -133,11 +133,7 @@ struct DiskView: View {
                 .labelsHidden()
                 .fixedSize()
             }
-            ToolbarItem(placement: .primaryAction) {
-                if isScanning {
-                    ProgressView().controlSize(.small)
-                }
-            }
+            ScanActivityItem(isActive: isScanning)
         }
     }
 

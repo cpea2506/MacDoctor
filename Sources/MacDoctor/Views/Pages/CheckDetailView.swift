@@ -51,11 +51,7 @@ struct CheckDetailView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                if isRunning {
-                    ProgressView().controlSize(.small)
-                }
-            }
+            ScanActivityItem(isActive: isRunning)
         }
     }
 

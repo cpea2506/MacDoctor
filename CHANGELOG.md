@@ -14,6 +14,11 @@ All notable changes are listed here. The format follows
   off stops the daily request.
 - An app icon.
 
+### Fixed
+
+- The top bar had a different height on pages without a filter or search, and jumped when a scan
+  started or ended. Every page now has the same bar.
+
 ### Changed
 
 - Opening a folder on the Disk page lists it at once and then measures the subfolders several at
