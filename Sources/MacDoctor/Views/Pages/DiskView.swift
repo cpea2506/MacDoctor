@@ -107,7 +107,8 @@ struct DiskView: View {
         )
         .onChange(of: selection) { store.message = nil }
         .onChange(of: filter) { resetTrail() }
-        .onChange(of: store.scannedAt) { resetTrail() }
+        // A rescan replaces the sizes, so reload the folder being viewed instead of leaving it.
+        .onChange(of: store.scannedAt) { showCurrentFolder() }
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
                 Button(action: back) { Label("Back", systemImage: "chevron.backward") }

@@ -70,7 +70,12 @@ final class DiskStore {
         if let cached = folderCache[path] {
             return cached
         }
-        let output = await CommandRunner.run("/usr/bin/du", ["-kx", "-d1", path], timeout: 120)
+        // `du -d1` lists subfolders only, so a folder holding one huge file would look empty. Asking
+        // `du` for each child instead covers files too.
+        let output = await CommandRunner.run(
+            "/usr/bin/find",
+            [path, "-mindepth", "1", "-maxdepth", "1", "-exec", "/usr/bin/du", "-skx", "{}", "+"],
+            timeout: 120)
         let items = SystemParsers.children(of: path, from: output)
         folderCache[path] = items
         return items
