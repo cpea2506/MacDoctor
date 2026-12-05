@@ -40,9 +40,11 @@ struct CheckDetailView: View {
                 scanTitle: "Run Check",
                 scan: isRunning ? nil : { Task { await store.run(check) } })
         )
-        // Quick checks refresh on open. A slow one runs once, then only on a manual rerun (⌘R).
+        // Quick checks refresh on open. A slow one runs again only when its answer is five minutes
+        // old, so a fix made in the meantime shows up without waiting for every visit.
         .task(id: check.id) {
-            if !check.isSlow || result == nil {
+            let age = result.map { Date().timeIntervalSince($0.ranAt) } ?? .infinity
+            if !check.isSlow || age > 300 {
                 await store.run(check)
             }
         }
