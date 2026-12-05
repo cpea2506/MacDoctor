@@ -31,7 +31,7 @@ struct SidebarView: View {
                         Label {
                             Text(PermissionServices.name(for: service))
                         } icon: {
-                            SidebarIcon(systemName: "lock.shield.fill", tint: .blue)
+                            SidebarIcon(systemName: "lock.shield.fill", tint: TileColor.blue)
                         }
                         .badge(model.privacy.notFoundCount(for: service))
                         .tag(SidebarItem.permission(service))
@@ -40,7 +40,7 @@ struct SidebarView: View {
                         Label {
                             Text("Needs Full Disk Access")
                         } icon: {
-                            SidebarIcon(systemName: "lock.shield.fill", tint: .orange)
+                            SidebarIcon(systemName: "lock.shield.fill", tint: TileColor.orange)
                         }
                         .tag(SidebarItem.permission(""))
                     }
@@ -81,9 +81,9 @@ private struct CheckSidebarRow: View {
     /// Each group of doctor checks has its own colour.
     private var tint: Color {
         switch check.section {
-        case "Security": .blue
-        case "Software": .orange
-        default: .gray
+        case "Security": TileColor.blue
+        case "Software": TileColor.orange
+        default: TileColor.gray
         }
     }
 
