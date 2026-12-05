@@ -7,12 +7,13 @@ import Observation
 final class OverviewStore {
     /// One place the user can get space back from, linked to the page that removes it.
     struct SpaceRow: Identifiable {
-        let screen: MainScreen
+        /// The page that removes it, or none when the row has its own button.
+        let screen: MainScreen?
         let title: String
         let bytes: Int64
         let isMeasuring: Bool
 
-        var id: MainScreen { screen }
+        var id: String { title }
     }
 
     private let clean: CleanStore
@@ -20,11 +21,13 @@ final class OverviewStore {
     private let leftovers: LeftoversStore
     private let developer: DeveloperStore
     private let health: HealthStore
+    let trash: TrashStore
 
     init(
         clean: CleanStore, downloads: DownloadsStore, leftovers: LeftoversStore,
-        developer: DeveloperStore, health: HealthStore
+        developer: DeveloperStore, trash: TrashStore, health: HealthStore
     ) {
+        self.trash = trash
         self.clean = clean
         self.downloads = downloads
         self.leftovers = leftovers
@@ -50,6 +53,9 @@ final class OverviewStore {
                 screen: .developerData, title: "Developer data",
                 bytes: developer.rows.filter(\.movesToTrash).reduce(0) { $0 + $1.bytes },
                 isMeasuring: developer.isScanning || developer.scannedAt == nil),
+            SpaceRow(
+                screen: nil, title: "Trash", bytes: trash.bytes,
+                isMeasuring: trash.isWorking || trash.scannedAt == nil),
         ]
     }
 
@@ -87,6 +93,10 @@ final class OverviewStore {
 
         if force || developer.scannedAt == nil {
             await developer.scan()
+        }
+
+        if force || trash.scannedAt == nil {
+            await trash.scan()
         }
     }
 }
