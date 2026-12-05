@@ -17,6 +17,10 @@ All notable changes are listed here. The format follows
   leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
   causes, with a link to the page that helps.
 - The sidebar groups pages under Space, Speed and Stale Data.
+- **Docker** on the Developer Data page. When Docker is installed and already running, a Tools
+  menu offers to delete the build cache and dangling images, each with a confirmation, and
+  says how much Docker holds less afterwards. Containers and volumes are never touched, and
+  MacDoctor never starts Docker.
 - **Never Suggest** in the context menu of Clean, Downloads, Large & Old, Developer Data and
   Leftovers hides an item, or a folder and everything in it, from every scan. Settings lists
   what is hidden and brings it back.
