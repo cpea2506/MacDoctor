@@ -89,7 +89,7 @@ struct DiskView: View {
             }
         }
         .navigationTitle("Disk")
-        .searchable(text: $query, prompt: "Search")
+        .searchable(text: $query, prompt: "Search files and folders")
         .onChange(of: query) {
             if !displayedItems.contains(where: { $0.id == selection }) { selection = nil }
         }
@@ -378,9 +378,7 @@ struct DiskView: View {
             Button(selected.map { wording($0).button } ?? "Move to Trash…") {
                 if let item = selected { moveToTrash(item) }
             }
-            .buttonStyle(.glassProminent)
-            .tint(.red)
-            .controlSize(.large)
+            .removalStyle(.trash)
             .disabled(selected.map { !canTrash($0) } ?? true)
             .help("Select a file or folder to move it to the Trash. Top-level folders stay.")
         }

@@ -1,3 +1,4 @@
+import MacDoctorCore
 import SwiftUI
 
 extension View {
@@ -26,5 +27,15 @@ extension View {
     func pageTable() -> some View {
         tableStyle(.inset(alternatesRowBackgrounds: true))
             .padding(.horizontal, WindowLayout.pageInset - 10)
+    }
+}
+
+extension View {
+    /// The main remove button of a bar. Red marks an action that cannot be undone; a move to the
+    /// Trash can be put back, so it keeps the accent colour. Every bar uses the same size.
+    func removalStyle(_ kind: RemovalKind) -> some View {
+        buttonStyle(.glassProminent)
+            .tint(kind == .trash ? nil : .red)
+            .controlSize(.large)
     }
 }

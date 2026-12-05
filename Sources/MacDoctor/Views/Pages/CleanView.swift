@@ -155,9 +155,7 @@ struct CleanView: View {
             } label: {
                 Label(wording.button, systemImage: "trash")
             }
-            .buttonStyle(.glassProminent)
-            .tint(.red)
-            .controlSize(.large)
+            .removalStyle(.delete)
             .disabled(store.targets.isEmpty || store.isScanning)
         }
         .glassBar()

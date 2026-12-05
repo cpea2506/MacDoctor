@@ -44,7 +44,7 @@ struct NetworkServicesView: View {
             }
         }
         .navigationTitle("Network Services")
-        .searchable(text: $query, prompt: "Search")
+        .searchable(text: $query, prompt: "Search services")
         .onChange(of: query) { selection.formIntersection(entries.map(\.id)) }
         .task { await store.load() }
         .focusedSceneValue(
@@ -103,8 +103,7 @@ struct NetworkServicesView: View {
             Button(removable.isEmpty ? "Remove Services…" : wording.button) {
                 confirmRemoval = true
             }
-            .buttonStyle(.glassProminent)
-            .tint(.red)
+            .removalStyle(.remove)
             .disabled(removable.isEmpty)
         }
         .glassBar()

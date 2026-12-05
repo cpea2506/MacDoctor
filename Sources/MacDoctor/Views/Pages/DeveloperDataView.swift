@@ -52,7 +52,7 @@ struct DeveloperDataView: View {
             }
         }
         .navigationTitle("Developer Data")
-        .searchable(text: $query, prompt: "Search")
+        .searchable(text: $query, prompt: "Search developer data")
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
         .focusedSceneValue(
@@ -160,8 +160,7 @@ struct DeveloperDataView: View {
                     .tint(.red)
             }
             Button(removable.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
-                .buttonStyle(.glassProminent)
-                .tint(.red)
+                .removalStyle(.trash)
                 .disabled(removable.isEmpty)
         }
         .glassBar()

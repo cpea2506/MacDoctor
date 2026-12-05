@@ -41,7 +41,7 @@ struct DownloadsView: View {
             }
         }
         .navigationTitle("Downloads")
-        .searchable(text: $query, prompt: "Search")
+        .searchable(text: $query, prompt: "Search downloads")
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
         .focusedSceneValue(
@@ -128,8 +128,7 @@ struct DownloadsView: View {
                 result: store.message)
             Spacer()
             Button(selected.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
-                .buttonStyle(.glassProminent)
-                .tint(.red)
+                .removalStyle(.trash)
                 .disabled(selected.isEmpty)
         }
         .glassBar()

@@ -77,7 +77,7 @@ struct LeftoversView: View {
             }
         }
         .navigationTitle("Leftovers")
-        .searchable(text: $query, prompt: "Search")
+        .searchable(text: $query, prompt: "Search leftovers")
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .focusedSceneValue(
             \.pageActions,
@@ -125,8 +125,7 @@ struct LeftoversView: View {
                 result: store.message)
             Spacer()
             Button(selection.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
-                .buttonStyle(.glassProminent)
-                .tint(.red)
+                .removalStyle(.trash)
                 .disabled(selection.isEmpty)
         }
         .glassBar()

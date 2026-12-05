@@ -34,7 +34,7 @@ struct WiFiNetworksView: View {
             }
         }
         .navigationTitle("Wi-Fi Networks")
-        .searchable(text: $query, prompt: "Search")
+        .searchable(text: $query, prompt: "Search networks")
         .onChange(of: query) { selection.formIntersection(rows.map(\.id)) }
         .task { await store.load() }
         .focusedSceneValue(
@@ -101,8 +101,7 @@ struct WiFiNetworksView: View {
             Button(removable.isEmpty ? "Remove Networks…" : wording.button) {
                 confirmRemoval = true
             }
-            .buttonStyle(.glassProminent)
-            .tint(.red)
+            .removalStyle(.remove)
             .disabled(removable.isEmpty)
         }
         .glassBar()

@@ -41,7 +41,7 @@ struct SystemLeftoversView: View {
             }
         }
         .navigationTitle("System Leftovers")
-        .searchable(text: $query, prompt: "Search")
+        .searchable(text: $query, prompt: "Search system leftovers")
         .onChange(of: query) { selection.formIntersection(rows.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
         .focusedSceneValue(
@@ -114,8 +114,7 @@ struct SystemLeftoversView: View {
                 result: store.message)
             Spacer()
             Button(selected.isEmpty ? "Move to Trash…" : wording.button) { removeSelection() }
-                .buttonStyle(.glassProminent)
-                .tint(.red)
+                .removalStyle(.trash)
                 .disabled(selected.isEmpty)
         }
         .glassBar()

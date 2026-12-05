@@ -125,7 +125,7 @@ struct AppsView: View {
             }
         }
         .navigationTitle("Apps")
-        .searchable(text: $query, prompt: "Search")
+        .searchable(text: $query, prompt: "Search apps")
         .onChange(of: query) {
             if !items.contains(where: { $0.id == selection }) { selection = nil }
         }
@@ -176,9 +176,7 @@ struct AppsView: View {
         Button(selected.map { wording($0).button } ?? "Move to Trash…") {
             if let app = selected { review(app) }
         }
-        .buttonStyle(.glassProminent)
-        .tint(.red)
-        .controlSize(.regular)
+        .removalStyle(.trash)
         .disabled(selected.map { !store.canRemove($0) } ?? true)
         .help(
             "Select an app to review what moving it to the Trash removes. Built-in apps cannot be removed."

@@ -67,9 +67,7 @@ struct StartupView: View {
                     systemImage: "minus.circle"
                 )
             }
-            .buttonStyle(.glassProminent)
-            .tint(.red)
-            .controlSize(.large)
+            .removalStyle(selected?.removalWording.kind ?? .remove)
             .disabled(selected == nil)
         }
         .glassBar()
@@ -131,7 +129,7 @@ struct StartupView: View {
             }
         }
         .navigationTitle("Startup")
-        .searchable(text: $query, prompt: "Search")
+        .searchable(text: $query, prompt: "Search startup items")
         .onChange(of: query) {
             if !shown.contains(where: { $0.id == selection }) { selection = nil }
         }

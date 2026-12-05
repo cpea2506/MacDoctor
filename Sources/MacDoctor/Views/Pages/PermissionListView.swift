@@ -53,7 +53,7 @@ struct PermissionListView: View {
             }
         }
         .navigationTitle(title)
-        .searchable(text: $query, prompt: "Search")
+        .searchable(text: $query, prompt: "Search apps")
         .onChange(of: query) {
             if !rows.contains(where: { $0.id == selection }) { selection = nil }
         }
@@ -172,8 +172,7 @@ struct PermissionListView: View {
                 ProgressView().controlSize(.small)
             }
             Button(wording.button) { confirmRemoval = true }
-                .buttonStyle(.glassProminent)
-                .tint(.red)
+                .removalStyle(.remove)
                 .disabled(missing == 0 || store.isRemoving || !query.isEmpty)
                 .help(
                     "Remove resets every missing entry, not only the ones shown. Clear the search first."
