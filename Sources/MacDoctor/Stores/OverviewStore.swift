@@ -92,6 +92,12 @@ final class OverviewStore {
                     .filter { $0.rssKB > 0 }))
     }
 
+    /// Takes one reading, since nothing samples health while the menu bar item is off and no
+    /// live page is open.
+    func refreshHealth() async {
+        await health.refreshHealth()
+    }
+
     /// Scans one source after another so a page that opens at launch never starts every walk at once.
     func measureSpace(force: Bool = false) async {
         if force || clean.scannedAt == nil {

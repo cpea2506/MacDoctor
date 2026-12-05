@@ -5,8 +5,7 @@ struct MainWindowView: View {
     let model: SystemModel
     @State private var selection: SidebarItem? = MainWindowView.launchSelection
 
-    /// The page the window opens on. Debug builds honour MACDOCTOR_PAGE so scripts can open any
-    /// page for screenshots, while release builds always open on Health.
+    /// The page the window opens on.
     private static var launchSelection: SidebarItem {
         #if DEBUG
             if let page = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]?.lowercased() {
@@ -29,7 +28,7 @@ struct MainWindowView: View {
             }
         #endif
 
-        return .screen(.health)
+        return .screen(.overview)
     }
 
     @ViewBuilder private var detailContent: some View {
