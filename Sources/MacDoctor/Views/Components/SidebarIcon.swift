@@ -51,6 +51,7 @@ extension MainScreen {
         case .networkServices: TileColor.blue
         case .systemLeftovers: TileColor.gray
         case .overview: TileColor.pink
+        case .history: TileColor.gray
         }
     }
 }

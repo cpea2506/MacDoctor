@@ -52,6 +52,7 @@ final class TrashStore {
         isWorking = true
         message = nil
 
+        let emptied = bytes
         let result = await CommandRunner.runChecked(
             "/usr/bin/osascript", ["-e", "tell application \"Finder\" to empty the trash"],
             timeout: 600)
@@ -59,6 +60,9 @@ final class TrashStore {
 
         if result.exitStatus != 0 {
             message = result.timedOut ? "It took too long." : "Finder could not empty the Trash."
+        } else {
+            HistoryStore.shared.record(
+                page: "Overview", kind: .delete, count: 1, bytes: emptied, names: ["The Trash"])
         }
 
         await scan()

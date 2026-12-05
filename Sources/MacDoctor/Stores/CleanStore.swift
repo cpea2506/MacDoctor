@@ -148,6 +148,13 @@ final class CleanStore {
             failed += await removeSystemCaches(system)
         }
 
+        if failed < chosen.count {
+            HistoryStore.shared.record(
+                page: "Clean", kind: .delete, count: chosen.count - failed,
+                bytes: chosen.reduce(0) { $0 + $1.bytes },
+                names: chosen.map { $0.path.lastPathComponent })
+        }
+
         let after = DiskStore.availableBytes()
         freedMB = Int(max(0, after - before) / 1_048_576)
         failedCount = failed
