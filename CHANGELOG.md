@@ -48,6 +48,7 @@ All notable changes are listed here. The format follows
 ### Changed
 
 - The sidebar groups pages under Space, Speed and Stale Data.
+- Appearance in Settings is chosen from small pictures of the Light, Dark and System looks.
 - The Disk page opens on Hotspots by default and selects several files or folders at once.
 - Opening a folder on the Disk page lists it at once and then measures the subfolders several at
   a time, filling in each size as it finishes. Nothing is cached, so sizes are never out of date.
