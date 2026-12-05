@@ -10,6 +10,14 @@ struct DiskGuardTests {
         #expect(DiskGuard.canTrash("/Users/me/Library/Caches/com.x.app", home: home))
     }
 
+    @Test func protectsLibrariesAndToolFolders() {
+        #expect(!DiskGuard.canTrash("/Users/me/Pictures/Family.photoslibrary", home: home))
+        #expect(!DiskGuard.canTrash("/Users/me/Pictures/Family.photoslibrary/x/y", home: home))
+        #expect(!DiskGuard.canTrash("/Users/me/.local/share/tool", home: home))
+        #expect(!DiskGuard.canTrash("/Users/me/.ssh/id_example", home: home))
+        #expect(DiskGuard.canTrash("/Users/me/Projects/.cache/x", home: home))
+    }
+
     @Test func protectsPlacesAndAnythingOutsideHome() {
         #expect(!DiskGuard.canTrash("/Users/me", home: home))
         #expect(!DiskGuard.canTrash("/Users/me/Documents", home: home))

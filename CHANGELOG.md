@@ -37,12 +37,14 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
+- The Disk page no longer offers to trash a Photos, Music, TV or iMovie library, or a dot-folder
+  such as `~/.ssh` and `~/.local`, directly under your home folder.
 - The top bar had a different height on pages without a filter or search, and jumped when a scan
   started or ended. Every page now has the same bar.
 
 ### Changed
 
-- The Disk page opens on Hotspots by defaults.
+- The Disk page opens on Hotspots by default.
 - Opening a folder on the Disk page lists it at once and then measures the subfolders several at
   a time, filling in each size as it finishes. Nothing is cached, so sizes are never out of date.
 
