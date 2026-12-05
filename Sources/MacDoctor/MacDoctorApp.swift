@@ -31,6 +31,7 @@ struct MacDoctorApp: App {
         NSApplication.shared.activate()
         let model = SystemModel()
         model.health.startMonitoring()
+        Task { await model.update.checkAutomaticallyIfDue() }
         Task { await model.privacy.load() }
         _model = State(initialValue: model)
     }
@@ -43,6 +44,11 @@ struct MacDoctorApp: App {
         }
         .commands {
             PageCommands()
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") {
+                    Task { await model.update.check(userInitiated: true) }
+                }
+            }
             // The sidebar always stays open, so there is nothing to show or hide.
             CommandGroup(replacing: .sidebar) {}
         }
@@ -60,7 +66,7 @@ struct MacDoctorApp: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView(store: model.health)
+            SettingsView(store: model.health, update: model.update)
         }
     }
 }

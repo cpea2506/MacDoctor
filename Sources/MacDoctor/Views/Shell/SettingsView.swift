@@ -4,6 +4,8 @@ import SwiftUI
 /// The standard Settings window (⌘,).
 struct SettingsView: View {
     @Bindable var store: HealthStore
+    let update: UpdateStore
+    @AppStorage("checkForUpdates") private var checkForUpdates = true
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("showInMenuBar") private var showInMenuBar = true
     @AppStorage("nudges") private var nudges = false
@@ -16,6 +18,20 @@ struct SettingsView: View {
                     ForEach(Appearance.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
+            }
+            Section("Updates") {
+                Toggle("Check for updates automatically", isOn: $checkForUpdates)
+                HStack {
+                    updateStatus
+                    Spacer()
+                    if case .available(let release) = update.state {
+                        Button("Download") { update.download(release) }
+                    }
+                    Button("Check Now") {
+                        Task { await update.check(userInitiated: false) }
+                    }
+                    .disabled(update.state == .checking)
+                }
             }
             Section("Menu bar") {
                 Toggle("Show MacDoctor in the menu bar", isOn: $showInMenuBar)
@@ -56,5 +72,20 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 460)
         .appAppearance()
+    }
+
+    @ViewBuilder private var updateStatus: some View {
+        switch update.state {
+        case .idle:
+            Text("Version \(update.currentVersion)")
+        case .checking:
+            ProgressView().controlSize(.small)
+        case .upToDate:
+            Text("Up to date (\(update.currentVersion))")
+        case .available(let release):
+            Text("\(release.version) is available")
+        case .failed(let reason):
+            Text(reason).foregroundStyle(.secondary)
+        }
     }
 }
