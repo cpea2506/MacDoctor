@@ -14,22 +14,22 @@ public enum HomebrewEnvironment {
     ///   every tap would look untrusted.
     public static func variables(
         base: [String: String] = ProcessInfo.processInfo.environment,
-        home: String = NSHomeDirectory(),
-        fileManager: FileManager = .default
+        home: String = NSHomeDirectory(), fileManager: FileManager = .default
     ) -> [String: String] {
-        var existing = (base["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin")
-            .split(separator: ":")
+        var existing = (base["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin").split(separator: ":")
             .map(String.init)
         existing.removeAll { brewFolders.contains($0) }
         var result = ["PATH": (brewFolders + existing).joined(separator: ":")]
 
         let trust = "/homebrew/trust.json"
+
         if base["XDG_CONFIG_HOME"] == nil,
             fileManager.fileExists(atPath: home + "/.config" + trust),
             !fileManager.fileExists(atPath: home + "/.homebrew/trust.json")
         {
             result["XDG_CONFIG_HOME"] = home + "/.config"
         }
+
         return result
     }
 }

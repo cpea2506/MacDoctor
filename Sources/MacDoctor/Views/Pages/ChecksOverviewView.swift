@@ -9,9 +9,7 @@ struct ChecksOverviewView: View {
     private var attention: [CheckResult] {
         store.results
             .filter { $0.status == .critical || $0.status == .warn }
-            .sorted {
-                ($0.status == .critical ? 0 : 1) < ($1.status == .critical ? 0 : 1)
-            }
+            .sorted { ($0.status == .critical ? 0 : 1) < ($1.status == .critical ? 0 : 1) }
     }
 
     private func results(_ status: CheckStatus) -> [CheckResult] {
@@ -22,13 +20,11 @@ struct ChecksOverviewView: View {
         Group {
             if store.results.isEmpty {
                 ScanningView(
-                    icon: "stethoscope",
-                    title: "Running checks…",
+                    icon: "stethoscope", title: "Running checks…",
                     message:
                         "System Integrity Protection, Homebrew, developer tools, disk health and uptime. Everything is read-only."
                 )
-            }
-            else {
+            } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 28) {
                         summaryCard
@@ -36,19 +32,15 @@ struct ChecksOverviewView: View {
                             group("Needs attention") {
                                 ForEach(attention) { result in
                                     CheckAttentionRow(
-                                        result: result,
-                                        remedy: remedy(for: result),
-                                        open: { open(result.id) }
-                                    )
+                                        result: result, remedy: remedy(for: result),
+                                        open: { open(result.id) })
                                 }
                             }
                         }
+
                         compactGroup("Passed", results(.ok), symbol: CheckStatus.ok)
                         compactGroup(
-                            "Not available",
-                            results(.skipped),
-                            symbol: CheckStatus.skipped
-                        )
+                            "Not available", results(.skipped), symbol: CheckStatus.skipped)
                     }
                     .padding(WindowLayout.pageInset)
                     .frame(maxWidth: 760, alignment: .leading)
@@ -61,8 +53,7 @@ struct ChecksOverviewView: View {
             \.pageActions,
             PageActions(
                 scanTitle: "Run Checks",
-                scan: store.isChecking ? nil : { Task { await store.runAll() } }
-            )
+                scan: store.isChecking ? nil : { Task { await store.runAll() } })
         )
         .task {
             if store.results.isEmpty {
@@ -84,12 +75,12 @@ struct ChecksOverviewView: View {
 
     private var summaryCard: some View {
         let worst: CheckStatus =
-            results(.critical).isEmpty
-            ? (results(.warn).isEmpty ? .ok : .warn) : .critical
+            results(.critical).isEmpty ? (results(.warn).isEmpty ? .ok : .warn) : .critical
         let title =
             attention.isEmpty
             ? "All clear"
             : "\(attention.count) of \(store.results.count) need attention"
+
         return HStack(spacing: 16) {
             Image(systemName: worst.symbol)
                 .font(.largeTitle)
@@ -97,11 +88,9 @@ struct ChecksOverviewView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.title2.bold())
                 if let ranAt = store.ranAt {
-                    Text(
-                        "Last run at \(ranAt.formatted(date: .omitted, time: .standard))"
-                    )
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    Text("Last run at \(ranAt.formatted(date: .omitted, time: .standard))")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
             }
             Spacer()
@@ -114,15 +103,10 @@ struct ChecksOverviewView: View {
         .padding(WindowLayout.cardPadding)
         .background(
             worst.color.opacity(0.10),
-            in: RoundedRectangle(
-                cornerRadius: WindowLayout.cardRadius,
-                style: .continuous
-            )
-        )
+            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
     }
 
-    private func count(_ number: Int, _ label: String, _ status: CheckStatus) -> some View
-    {
+    private func count(_ number: Int, _ label: String, _ status: CheckStatus) -> some View {
         VStack(spacing: 2) {
             Text("\(number)").font(.title3.bold()).monospacedDigit()
                 .foregroundStyle(number > 0 ? status.color : .secondary)
@@ -131,8 +115,7 @@ struct ChecksOverviewView: View {
     }
 
     private func group<Content: View>(
-        _ title: String,
-        @ViewBuilder content: () -> Content
+        _ title: String, @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline)
@@ -141,18 +124,13 @@ struct ChecksOverviewView: View {
     }
 
     @ViewBuilder
-    private func compactGroup(
-        _ title: String,
-        _ items: [CheckResult],
-        symbol: CheckStatus
-    )
+    private func compactGroup(_ title: String, _ items: [CheckResult], symbol: CheckStatus)
         -> some View
     {
         if !items.isEmpty {
             group("\(title) (\(items.count))") {
                 LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 220), alignment: .leading)],
-                    spacing: 10
+                    columns: [GridItem(.adaptive(minimum: 220), alignment: .leading)], spacing: 10
                 ) {
                     ForEach(items) { result in
                         Button {
@@ -161,8 +139,7 @@ struct ChecksOverviewView: View {
                             Label {
                                 Text(result.title).lineLimit(1)
                             } icon: {
-                                Image(systemName: symbol.symbol)
-                                    .foregroundStyle(symbol.color)
+                                Image(systemName: symbol.symbol).foregroundStyle(symbol.color)
                             }
                         }
                         .buttonStyle(.plain)

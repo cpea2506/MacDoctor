@@ -46,42 +46,27 @@ struct DoctorChecksTests {
             + "*\t*\tAAAAAAAAAA\tcom.example.tunnel (1/2)\tExample Tunnel\t[activated enabled]\n"
             + "\t\tBBBBBBBBBB\tio.example.vpn.ext (1/2)\tExample VPN Network Extension\t[terminated waiting to uninstall on reboot]\n"
         #expect(
-            DoctorChecks.extensionsWaitingForRestart(output) == [
-                "Example VPN Network Extension"
-            ]
-        )
+            DoctorChecks.extensionsWaitingForRestart(output) == ["Example VPN Network Extension"])
         #expect(
             DoctorChecks.pendingRemovals(output) == (
                 .warn, "Example VPN Network Extension waits for a restart"
-            )
-        )
+            ))
         #expect(DoctorChecks.pendingRemovals("") == (.ok, "Nothing waits for a restart"))
         let two = output + output
         #expect(DoctorChecks.pendingRemovals(two).1 == "2 extensions wait for a restart")
     }
 
     @Test func spotlightReportsWhetherIndexingIsOn() {
-        #expect(
-            DoctorChecks.spotlight("/System/Volumes/Data:\n\tIndexing enabled.").0 == .ok
-        )
+        #expect(DoctorChecks.spotlight("/System/Volumes/Data:\n\tIndexing enabled.").0 == .ok)
         #expect(DoctorChecks.spotlight("/:\n\tIndexing disabled.").0 == .warn)
-        #expect(
-            DoctorChecks.spotlight("/:\n\tIndexing and searching disabled.").0 == .warn
-        )
+        #expect(DoctorChecks.spotlight("/:\n\tIndexing and searching disabled.").0 == .warn)
         #expect(DoctorChecks.spotlight("").0 == .skipped)
     }
 
     @Test func downloadHistoryWarnsOnlyWhenLarge() {
         #expect(DoctorChecks.downloadHistory("512\t/x/QuarantineEventsV2").0 == .ok)
-        #expect(
-            DoctorChecks.downloadHistory("20480\t/x/Q") == (
-                .ok, "21 MB of download history"
-            )
-        )
+        #expect(DoctorChecks.downloadHistory("20480\t/x/Q") == (.ok, "21 MB of download history"))
         #expect(DoctorChecks.downloadHistory("102400\t/x/Q").0 == .warn)
-        #expect(
-            DoctorChecks.downloadHistory("du: /x/Q: No such file or directory").0
-                == .skipped
-        )
+        #expect(DoctorChecks.downloadHistory("du: /x/Q: No such file or directory").0 == .skipped)
     }
 }

@@ -9,19 +9,18 @@ struct MainWindowView: View {
     /// open a page directly, for screenshots: "disk", "network services", "check:sip", "permission:kTCCServiceAccessibility".
     private static var launchSelection: SidebarItem {
         #if DEBUG
-            if let page = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]?
-                .lowercased()
-            {
+            if let page = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]?.lowercased() {
                 if page.hasPrefix("check:") {
                     return .check(String(page.dropFirst(6)))
                 }
+
                 if page.hasPrefix("permission:") {
-                    let service = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]!
-                        .dropFirst(
-                            11
-                        )
+                    let service = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]!.dropFirst(
+                        11)
+
                     return .permission(String(service))
                 }
+
                 if let screen = MainScreen.allCases.first(where: {
                     $0.rawValue.lowercased() == page
                 }) {
@@ -29,6 +28,7 @@ struct MainWindowView: View {
                 }
             }
         #endif
+
         return .screen(.health)
     }
 
@@ -78,6 +78,7 @@ struct MainWindowView: View {
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, WindowLayout.gap)
                 }
+
                 if let release = model.update.announced {
                     UpdateBanner(
                         release: release,
@@ -88,21 +89,20 @@ struct MainWindowView: View {
                     .padding(.horizontal, WindowLayout.pageInset)
                     .padding(.vertical, WindowLayout.gap)
                 }
+
                 if selection == .screen(.disk), let storage = model.disk.storage {
                     StorageBanner(storage: storage)
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, WindowLayout.gap)
                 }
+
                 detailContent
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .navigationSplitViewStyle(.balanced)
-        .frame(
-            minWidth: WindowLayout.minSize.width,
-            minHeight: WindowLayout.minSize.height
-        )
+        .frame(minWidth: WindowLayout.minSize.width, minHeight: WindowLayout.minSize.height)
         .task {
             while !Task.isCancelled {
                 model.disk.refreshStorage()
@@ -120,15 +120,12 @@ struct MainWindowView: View {
             if let release = answer.release {
                 Button("Download") { model.update.download(release) }
                 Button("Later", role: .cancel) {}
-            }
-            else {
+            } else {
                 Button("OK") {}
             }
         } message: { answer in
             Text(answer.message)
         }
-        .background(
-            HealthMonitor(model: model, isHealthSelected: selection == .screen(.health))
-        )
+        .background(HealthMonitor(model: model, isHealthSelected: selection == .screen(.health)))
     }
 }

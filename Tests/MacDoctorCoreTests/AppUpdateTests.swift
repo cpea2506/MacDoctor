@@ -25,6 +25,7 @@ struct AppUpdateTests {
         body: String? = "Notes"
     ) -> Data {
         let body = body.map { "\"\($0)\"" } ?? "null"
+
         return Data(
             """
             {"tag_name":"\(tag)","html_url":"https://example.org/releases/\(tag)",

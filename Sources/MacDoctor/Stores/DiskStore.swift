@@ -36,6 +36,7 @@ final class DiskStore {
         guard !isScanning else {
             return
         }
+
         isScanning = true
         defer { isScanning = false }
 
@@ -53,10 +54,9 @@ final class DiskStore {
         fresh.homeFolders = SystemParsers.diskItems(from: await homeOut)
         // `find -size` tests the length on paper, so a sparse file can pass it while using almost
         // no space. `du` reports space used, so keep only what really takes over 1 GB.
-        fresh.bigFiles = SystemParsers.diskItems(from: await filesOut)
-            .filter {
-                $0.bytes >= 1 << 30
-            }
+        fresh.bigFiles = SystemParsers.diskItems(from: await filesOut).filter {
+            $0.bytes >= 1 << 30
+        }
 
         report = fresh
         scannedAt = Date()
@@ -73,6 +73,7 @@ final class DiskStore {
         guard !isFindingHotspots else {
             return
         }
+
         isFindingHotspots = true
         defer { isFindingHotspots = false }
 
@@ -80,14 +81,12 @@ final class DiskStore {
         let library = (home as NSString).appendingPathComponent("Library")
 
         async let homeOut = CommandRunner.run("/usr/bin/du", ["-kx", "-d", "2", home])
-        async let libraryOut = CommandRunner.run(
-            "/usr/bin/du",
-            ["-kx", "-d", "3", library]
-        )
+        async let libraryOut = CommandRunner.run("/usr/bin/du", ["-kx", "-d", "3", library])
 
         var byPath: [String: DiskItem] = [:]
         let homeItems = SystemParsers.deepItems(from: await homeOut, root: home)
         let libraryItems = SystemParsers.deepItems(from: await libraryOut, root: library)
+
         for item in homeItems + libraryItems {
             byPath[item.path] = item
         }
@@ -105,20 +104,22 @@ final class DiskStore {
         guard DiskGuard.canTrash(item.path) else {
             return false
         }
+
         let name = (item.path as NSString).lastPathComponent
-        let wording = RemovalWording(
-            .trash,
-            subject: RemovalWording.subject(name: name, count: 1)
-        )
+        let wording = RemovalWording(.trash, subject: RemovalWording.subject(name: name, count: 1))
+
         if let error = await Trash.recycle([item.path]) {
             message = wording.failure(error)
+
             return false
         }
+
         report?.bigFiles.removeAll { $0.id == item.id }
         report?.homeFolders.removeAll { $0.id == item.id }
         hotspots.removeAll { $0.id == item.id }
         message = wording.done
         refreshStorage()
+
         return true
     }
 
@@ -141,6 +142,7 @@ final class DiskStore {
         else {
             return nil
         }
+
         return StorageInfo(totalBytes: Int64(total), freeBytes: free)
     }
 
@@ -149,6 +151,7 @@ final class DiskStore {
         let values = try? home.resourceValues(forKeys: [
             .volumeAvailableCapacityForImportantUsageKey
         ])
+
         return values?.volumeAvailableCapacityForImportantUsage ?? 0
     }
 }

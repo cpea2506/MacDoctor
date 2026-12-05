@@ -19,9 +19,7 @@ struct NetworkServicesTests {
 
     @Test func parsesNamesPortsAndDevices() {
         let services = NetworkServices.parse(output)
-        #expect(
-            services.map(\.name) == ["Wi-Fi", "Thunderbolt 1", "Example VPN", "Old VPN"]
-        )
+        #expect(services.map(\.name) == ["Wi-Fi", "Thunderbolt 1", "Example VPN", "Old VPN"])
         #expect(services[0].device == "en0")
         #expect(services[2].device == "")
         #expect(!services[0].isDisabled)
@@ -40,8 +38,7 @@ struct NetworkServicesTests {
         #expect(
             NetworkServices.removalCommand(names: ["Old VPN", "Joe's"])
                 == "/usr/sbin/networksetup -removenetworkservice 'Old VPN'; "
-                + #"/usr/sbin/networksetup -removenetworkservice 'Joe'\''s'"#
-        )
+                + #"/usr/sbin/networksetup -removenetworkservice 'Joe'\''s'"#)
         #expect(NetworkServices.parse("").isEmpty)
     }
 }

@@ -14,11 +14,7 @@ public struct PermissionEntry: Identifiable, Sendable, Equatable {
     public var isSystemWide = false
 
     public init(
-        service: String,
-        client: String,
-        clientType: Int,
-        authValue: Int,
-        lastModified: Date
+        service: String, client: String, clientType: Int, authValue: Int, lastModified: Date
     ) {
         self.service = service
         self.client = client
@@ -33,12 +29,14 @@ public struct PermissionEntry: Identifiable, Sendable, Equatable {
         if clientType != 0 {
             return (client as NSString).lastPathComponent
         }
+
         let labels = client.split(separator: ".").map(String.init)
-        if labels.count > 1, let last = labels.last, last.count >= 16,
-            last.allSatisfy(\.isHexDigit)
+
+        if labels.count > 1, let last = labels.last, last.count >= 16, last.allSatisfy(\.isHexDigit)
         {
             return labels[labels.count - 2]
         }
+
         return labels.last ?? client
     }
 
@@ -110,15 +108,18 @@ public enum PermissionServices {
         if let match = known.first(where: { $0.service == service }) {
             return match.name
         }
-        let bare =
-            service.hasPrefix("kTCCService") ? String(service.dropFirst(11)) : service
+
+        let bare = service.hasPrefix("kTCCService") ? String(service.dropFirst(11)) : service
         var result = ""
+
         for character in bare {
             if character.isUppercase, !result.isEmpty {
                 result += " "
             }
+
             result.append(character)
         }
+
         return result
     }
 
@@ -127,6 +128,7 @@ public enum PermissionServices {
         func rank(_ service: String) -> Int {
             known.firstIndex { $0.service == service } ?? known.count
         }
+
         return services.sorted { (rank($0), $0) < (rank($1), $1) }
     }
 }
@@ -151,37 +153,31 @@ public enum PermissionParser {
     /// (service, client): the table's key also includes an indirect object, which would repeat rows.
     public static func entries(fromJSON text: String) -> [PermissionEntry] {
         guard let start = text.firstIndex(of: "["),
-            let rows = try? JSONDecoder()
-                .decode([Row].self, from: Data(text[start...].utf8))
+            let rows = try? JSONDecoder().decode([Row].self, from: Data(text[start...].utf8))
         else {
             return []
         }
+
         var byID: [String: PermissionEntry] = [:]
+
         for row in rows {
             let entry = PermissionEntry(
-                service: row.service,
-                client: row.client,
-                clientType: row.clientType,
+                service: row.service, client: row.client, clientType: row.clientType,
                 authValue: row.authValue,
-                lastModified: Date(timeIntervalSince1970: TimeInterval(row.lastModified))
-            )
+                lastModified: Date(timeIntervalSince1970: TimeInterval(row.lastModified)))
+
             if let existing = byID[entry.id] {
                 // Keep the newest row, and call it allowed if any row allows it.
                 let allowed = existing.authValue == 2 || entry.authValue == 2
-                let newest =
-                    existing.lastModified >= entry.lastModified ? existing : entry
+                let newest = existing.lastModified >= entry.lastModified ? existing : entry
                 byID[entry.id] = PermissionEntry(
-                    service: newest.service,
-                    client: newest.client,
-                    clientType: newest.clientType,
-                    authValue: allowed ? 2 : newest.authValue,
-                    lastModified: newest.lastModified
-                )
-            }
-            else {
+                    service: newest.service, client: newest.client, clientType: newest.clientType,
+                    authValue: allowed ? 2 : newest.authValue, lastModified: newest.lastModified)
+            } else {
                 byID[entry.id] = entry
             }
         }
+
         return Array(byID.values)
     }
 }
@@ -191,22 +187,19 @@ public enum PermissionAudit {
     /// app that is still there. So an entry is only `notFound` when two independent lookups
     /// both miss, and Apple's own clients and path-type clients are never removable.
     public static func status(
-        for entry: PermissionEntry,
-        foundByLaunchServices: Bool,
-        foundBySpotlight: Bool
+        for entry: PermissionEntry, foundByLaunchServices: Bool, foundBySpotlight: Bool
     ) -> PermissionStatus {
         if entry.clientType != 0 || entry.client.hasPrefix("com.apple.") {
             return .kept
         }
+
         return foundByLaunchServices || foundBySpotlight ? .installed : .notFound
     }
 
     /// One `mdfind` query that finds every bundle identifier in `ids`.
     public static func spotlightQuery(ids: [String]) -> String {
-        ids.map {
-            "kMDItemCFBundleIdentifier == '\($0.replacingOccurrences(of: "'", with: ""))'"
-        }
-        .joined(separator: " || ")
+        ids.map { "kMDItemCFBundleIdentifier == '\($0.replacingOccurrences(of: "'", with: ""))'" }
+            .joined(separator: " || ")
     }
 }
 
@@ -218,9 +211,11 @@ public enum StubBundle {
         guard let first = id.first, id.count <= 200, !id.contains("..") else {
             return false
         }
+
         func plain(_ character: Character) -> Bool {
             character.isASCII && (character.isLetter || character.isNumber)
         }
+
         return plain(first) && id.allSatisfy { plain($0) || ".-_".contains($0) }
     }
 
@@ -232,9 +227,11 @@ public enum StubBundle {
         guard let first = id.first, id.count <= 200, !id.contains("..") else {
             return false
         }
+
         func plain(_ character: Character) -> Bool {
             character.isASCII && (character.isLetter || character.isNumber)
         }
+
         return plain(first) && id.allSatisfy { plain($0) || " .-_:+,()".contains($0) }
     }
 
@@ -257,28 +254,26 @@ public enum StubBundle {
     /// only root can change. Each app has a stand-in bundle at `stub`, which is registered for the
     /// moment `tccutil` needs it and unregistered afterwards. Returns nil if nothing is safe to run.
     public static func adminResetCommand(
-        resets: [(service: String, bundleID: String, stub: String)],
-        lsregister: String
+        resets: [(service: String, bundleID: String, stub: String)], lsregister: String
     ) -> String? {
-        let steps = resets.filter { isSafeTCCClient($0.bundleID) }
-            .map { reset -> String in
-                let name = AdminScript.quote(tccutilService(for: reset.service))
-                let id = AdminScript.quote(reset.bundleID)
-                let stub = AdminScript.quote(reset.stub)
-                let register = AdminScript.quote(lsregister)
-                return "\(register) -f \(stub); /usr/bin/tccutil reset \(name) \(id); "
-                    + "\(register) -u \(stub)"
-            }
+        let steps = resets.filter { isSafeTCCClient($0.bundleID) }.map { reset -> String in
+            let name = AdminScript.quote(tccutilService(for: reset.service))
+            let id = AdminScript.quote(reset.bundleID)
+            let stub = AdminScript.quote(reset.stub)
+            let register = AdminScript.quote(lsregister)
+
+            return "\(register) -f \(stub); /usr/bin/tccutil reset \(name) \(id); "
+                + "\(register) -u \(stub)"
+        }
+
         return steps.isEmpty ? nil : steps.joined(separator: "; ")
     }
 
     private static func xmlEscaped(_ text: String) -> String {
-        text.replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(
-                of: "<",
-                with: "&lt;"
-            )
-            .replacingOccurrences(of: ">", with: "&gt;")
+        text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(
+            of: "<", with: "&lt;"
+        )
+        .replacingOccurrences(of: ">", with: "&gt;")
     }
 
     /// The name `tccutil` takes: the TCC service without its `kTCCService` prefix.

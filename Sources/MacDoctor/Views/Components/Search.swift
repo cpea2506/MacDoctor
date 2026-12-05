@@ -8,8 +8,7 @@ extension Sequence {
         guard !text.isEmpty else {
             return Array(self)
         }
-        return filter { element in
-            fields(element).contains { $0.localizedStandardContains(text) }
-        }
+
+        return filter { element in fields(element).contains { $0.localizedStandardContains(text) } }
     }
 }

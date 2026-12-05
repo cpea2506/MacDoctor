@@ -21,18 +21,13 @@ struct NetworkServicesView: View {
         RemovalWording(
             .remove,
             subject: RemovalWording.subject(
-                count: removable.count,
-                singular: "service",
-                plural: "services"
-            )
-        )
+                count: removable.count, singular: "service", plural: "services"))
     }
 
     @ViewBuilder private func status(_ service: NetworkService) -> some View {
         if store.stale.contains(service.name) {
             StatusLabel("App not found", symbol: "questionmark.circle", tint: .orange)
-        }
-        else {
+        } else {
             Text(service.ownerBundleID == nil ? "Built-in" : "App installed")
                 .foregroundStyle(.secondary)
         }
@@ -43,8 +38,7 @@ struct NetworkServicesView: View {
             if !store.isLoaded {
                 ProgressView("Reading network services…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            else {
+            } else {
                 table
                 bar
             }
@@ -59,12 +53,10 @@ struct NetworkServicesView: View {
                 scanTitle: "Reload Services",
                 scan: store.isLoading ? nil : { Task { await store.load() } },
                 destructiveTitle: removable.isEmpty ? "Remove Services…" : wording.button,
-                destructive: removable.isEmpty ? nil : { confirmRemoval = true }
-            )
+                destructive: removable.isEmpty ? nil : { confirmRemoval = true })
         )
         .removalDialog(
-            wording,
-            isPresented: $confirmRemoval,
+            wording, isPresented: $confirmRemoval,
             details: "Their apps are gone. macOS asks for your administrator password."
         ) {
             let names = removable
@@ -106,8 +98,7 @@ struct NetworkServicesView: View {
                 title: "\(store.entries.count) services · \(store.stale.count) not found",
                 hint:
                     "Select services marked not found, then remove them. Others cannot be removed.",
-                result: store.message
-            )
+                result: store.message)
             Spacer()
             Button(removable.isEmpty ? "Remove Services…" : wording.button) {
                 confirmRemoval = true

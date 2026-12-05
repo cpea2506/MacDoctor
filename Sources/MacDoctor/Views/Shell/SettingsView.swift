@@ -27,6 +27,7 @@ struct SettingsView: View {
                     if case .available(let release) = update.state {
                         Button("Download") { update.download(release) }
                     }
+
                     Button("Check Now") {
                         Task { await update.check(userInitiated: false) }
                     }
@@ -40,21 +41,17 @@ struct SettingsView: View {
                         do {
                             if enabled {
                                 try SMAppService.mainApp.register()
-                            }
-                            else {
+                            } else {
                                 try SMAppService.mainApp.unregister()
                             }
-                        }
-                        catch {
+                        } catch {
                             launchAtLogin = SMAppService.mainApp.status == .enabled
                         }
                     }
             }
             Section("Monitoring") {
                 Picker("Refresh every", selection: $store.refreshInterval) {
-                    ForEach([1.0, 2.0, 3.0, 5.0], id: \.self) {
-                        Text("\(Int($0)) seconds").tag($0)
-                    }
+                    ForEach([1.0, 2.0, 3.0, 5.0], id: \.self) { Text("\(Int($0)) seconds").tag($0) }
                 }
                 Toggle("Tell me when my Mac is struggling", isOn: $nudges)
                     .onChange(of: nudges) { _, enabled in

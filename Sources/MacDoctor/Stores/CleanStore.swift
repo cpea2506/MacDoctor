@@ -25,15 +25,14 @@ final class CleanStore {
         guard !isScanning else {
             return
         }
+
         isScanning = true
         defer { isScanning = false }
 
         let home = FileManager.default.homeDirectoryForCurrentUser
         let running = runningAppNames()
         // Package manager caches have their own place on the Developer Data page.
-        let packageCaches = Set(
-            DeveloperData.packageCacheFolders(home: home).map(\.url.path)
-        )
+        let packageCaches = Set(DeveloperData.packageCacheFolders(home: home).map(\.url.path))
         let userCaches = home.appendingPathComponent("Library/Caches")
 
         var candidates: [(url: URL, kind: String, needsAdmin: Bool)] = []
@@ -43,35 +42,24 @@ final class CleanStore {
         add(logFiles(in: home), "Logs")
         add(chatAppCaches(in: home) + aerialVideos(in: home), "App caches")
         add(
-            CleanRules.cacheFolders(
-                in: userCaches,
-                skipping: packageCaches,
-                runningNames: running
-            ),
-            "App caches"
-        )
+            CleanRules.cacheFolders(in: userCaches, skipping: packageCaches, runningNames: running),
+            "App caches")
         add(xcodeCaches(in: home), "Xcode")
         add(
             CleanRules.cacheFolders(
-                in: URL(fileURLWithPath: "/Library/Caches"),
-                runningNames: running
-            ),
-            "System caches",
-            needsAdmin: true
-        )
+                in: URL(fileURLWithPath: "/Library/Caches"), runningNames: running),
+            "System caches", needsAdmin: true)
 
         var found: [CleanTarget] = []
+
         for candidate in candidates {
             let size = await FileSize.of(candidate.url)
+
             if size > 0 {
                 found.append(
                     CleanTarget(
-                        path: candidate.url,
-                        bytes: size,
-                        kind: candidate.kind,
-                        needsAdmin: candidate.needsAdmin
-                    )
-                )
+                        path: candidate.url, bytes: size, kind: candidate.kind,
+                        needsAdmin: candidate.needsAdmin))
             }
         }
 
@@ -82,18 +70,17 @@ final class CleanStore {
     /// Bundle identifiers and names of the running apps: their caches are in use.
     private func runningAppNames() -> Set<String> {
         var names: Set<String> = []
+
         for app in NSWorkspace.shared.runningApplications {
             names.formUnion([app.bundleIdentifier, app.localizedName].compactMap { $0 })
         }
+
         return names
     }
 
     /// What is directly inside a folder, or nothing when it is missing.
     private func contents(of folder: URL) -> [URL] {
-        (try? FileManager.default.contentsOfDirectory(
-            at: folder,
-            includingPropertiesForKeys: nil
-        ))
+        (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil))
             ?? []
     }
 
@@ -105,22 +92,21 @@ final class CleanStore {
     /// caches and the stale cookie files go, so the user stays signed in.
     private func chatAppCaches(in home: URL) -> [URL] {
         var urls: [URL] = []
+
         for app in ["discord", "Slack"] {
             let folder = home.appendingPathComponent("Library/Application Support/\(app)")
             let caches = Self.cacheSubdirs.map { folder.appendingPathComponent($0) }
             urls += caches.filter { FileManager.default.fileExists(atPath: $0.path) }
-            urls += contents(of: folder)
-                .filter { $0.lastPathComponent.hasPrefix("StaleCookies-") }
+            urls += contents(of: folder).filter { $0.lastPathComponent.hasPrefix("StaleCookies-") }
         }
+
         return urls
     }
 
     private func aerialVideos(in home: URL) -> [URL] {
         contents(
             of: home.appendingPathComponent(
-                "Library/Application Support/com.apple.wallpaper/aerials"
-            )
-        )
+                "Library/Application Support/com.apple.wallpaper/aerials"))
     }
 
     /// Xcode rebuilds these on the next build, but not while it is running and using them.
@@ -131,9 +117,9 @@ final class CleanStore {
         guard !xcodeRunning else {
             return []
         }
-        let derivedData = home.appendingPathComponent(
-            "Library/Developer/Xcode/DerivedData"
-        )
+
+        let derivedData = home.appendingPathComponent("Library/Developer/Xcode/DerivedData")
+
         return contents(of: derivedData)
             + [home.appendingPathComponent("Library/Caches/com.apple.dt.Xcode")]
     }
@@ -145,21 +131,23 @@ final class CleanStore {
         guard !chosen.isEmpty else {
             return
         }
+
         isScanning = true
         message = nil
 
         let before = DiskStore.availableBytes()
         var failed = 0
+
         for target in chosen where !target.needsAdmin {
             do {
                 try FileManager.default.removeItem(at: target.path)
-            }
-            catch {
+            } catch {
                 failed += 1
             }
         }
 
         let system = chosen.filter(\.needsAdmin)
+
         if !system.isEmpty {
             failed += await removeSystemCaches(system)
         }
@@ -173,27 +161,23 @@ final class CleanStore {
 
     /// Returns how many of them could not be deleted.
     private func removeSystemCaches(_ system: [CleanTarget]) async -> Int {
-        guard
-            let command = CleanRules.systemRemovalCommand(paths: system.map(\.path.path))
-        else {
+        guard let command = CleanRules.systemRemovalCommand(paths: system.map(\.path.path)) else {
             return system.count
         }
+
         let outcome = await AdminScript.run(
-            command,
-            prompt: "MacDoctor wants to delete \(counted(system.count, "system cache"))."
-        )
+            command, prompt: "MacDoctor wants to delete \(counted(system.count, "system cache")).")
+
         switch outcome {
         case .success:
             return 0
         case .cancelled:
             message = "Cancelled."
         case .failed(let reason):
-            message = RemovalWording(
-                .delete,
-                subject: RemovalWording.subject(count: system.count)
-            )
-            .failure(reason)
+            message = RemovalWording(.delete, subject: RemovalWording.subject(count: system.count))
+                .failure(reason)
         }
+
         return system.count
     }
 }

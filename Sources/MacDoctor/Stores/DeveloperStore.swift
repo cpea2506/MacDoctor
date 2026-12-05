@@ -22,8 +22,7 @@ final class DeveloperStore {
     }
 
     nonisolated private static let projectFolders = [
-        "Projects", "Code", "dev", "src", "Sites", "GitHub", "Workspace", "Repos",
-        "Development",
+        "Projects", "Code", "dev", "src", "Sites", "GitHub", "Workspace", "Repos", "Development",
         "www",
     ]
 
@@ -31,82 +30,58 @@ final class DeveloperStore {
         guard !isScanning else {
             return
         }
+
         isScanning = true
         defer { isScanning = false }
 
         // The folder walk is blocking, and project folders can be large: keep it off the main thread.
         let gathered = await Task.detached { Self.gatherDeveloperData() }.value
         var items: [DeveloperItem] = []
+
         for entry in gathered.xcode {
             items.append(
                 DeveloperItem(
-                    path: entry.url.path,
-                    kind: entry.kind,
-                    bytes: await FileSize.of(entry.url),
+                    path: entry.url.path, kind: entry.kind, bytes: await FileSize.of(entry.url),
                     modified: entry.modified,
-                    detail: entry.url.deletingLastPathComponent().lastPathComponent
-                )
-            )
+                    detail: entry.url.deletingLastPathComponent().lastPathComponent))
         }
+
         // A project a running process works in, such as a dev server, is in use: leave it alone.
         let lsof = await CommandRunner.run(
-            "/usr/sbin/lsof",
-            ["-a", "-d", "cwd", "-Fn"],
-            timeout: 20
-        )
+            "/usr/sbin/lsof", ["-a", "-d", "cwd", "-Fn"], timeout: 20)
         let busy = ProjectArtifacts.workingDirectories(fromLsof: lsof)
+
         for folder in gathered.builds
         where !ProjectArtifacts.isInUse(folder, workingDirectories: busy) {
             items.append(
                 DeveloperItem(
-                    path: folder.url.path,
-                    kind: .buildFolders,
-                    bytes: await FileSize.of(folder.url),
-                    modified: folder.lastActivity,
-                    detail: "\(folder.label) in \(folder.project.lastPathComponent)"
-                )
-            )
+                    path: folder.url.path, kind: .buildFolders,
+                    bytes: await FileSize.of(folder.url), modified: folder.lastActivity,
+                    detail: "\(folder.label) in \(folder.project.lastPathComponent)"))
         }
+
         for cache in gathered.packageCaches {
             items.append(
                 DeveloperItem(
-                    path: cache.url.path,
-                    kind: .packageCaches,
-                    bytes: await FileSize.of(cache.url),
-                    modified: nil,
-                    detail: cache.tool
-                )
-            )
+                    path: cache.url.path, kind: .packageCaches,
+                    bytes: await FileSize.of(cache.url), modified: nil, detail: cache.tool))
         }
+
         for backup in gathered.backups {
             items.append(
                 DeveloperItem(
-                    path: backup.url.path,
-                    kind: .backups,
-                    bytes: await FileSize.of(backup.url),
-                    modified: backup.date,
-                    detail: backup.name
-                )
-            )
+                    path: backup.url.path, kind: .backups, bytes: await FileSize.of(backup.url),
+                    modified: backup.date, detail: backup.name))
         }
 
         // xcrun without developer tools would pop up an install dialog, so ask xcode-select first.
-        let selected = await CommandRunner.run(
-            "/usr/bin/xcode-select",
-            ["-p"],
-            timeout: 10
-        )
+        let selected = await CommandRunner.run("/usr/bin/xcode-select", ["-p"], timeout: 10)
+
         if selected.hasPrefix("/") {
             let output = await CommandRunner.run(
-                "/usr/bin/xcrun",
-                ["simctl", "list", "devices", "unavailable"],
-                timeout: 30
-            )
-            unavailableSimulators = DeveloperData.unavailableSimulatorCount(
-                fromSimctl: output
-            )
-        }
-        else {
+                "/usr/bin/xcrun", ["simctl", "list", "devices", "unavailable"], timeout: 30)
+            unavailableSimulators = DeveloperData.unavailableSimulatorCount(fromSimctl: output)
+        } else {
             unavailableSimulators = 0
         }
 
@@ -120,6 +95,7 @@ final class DeveloperStore {
         var gathered = DeveloperGather()
 
         let xcodeRoot = home.appendingPathComponent("Library/Developer/Xcode")
+
         for (url, kind) in DeveloperData.xcodeItems(xcodeRoot: xcodeRoot) {
             let modified =
                 (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
@@ -128,21 +104,16 @@ final class DeveloperStore {
         }
 
         for name in Self.projectFolders {
-            gathered.builds += ProjectArtifacts.find(
-                in: home.appendingPathComponent(name)
-            )
+            gathered.builds += ProjectArtifacts.find(in: home.appendingPathComponent(name))
         }
+
         gathered.packageCaches = DeveloperData.packageCacheFolders(home: home)
 
-        let backups = home.appendingPathComponent(
-            "Library/Application Support/MobileSync/Backup"
-        )
+        let backups = home.appendingPathComponent("Library/Application Support/MobileSync/Backup")
         let backupFolders =
             (try? fileManager.contentsOfDirectory(
-                at: backups,
-                includingPropertiesForKeys: nil,
-                options: [.skipsHiddenFiles]
-            )) ?? []
+                at: backups, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
+
         for url in backupFolders {
             let plist =
                 NSDictionary(contentsOf: url.appendingPathComponent("Info.plist"))
@@ -150,6 +121,7 @@ final class DeveloperStore {
             let detail = DeveloperData.backupDetail(infoPlist: plist)
             gathered.backups.append((url, detail.name, detail.date))
         }
+
         return gathered
     }
 
@@ -159,14 +131,12 @@ final class DeveloperStore {
         guard !chosen.isEmpty else {
             return
         }
+
         let error = await Trash.recycle(chosen.map(\.path))
         let wording = RemovalWording(
             .trash,
             subject: RemovalWording.subject(
-                count: chosen.count,
-                size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })
-            )
-        )
+                count: chosen.count, size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })))
         message = error.map(wording.failure) ?? wording.done
         await scan()
     }
@@ -176,19 +146,13 @@ final class DeveloperStore {
         guard count > 0 else {
             return
         }
+
         let wording = RemovalWording(
             .delete,
             subject: RemovalWording.subject(
-                count: count,
-                singular: "simulator",
-                plural: "simulators"
-            )
-        )
+                count: count, singular: "simulator", plural: "simulators"))
         _ = await CommandRunner.run(
-            "/usr/bin/xcrun",
-            ["simctl", "delete", "unavailable"],
-            timeout: 120
-        )
+            "/usr/bin/xcrun", ["simctl", "delete", "unavailable"], timeout: 120)
         await scan()
         message =
             unavailableSimulators == 0

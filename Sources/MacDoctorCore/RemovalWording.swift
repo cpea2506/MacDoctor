@@ -24,16 +24,15 @@ public struct RemovalWording: Sendable {
 
     /// One item by name, otherwise a count and a noun, with the size in brackets when known.
     public static func subject(
-        name: String? = nil,
-        count: Int,
-        singular: String = "item",
-        plural: String = "items",
+        name: String? = nil, count: Int, singular: String = "item", plural: String = "items",
         size: String? = nil
     ) -> String {
         if count == 1, let name {
             return "“\(name)”"
         }
+
         let noun = count == 1 ? singular : plural
+
         return "\(count) \(noun)" + (size.map { " (\($0))" } ?? "")
     }
 

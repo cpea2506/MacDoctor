@@ -49,11 +49,13 @@ public enum AppUpdate {
         else {
             return nil
         }
+
         let version =
             payload.tag.hasPrefix("v") ? String(payload.tag.dropFirst()) : payload.tag
         guard numbers(in: version) != nil else {
             return nil
         }
+
         return AppRelease(
             version: version,
             pageURL: payload.page,
@@ -67,6 +69,7 @@ public enum AppUpdate {
         guard let new = numbers(in: candidate), let old = numbers(in: current) else {
             return false
         }
+
         let length = max(new.count, old.count)
         func padded(_ parts: [Int]) -> [Int] {
             parts + Array(repeating: 0, count: length - parts.count)
@@ -74,6 +77,7 @@ public enum AppUpdate {
         for (newPart, oldPart) in zip(padded(new), padded(old)) where newPart != oldPart {
             return newPart > oldPart
         }
+
         return false
     }
 
@@ -82,6 +86,7 @@ public enum AppUpdate {
         let parts = version.split(separator: ".", omittingEmptySubsequences: false).map {
             Int($0)
         }
+
         return parts.contains(nil) || parts.isEmpty ? nil : parts.compactMap { $0 }
     }
 }

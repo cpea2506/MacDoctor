@@ -17,11 +17,7 @@ public struct DownloadItem: Identifiable, Sendable {
     public let lastOpened: Date?
 
     public init(
-        path: String,
-        kind: DownloadKind,
-        bytes: Int64,
-        lastTouched: Date,
-        lastOpened: Date?
+        path: String, kind: DownloadKind, bytes: Int64, lastTouched: Date, lastOpened: Date?
     ) {
         self.path = path
         self.kind = kind
@@ -48,14 +44,11 @@ public enum DownloadsAudit {
     /// macOS installer apps in `applications`, such as "Install macOS Sequoia.app". They are about
     /// 12 GB each, and macOS downloads one again when it is needed, so a leftover is worth a look
     /// whatever its age. The folder is a parameter so tests can use a temporary one.
-    public static func macOSInstallers(
-        in applications: URL,
-        fileManager: FileManager = .default
-    )
+    public static func macOSInstallers(in applications: URL, fileManager: FileManager = .default)
         -> [URL]
     {
-        let names =
-            (try? fileManager.contentsOfDirectory(atPath: applications.path)) ?? []
+        let names = (try? fileManager.contentsOfDirectory(atPath: applications.path)) ?? []
+
         return
             names
             .filter {
@@ -80,13 +73,12 @@ public enum DownloadsAudit {
     }
 
     public static func isStale(
-        dates: [Date?],
-        now: Date = Date(),
-        days: Int = staleAfterDays
+        dates: [Date?], now: Date = Date(), days: Int = staleAfterDays
     ) -> Bool {
         guard let newest = referenceDate(dates) else {
             return false
         }
+
         return now.timeIntervalSince(newest) > Double(days) * 86_400
     }
 }
