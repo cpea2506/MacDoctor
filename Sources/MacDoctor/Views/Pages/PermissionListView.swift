@@ -45,7 +45,7 @@ struct PermissionListView: View {
                     Label("Full Disk Access needed", systemImage: "lock.shield")
                 } description: {
                     Text(
-                        "MacDoctor reads the system privacy database to list which apps hold permissions. Allow it in Full Disk Access, then come back."
+                        "MacDoctor reads the system privacy database to list which apps hold permissions. Allow it in Full Disk Access."
                     )
                 } actions: {
                     Button("Open Privacy Settings") { store.requestFullDiskAccess() }
