@@ -89,16 +89,9 @@ struct DeveloperDataView: View {
                 .fixedSize()
             }
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await store.scan() }
-                } label: {
-                    if store.isScanning {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Label("Scan", systemImage: "arrow.clockwise").labelStyle(.titleAndIcon)
-                    }
+                if store.isScanning {
+                    ProgressView().controlSize(.small)
                 }
-                .disabled(store.isScanning)
             }
         }
     }

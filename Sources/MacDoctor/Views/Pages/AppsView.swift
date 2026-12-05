@@ -48,14 +48,10 @@ struct AppsView: View {
     var body: some View {
         VStack(spacing: 0) {
             if store.rows.isEmpty {
-                ScanPromptView(
-                    icon: "square.grid.2x2",
-                    title: store.isScanning ? "Scanning apps…" : "App analysis",
+                ScanningView(
+                    icon: "square.grid.2x2", title: "Scanning apps…",
                     message:
-                        "Lists every installed and built-in app with size, source, chip support and last use.",
-                    isScanning: store.isScanning,
-                    actionTitle: "Scan Apps",
-                    action: { Task { await store.scan() } }
+                        "Lists every installed and built-in app with size, source, chip support and last use."
                 )
             } else {
                 Table(items, selection: $selection, sortOrder: $sortOrder) {
@@ -125,6 +121,7 @@ struct AppsView: View {
             }
         }
         .navigationTitle("Apps")
+        .task { if store.scannedAt == nil { await store.scan() } }
         .searchable(text: $query, prompt: "Search apps")
         .onChange(of: query) {
             if !items.contains(where: { $0.id == selection }) { selection = nil }
@@ -156,17 +153,9 @@ struct AppsView: View {
                 .fixedSize()
             }
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await store.scan() }
-                } label: {
-                    if store.isScanning {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Label("Scan", systemImage: "arrow.clockwise")
-                            .labelStyle(.titleAndIcon)
-                    }
+                if store.isScanning {
+                    ProgressView().controlSize(.small)
                 }
-                .disabled(store.isScanning)
             }
         }
     }

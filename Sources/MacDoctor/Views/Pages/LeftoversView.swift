@@ -35,14 +35,11 @@ struct LeftoversView: View {
     var body: some View {
         VStack(spacing: 0) {
             if store.scannedAt == nil {
-                ScanPromptView(
-                    icon: "tray.full",
-                    title: store.isScanning ? "Looking for leftovers…" : "App leftovers",
+                ScanningView(
+                    icon: "tray.full", title: "Looking for leftovers…",
                     message:
-                        "Finds settings, caches and data in your Library that belong to apps that are no longer installed.",
-                    isScanning: store.isScanning,
-                    actionTitle: "Scan for Leftovers",
-                    action: { Task { await store.scan() } })
+                        "Finds settings, caches and data in your Library that belong to apps that are no longer installed."
+                )
             } else {
                 Table(shown, selection: $selection) {
                     TableColumn("Item") { item in
@@ -77,6 +74,7 @@ struct LeftoversView: View {
             }
         }
         .navigationTitle("Leftovers")
+        .task { if store.scannedAt == nil { await store.scan() } }
         .searchable(text: $query, prompt: "Search leftovers")
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .focusedSceneValue(
@@ -101,17 +99,9 @@ struct LeftoversView: View {
                 }
             }
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await store.scan() }
-                } label: {
-                    if store.isScanning {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Label("Scan", systemImage: "arrow.clockwise")
-                            .labelStyle(.titleAndIcon)
-                    }
+                if store.isScanning {
+                    ProgressView().controlSize(.small)
                 }
-                .disabled(store.isScanning)
             }
         }
     }

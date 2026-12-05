@@ -19,14 +19,11 @@ struct ChecksOverviewView: View {
     var body: some View {
         Group {
             if store.results.isEmpty {
-                ScanPromptView(
-                    icon: "stethoscope",
-                    title: store.isChecking ? "Running checks…" : "System checkup",
+                ScanningView(
+                    icon: "stethoscope", title: "Running checks…",
                     message:
-                        "System Integrity Protection, Homebrew, developer tools, disk health and uptime. Everything is read-only.",
-                    isScanning: store.isChecking,
-                    actionTitle: "Run Checks",
-                    action: { Task { await store.runAll() } })
+                        "System Integrity Protection, Homebrew, developer tools, disk health and uptime. Everything is read-only."
+                )
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 28) {
@@ -64,17 +61,9 @@ struct ChecksOverviewView: View {
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await store.runAll() }
-                } label: {
-                    if store.isChecking {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Label("Run Checks", systemImage: "arrow.clockwise")
-                            .labelStyle(.titleAndIcon)
-                    }
+                if store.isChecking {
+                    ProgressView().controlSize(.small)
                 }
-                .disabled(store.isChecking)
             }
         }
     }
