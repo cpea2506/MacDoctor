@@ -100,7 +100,6 @@ struct LeftoversView: View {
                 }
             }
 
-            ScanActivityItem(isActive: store.isScanning)
         }
     }
 

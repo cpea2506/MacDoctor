@@ -151,7 +151,6 @@ struct AppsView: View {
                 .labelsHidden()
                 .fixedSize()
             }
-            ScanActivityItem(isActive: store.isScanning)
         }
     }
 

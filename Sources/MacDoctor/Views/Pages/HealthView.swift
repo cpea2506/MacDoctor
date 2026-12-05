@@ -56,7 +56,6 @@ struct HealthView: View {
                 .labelsHidden()
                 .fixedSize()
             }
-            ScanActivityItem(isActive: false)
         }
     }
 

@@ -50,9 +50,6 @@ struct CheckDetailView: View {
                 await store.run(check)
             }
         }
-        .toolbar {
-            ScanActivityItem(isActive: isRunning)
-        }
     }
 
     private func verdictCard(_ result: CheckResult) -> some View {

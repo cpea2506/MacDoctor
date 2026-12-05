@@ -230,7 +230,6 @@ struct ToolsView: View {
         ) {
             if let pending { run(pending) }
         }
-        .toolbar { ScanActivityItem(isActive: store.isScanningTools) }
     }
 
     private var bar: some View {

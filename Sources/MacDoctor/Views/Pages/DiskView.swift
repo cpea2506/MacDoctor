@@ -138,7 +138,6 @@ struct DiskView: View {
                 .labelsHidden()
                 .fixedSize()
             }
-            ScanActivityItem(isActive: isScanning)
         }
     }
 

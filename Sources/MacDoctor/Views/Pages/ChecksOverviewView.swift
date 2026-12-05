@@ -65,9 +65,6 @@ struct ChecksOverviewView: View {
             await sampled
             await measured
         }
-        .toolbar {
-            ScanActivityItem(isActive: store.isChecking || overview.isMeasuring)
-        }
     }
 
     private var spaceCard: some View {

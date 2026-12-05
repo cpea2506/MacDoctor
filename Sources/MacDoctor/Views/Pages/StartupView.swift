@@ -187,7 +187,6 @@ struct StartupView: View {
                 .labelsHidden()
                 .fixedSize()
             }
-            ScanActivityItem(isActive: false)
         }
         .task {
             if store.scannedAt == nil { await store.scan() }

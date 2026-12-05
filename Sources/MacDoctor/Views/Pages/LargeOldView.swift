@@ -50,9 +50,6 @@ struct LargeOldView: View {
             destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
             destructive: selected.isEmpty ? nil : { trashSelection() }
         )
-        .toolbar {
-            ScanActivityItem(isActive: store.isScanning)
-        }
     }
 
     private var table: some View {

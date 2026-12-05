@@ -72,7 +72,6 @@ struct DeveloperDataView: View {
                 .labelsHidden()
                 .fixedSize()
             }
-            ScanActivityItem(isActive: store.isScanning)
         }
     }
 

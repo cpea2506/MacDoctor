@@ -52,9 +52,6 @@ struct SystemLeftoversView: View {
             destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
             destructive: selected.isEmpty ? nil : { removeSelection() }
         )
-        .toolbar {
-            ScanActivityItem(isActive: store.isScanning)
-        }
     }
 
     private var table: some View {

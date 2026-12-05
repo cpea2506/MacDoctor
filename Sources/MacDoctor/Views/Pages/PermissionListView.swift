@@ -87,7 +87,6 @@ struct PermissionListView: View {
                     .fixedSize()
                 }
             }
-            ScanActivityItem(isActive: store.isLoading)
         }
     }
 

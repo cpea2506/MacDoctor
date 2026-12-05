@@ -44,7 +44,6 @@ struct NetworkServicesView: View {
             }
         }
         .navigationTitle("Network Services")
-        .toolbar { ScanActivityItem(isActive: store.isLoading) }
         .searchable(text: $query, prompt: "Search services")
         .onChange(of: query) { selection.formIntersection(entries.map(\.id)) }
         .task { if !store.isLoaded { await store.load() } }

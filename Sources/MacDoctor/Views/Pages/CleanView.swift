@@ -76,7 +76,6 @@ struct CleanView: View {
                 }
             }
 
-            ScanActivityItem(isActive: store.isScanning)
         }
         .removalDialog(
             wording, isPresented: $showConfirm,
