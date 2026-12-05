@@ -153,7 +153,6 @@ struct StartupView: View {
                 .fixedSize()
             }
         }
-        // Reading a few plists is instant, so the list refreshes itself whenever the page opens.
         .task { await store.scan() }
         .onChange(of: selection) { store.message = nil }
         .removalDialog(
