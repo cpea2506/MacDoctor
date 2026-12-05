@@ -29,10 +29,8 @@ struct CheckDetailView: View {
                     .frame(maxWidth: .infinity)
                 }
             } else {
-                ScanPromptView(
-                    icon: check.icon, title: check.title, message: check.about,
-                    isScanning: isRunning || !check.isSlow, actionTitle: "Run Check",
-                    action: { Task { await store.run(check) } })
+                ScanningView(
+                    icon: check.icon, title: check.title, message: check.about)
             }
         }
         .navigationTitle(check.title)
@@ -40,28 +38,18 @@ struct CheckDetailView: View {
             \.pageActions,
             PageActions(
                 scanTitle: "Run Check",
-                scan: check.isSlow && !isRunning ? { Task { await store.run(check) } } : nil)
+                scan: isRunning ? nil : { Task { await store.run(check) } })
         )
-        // Quick checks refresh on open. A slow one runs once, then waits for the button.
+        // Quick checks refresh on open. A slow one runs once, then only on a manual rerun (⌘R).
         .task(id: check.id) {
             if !check.isSlow || result == nil {
                 await store.run(check)
             }
         }
         .toolbar {
-            if check.isSlow {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        Task { await store.run(check) }
-                    } label: {
-                        if isRunning {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Label("Run Check", systemImage: "arrow.clockwise")
-                                .labelStyle(.titleAndIcon)
-                        }
-                    }
-                    .disabled(isRunning)
+            ToolbarItem(placement: .primaryAction) {
+                if isRunning {
+                    ProgressView().controlSize(.small)
                 }
             }
         }

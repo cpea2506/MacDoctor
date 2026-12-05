@@ -49,6 +49,7 @@ struct CleanView: View {
             }
         }
         .navigationTitle("Clean")
+        .task { if store.scannedAt == nil { await store.scan() } }
         .searchable(text: $query, prompt: "Search caches and logs")
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .onChange(of: kind) { selection.formIntersection(shown.map(\.id)) }
@@ -76,18 +77,9 @@ struct CleanView: View {
                 }
             }
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await store.scan() }
-                } label: {
-                    if store.isScanning {
-                        ProgressView()
-                            .controlSize(.small)
-                    } else {
-                        Label("Scan", systemImage: "arrow.clockwise")
-                            .labelStyle(.titleAndIcon)
-                    }
+                if store.isScanning {
+                    ProgressView().controlSize(.small)
                 }
-                .disabled(store.isScanning)
             }
         }
         .removalDialog(
@@ -133,25 +125,9 @@ struct CleanView: View {
     }
 
     @ViewBuilder private var emptyState: some View {
-        if store.isScanning {
-            ScanPromptView(
-                icon: "trash",
-                title: "Scanning…",
-                message: "Measuring \(CleanView.scope)",
-                isScanning: true,
-                actionTitle: "Scan Now",
-                action: {}
-            )
-        } else if store.scannedAt == nil {
-            ScanPromptView(
-                icon: "trash",
-                title: "No scan yet",
-                message:
-                    "Finds \(CleanView.scope)",
-                isScanning: false,
-                actionTitle: "Scan Now",
-                action: { Task { await store.scan() } }
-            )
+        if store.isScanning || store.scannedAt == nil {
+            ScanningView(
+                icon: "trash", title: "Scanning…", message: "Measuring \(CleanView.scope)")
         } else {
             ContentUnavailableView("Nothing to clean", systemImage: "checkmark.seal")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
