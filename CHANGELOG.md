@@ -60,6 +60,7 @@ All notable changes are listed here. The format follows
 
 ### Changed
 
+- The Disk page selects several files or folders at once and moves them to the Trash together.
 - The Disk page opens on Hotspots by default.
 - Opening a folder on the Disk page lists it at once and then measures the subfolders several at
   a time, filling in each size as it finishes. Nothing is cached, so sizes are never out of date.
