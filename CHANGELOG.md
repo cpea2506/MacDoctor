@@ -17,6 +17,9 @@ All notable changes are listed here. The format follows
   leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
   causes, with a link to the page that helps.
 - The sidebar groups pages under Space, Speed and Stale Data.
+- **Slow Moments** on the Health page lists when the Mac struggled in the last two weeks and
+  which processes were busiest. It stays on this Mac, and Settings has a switch and a Clear
+  button.
 - **Startup** shows the memory each item uses right now, or that it is not running. A heavy
   item that starts at login can appear under "Why it feels slow" once Startup has been opened.
 - **Trash** in the Overview's space card, with its size and an Empty button that confirms first
