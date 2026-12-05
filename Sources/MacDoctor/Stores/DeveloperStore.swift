@@ -8,6 +8,9 @@ import Observation
 final class DeveloperStore {
     var rows: [DeveloperItem] = []
     var unavailableSimulators = 0
+    /// What Docker could give back, zero when Docker is missing or not running.
+    var dockerBuildCache: Int64 = 0
+    var dockerDanglingImages: Int64 = 0
     var scannedAt: Date?
     var isScanning = false
     var message: String?
@@ -87,7 +90,82 @@ final class DeveloperStore {
 
         rows = items.sorted { $0.bytes > $1.bytes }
         hideIgnored()
+        await readDocker()
         scannedAt = Date()
+    }
+
+    /// What Docker can prune without touching a container or a volume.
+    enum DockerPrune {
+        case buildCache
+        case images
+
+        var arguments: [String] {
+            switch self {
+            case .buildCache: ["builder", "prune", "-f"]
+            case .images: ["image", "prune", "-f"]
+            }
+        }
+
+        var subject: String {
+            switch self {
+            case .buildCache: "the Docker build cache"
+            case .images: "dangling Docker images"
+            }
+        }
+    }
+
+    /// Finds the docker command without starting anything, because asking Docker Desktop to start
+    /// would take a minute and use memory.
+    nonisolated private static func dockerPath() -> String? {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let candidates = [
+            "/usr/local/bin/docker", "/opt/homebrew/bin/docker", "\(home)/.docker/bin/docker",
+            "/Applications/Docker.app/Contents/Resources/bin/docker",
+        ]
+
+        return candidates.first { FileManager.default.isExecutableFile(atPath: $0) }
+    }
+
+    func readDocker() async {
+        dockerBuildCache = 0
+        dockerDanglingImages = 0
+
+        guard let docker = Self.dockerPath(),
+            await CommandRunner.runChecked(docker, ["info"], timeout: 5).exitStatus == 0
+        else {
+            return
+        }
+
+        let usage = await CommandRunner.run(
+            docker, ["system", "df", "--format", "{{json .}}"], timeout: 30)
+        let images = await CommandRunner.run(
+            docker, ["image", "ls", "-f", "dangling=true", "--format", "{{.Size}}"], timeout: 30)
+        dockerBuildCache = DockerUsage.buildCacheBytes(fromSystemDF: usage)
+        dockerDanglingImages = DockerUsage.totalBytes(fromSizes: images)
+    }
+
+    /// Prunes only what no container uses, then reads Docker again so the result is measured.
+    func prune(_ kind: DockerPrune) async {
+        guard let docker = Self.dockerPath() else {
+            return
+        }
+
+        let before = dockerBuildCache + dockerDanglingImages
+        let wording = RemovalWording(.delete, subject: kind.subject)
+        let result = await CommandRunner.runChecked(docker, kind.arguments, timeout: 300)
+
+        await readDocker()
+
+        guard result.exitStatus == 0 else {
+            message = wording.failure(result.timedOut ? "It took too long." : "Docker refused.")
+
+            return
+        }
+
+        let freed = max(0, before - dockerBuildCache - dockerDanglingImages)
+        message = "Deleted \(kind.subject). Docker now holds up to \(formatBytes(freed)) less."
+        HistoryStore.shared.record(
+            page: "Developer Data", kind: .delete, count: 1, bytes: freed, names: [kind.subject])
     }
 
     func hideIgnored() {

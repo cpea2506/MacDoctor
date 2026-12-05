@@ -7,7 +7,7 @@ struct DeveloperDataView: View {
     let store: DeveloperStore
     @State private var selection: Set<DeveloperItem.ID> = []
     @State private var query = ""
-    @State private var confirmSimulators = false
+    @State private var pending: Reclaim?
     @State private var kind: DeveloperDataKind?
 
     /// Skips the confirmation because the Trash already lets the user undo the move.
@@ -36,11 +36,56 @@ struct DeveloperDataView: View {
                 count: removable.count, size: formatBytes(removable.reduce(0) { $0 + $1.bytes })))
     }
 
-    private var simulatorWording: RemovalWording {
-        RemovalWording(
-            .delete,
-            subject: RemovalWording.subject(
-                count: store.unavailableSimulators, singular: "simulator", plural: "simulators"))
+    /// A removal that goes through a tool and cannot be undone.
+    private enum Reclaim: Identifiable {
+        case simulators
+        case dockerCache
+        case dockerImages
+
+        var id: Self { self }
+    }
+
+    private func wording(for reclaim: Reclaim) -> RemovalWording {
+        switch reclaim {
+        case .simulators:
+            RemovalWording(
+                .delete,
+                subject: RemovalWording.subject(
+                    count: store.unavailableSimulators, singular: "simulator",
+                    plural: "simulators"))
+        case .dockerCache:
+            RemovalWording(
+                .delete,
+                subject: "the Docker build cache (up to \(formatBytes(store.dockerBuildCache)))")
+        case .dockerImages:
+            RemovalWording(
+                .delete,
+                subject:
+                    "dangling Docker images (up to \(formatBytes(store.dockerDanglingImages)))")
+        }
+    }
+
+    private func details(for reclaim: Reclaim) -> String {
+        switch reclaim {
+        case .simulators: "They do not work with the Xcode you have selected."
+        case .dockerCache: "Docker rebuilds it when needed. Containers and volumes are not touched."
+        case .dockerImages: "Images that no tag points to. Containers and volumes are not touched."
+        }
+    }
+
+    private func run(_ reclaim: Reclaim) {
+        Task {
+            switch reclaim {
+            case .simulators: await store.deleteUnavailableSimulators()
+            case .dockerCache: await store.prune(.buildCache)
+            case .dockerImages: await store.prune(.images)
+            }
+        }
+    }
+
+    private var hasReclaim: Bool {
+        store.unavailableSimulators > 0 || store.dockerBuildCache > 0
+            || store.dockerDanglingImages > 0
     }
 
     var body: some View {
@@ -68,10 +113,11 @@ struct DeveloperDataView: View {
                 destructive: removable.isEmpty ? nil : { trashSelection() })
         )
         .removalDialog(
-            simulatorWording, isPresented: $confirmSimulators,
-            details: "They do not work with the Xcode you have selected."
+            pending.map(wording(for:)) ?? RemovalWording(.delete, subject: "item"),
+            isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
+            details: pending.map(details(for:)) ?? ""
         ) {
-            Task { await store.deleteUnavailableSimulators() }
+            if let pending { run(pending) }
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -147,9 +193,21 @@ struct DeveloperDataView: View {
                     "Select items to trash. iPhone backups are only listed: remove them in Finder under Manage Backups.",
                 result: store.message)
             Spacer()
-            if store.unavailableSimulators > 0 {
-                Button(simulatorWording.button) { confirmSimulators = true }
-                    .tint(.red)
+            if hasReclaim {
+                Menu("Tools") {
+                    if store.unavailableSimulators > 0 {
+                        Button(wording(for: .simulators).button) { pending = .simulators }
+                    }
+
+                    if store.dockerBuildCache > 0 {
+                        Button(wording(for: .dockerCache).button) { pending = .dockerCache }
+                    }
+
+                    if store.dockerDanglingImages > 0 {
+                        Button(wording(for: .dockerImages).button) { pending = .dockerImages }
+                    }
+                }
+                .fixedSize()
             }
 
             Button(removable.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
