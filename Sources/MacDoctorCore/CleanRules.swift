@@ -2,17 +2,14 @@ import Foundation
 
 /// What the Clean page may offer and how system-wide caches are deleted.
 public enum CleanRules {
-    /// Caches that macOS services keep under names without "com.apple.": iCloud, Maps, Wallet and
-    /// Family Sharing. They are not an app's cache, so they are not offered.
+    /// macOS service caches that lack a "com.apple." name, such as iCloud, Maps, Wallet and Family
+    /// Sharing. They are not an app's cache, so they are never offered.
     private static let macOSOwned: Set<String> = [
         "CloudKit", "GeoServices", "PassKit", "familycircled",
     ]
 
-    /// App cache folders directly inside `folder` (a Caches folder) that are safe to offer: not
-    /// hidden, not Apple's own (`com.apple.…` belongs to macOS services), not in `skipping`, and
-    /// not owned by a running app, which may be using it right now. `runningNames` holds bundle
-    /// identifiers and app names; a folder matches by name, or by identifier plus a suffix such as
-    /// "com.example.App.ShipIt".
+    /// Skips hidden, Apple and running apps' folders so only caches that are safe to delete are
+    /// offered.
     public static func cacheFolders(
         in folder: URL, skipping: Set<String> = [], runningNames: Set<String> = [],
         fileManager: FileManager = .default
@@ -36,7 +33,7 @@ public enum CleanRules {
 
     private static let systemCaches = "/Library/Caches/"
 
-    /// True for a folder directly inside /Library/Caches. Nothing else is deleted as root.
+    /// Allows only a direct child of /Library/Caches because nothing else is deleted as root.
     public static func isSystemCacheFolder(_ path: String) -> Bool {
         guard path.hasPrefix(systemCaches) else {
             return false
@@ -48,8 +45,8 @@ public enum CleanRules {
             && !path.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) }
     }
 
-    /// One shell command that deletes the given system cache folders, or nil if any path is not
-    /// a direct child of /Library/Caches. Run it behind the administrator prompt.
+    /// Returns nil unless every path is a direct child of /Library/Caches, because the command runs
+    /// as root.
     public static func systemRemovalCommand(paths: [String]) -> String? {
         guard !paths.isEmpty, paths.allSatisfy(isSystemCacheFolder) else {
             return nil

@@ -6,9 +6,8 @@ public struct Nudge: Sendable, Equatable {
     public let body: String
 }
 
-/// Decides when the Mac has been struggling long enough to be worth a notification. A spike is
-/// ignored: the trouble must last `sustainedFor` seconds, and each kind stays quiet for
-/// `cooldown` seconds after it fires.
+/// The rule for when a struggling Mac is worth a notification, so a brief spike stays quiet and
+/// the same warning is not repeated.
 public struct NudgeTracker: Sendable {
     public var sustainedFor: TimeInterval = 120
     public var cooldown: TimeInterval = 1_800

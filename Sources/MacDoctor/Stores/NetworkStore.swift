@@ -37,7 +37,7 @@ final class NetworkStore {
         isLoaded = true
     }
 
-    /// Removes the chosen stale services behind one administrator prompt, then reads the list again.
+    /// Reads the list again afterwards so the message reports what really went.
     func remove(_ names: Set<String>) async {
         let chosen = entries.map(\.name).filter {
             names.contains($0) && stale.contains($0)

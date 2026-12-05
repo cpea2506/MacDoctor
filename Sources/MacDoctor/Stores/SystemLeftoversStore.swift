@@ -2,8 +2,8 @@ import AppKit
 import MacDoctorCore
 import Observation
 
-/// Kernel extensions in /Library/Extensions and privileged helpers in /Library/PrivilegedHelperTools
-/// whose app is gone. They live in system folders, so removing them asks for the admin password.
+/// The kernel extensions and privileged helpers whose app is gone. They live in system folders, so
+/// removing them needs the administrator password.
 @Observable
 @MainActor
 final class SystemLeftoversStore {
@@ -57,8 +57,7 @@ final class SystemLeftoversStore {
         scannedAt = Date()
     }
 
-    /// Everything in /Library/Extensions and /Library/PrivilegedHelperTools. Blocking, so it runs
-    /// off the main thread.
+    /// Lists the system folders off the main thread because the walk blocks.
     nonisolated private static func systemCandidates() -> [SystemCandidate] {
         let fileManager = FileManager.default
         var candidates: [SystemCandidate] = []
@@ -92,7 +91,7 @@ final class SystemLeftoversStore {
         return candidates
     }
 
-    /// Stops the chosen helpers and moves everything to the Trash, behind one administrator prompt.
+    /// Stops helpers before their files move so nothing restarts them mid-move.
     func remove(_ ids: Set<SystemLeftover.ID>) async {
         let chosen = rows.filter { ids.contains($0.id) }
         guard !chosen.isEmpty else {

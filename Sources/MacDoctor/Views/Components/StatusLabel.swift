@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// A status in words: a tinted symbol and primary-coloured text. Colour never carries the meaning
-/// alone, and the words keep full contrast (orange text on white is only about 2:1, and accessibility
-/// guidelines ask for 4.5:1).
+/// A status in words, with a tinted symbol and primary-coloured text so colour never carries
+/// the meaning alone and the text keeps full contrast.
 struct StatusLabel: View {
     let text: String
     let symbol: String

@@ -11,7 +11,7 @@ struct CollapseTests {
             item("/h/Library/Mail", 2500), item("/h/Library/Mail/V10", 2500),
             item("/h/Library/Mail/V10/account", 1800),
         ]
-        // Mail is all V10, and V10 is mostly the account. Only the account tells it precisely.
+        // The account name pins down the V10 data more precisely than the shared folder does.
         #expect(
             SystemParsers.collapsingNested(items).map(\.path) == ["/h/Library/Mail/V10/account"])
     }

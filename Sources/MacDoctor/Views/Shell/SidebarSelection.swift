@@ -45,7 +45,7 @@ enum MainScreen: String, CaseIterable, Identifiable {
     }
 }
 
-/// What the sidebar can select: a main screen, one doctor check, or one privacy permission list.
+/// The things the sidebar can select, a main screen, one doctor check or one permission list.
 enum SidebarItem: Hashable {
     case screen(MainScreen)
     case check(String)

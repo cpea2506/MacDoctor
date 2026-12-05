@@ -30,7 +30,8 @@ public struct CheckResult: Identifiable, Sendable {
     }
 }
 
-/// One read-only diagnostic: run `tool args`, then turn its output into a status and a one-line summary.
+/// One read-only diagnostic that turns the output of `tool args` into a status and a one-line
+/// summary.
 public struct DoctorCheck: Sendable {
     public let id: String
     public let title: String
@@ -43,10 +44,10 @@ public struct DoctorCheck: Sendable {
     public let tool: String
     public let args: [String]
     public let parse: @Sendable (String) -> (CheckStatus, String)
-    /// Network or heavy checks keep a manual Run button. Quick ones refresh themselves.
+    /// Whether the check needs a manual Run button because it uses the network or is heavy.
     public var isSlow = false
 
-    /// Finds `tool` in the usual locations (Homebrew lives outside the default PATH of a GUI app).
+    /// Looks in the usual locations because Homebrew lives outside the default PATH of a GUI app.
     public func locate() -> String? {
         if tool.hasPrefix("/") {
             return FileManager.default.isExecutableFile(atPath: tool) ? tool : nil
@@ -181,7 +182,6 @@ public enum DoctorChecks {
     static let quarantineDatabase =
         NSHomeDirectory() + "/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2"
 
-    /// From `mdutil -s /`: whether Spotlight is indexing the startup volume.
     public static func spotlight(_ text: String) -> (CheckStatus, String) {
         if text.contains("Indexing disabled") || text.contains("Indexing and searching disabled") {
             return (.warn, "Indexing is off, so search will not find new files")
@@ -192,7 +192,6 @@ public enum DoctorChecks {
             : (.skipped, "Not available")
     }
 
-    /// From `du -k` on the download history database. Above 50 MB it is worth clearing.
     public static func downloadHistory(_ text: String) -> (CheckStatus, String) {
         guard
             let kilobytes = text.split(separator: "\n").lazy
@@ -222,7 +221,8 @@ public enum DoctorChecks {
         )
     }
 
-    /// Shared by `brew outdated --quiet` and `mas outdated`: one outdated item per line.
+    /// Serves both `brew outdated --quiet` and `mas outdated`, which print one outdated item per
+    /// line.
     public static func outdated(_ text: String) -> (CheckStatus, String) {
         let lines = text.split(separator: "\n").map(String.init).filter {
             !$0.hasPrefix("Warning") && !$0.isEmpty
@@ -278,12 +278,11 @@ public enum DoctorChecks {
         return (freeFraction < 0.10 ? .warn : .ok, summary)
     }
 
-    /// Names of system extensions that `systemextensionsctl list` says wait for a restart to uninstall.
     public static func extensionsWaitingForRestart(_ text: String) -> [String] {
         text.split(separator: "\n")
             .filter { $0.contains("waiting to uninstall on reboot") }
             .compactMap { line in
-                // Tab-separated: team, identifier (version), name, [state]. The name is the third-last.
+                // The name is the third-last field in the tab-separated line.
                 let fields = line.split(separator: "\t").map(String.init).filter { !$0.isEmpty }
 
                 return fields.count >= 3 ? fields[fields.count - 2] : nil

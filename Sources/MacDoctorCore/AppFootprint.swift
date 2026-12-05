@@ -4,11 +4,9 @@ import Foundation
 public struct FootprintItem: Identifiable, Sendable {
     public var id: String { path }
     public let path: String
-    /// "App", "Settings", "Cache" and so on, shown beside the path.
     public let kind: String
-    /// True when the name carries the app's bundle identifier. False when it only matches the
-    /// app's display name exactly, which is almost always the app's own data but can collide with
-    /// another app of the same name, so the caller decides whether to preselect it.
+    /// Whether the name carries the bundle identifier. A display name match can collide with
+    /// another app, so the caller decides.
     public let isExact: Bool
     public var bytes: Int64
 
@@ -20,10 +18,9 @@ public struct FootprintItem: Identifiable, Sendable {
     }
 }
 
-/// Finds what an app keeps outside its bundle, so an uninstall can offer to remove it too.
+/// The files an app keeps outside its bundle, which an uninstall can offer to remove too.
 public enum AppFootprint {
-    /// Places under ~/Library where an app keeps a file or folder named after its bundle
-    /// identifier. `suffix` is added to the identifier ("<id>.plist").
+    /// The ~/Library places where an app keeps items named after its bundle identifier.
     private static let exactLocations: [(folder: String, suffix: String, kind: String)] = [
         ("Preferences", ".plist", "Settings"),
         ("Caches", "", "Cache"),
@@ -46,9 +43,7 @@ public enum AppFootprint {
         ("Logs", "Logs"),
     ]
 
-    /// Files that belong to `bundleID` and `appName` under `home`'s Library. Only what exists is
-    /// returned. Apple's own identifiers and unusual ones return nothing, because a wrong match
-    /// here deletes someone's data. Sizes are left at zero for the caller to measure.
+    /// Returns nothing for Apple's and unusual identifiers, because a wrong match deletes data.
     public static func find(
         bundleID: String, appName: String, home: String = NSHomeDirectory(),
         fileManager: FileManager = .default
@@ -91,8 +86,8 @@ public enum AppFootprint {
         return items.filter { seen.insert($0.path).inserted }
     }
 
-    /// Entries of `folder` named `<prefix>…<suffix>`: per-machine settings and helper agents add
-    /// their own text after the identifier.
+    /// Matches names with extra text after the identifier, because per-machine settings and helper
+    /// agents add their own.
     private static func prefixed(
         in folder: String, prefix: String, suffix: String, kind: String, fileManager: FileManager
     ) -> [FootprintItem] {
@@ -102,7 +97,7 @@ public enum AppFootprint {
             .map { FootprintItem(path: "\(folder)/\($0)", kind: kind, isExact: true) }
     }
 
-    /// A name that cannot walk out of its folder or match a whole folder by accident.
+    /// Rejects a name that could walk out of its folder or match a whole folder by accident.
     private static func isUsableName(_ name: String) -> Bool {
         name.count >= 3 && !name.contains("/") && !name.hasPrefix(".")
     }

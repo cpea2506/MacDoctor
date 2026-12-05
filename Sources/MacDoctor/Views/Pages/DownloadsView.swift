@@ -1,14 +1,14 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Files in Downloads that have gone untouched for 90 days. Nothing is preselected.
+/// The page that lists files in Downloads untouched for 90 days, with nothing preselected.
 struct DownloadsView: View {
     let store: DownloadsStore
     @State private var selection: Set<DownloadItem.ID> = []
     @State private var query = ""
     @State private var kind: DownloadKind?
 
-    /// Moves the selection to the Trash at once: the Trash is the undo, so no alert asks first.
+    /// Skips the confirmation because the Trash already lets the user undo the move.
     private func trashSelection() {
         let ids = selection
         selection = []

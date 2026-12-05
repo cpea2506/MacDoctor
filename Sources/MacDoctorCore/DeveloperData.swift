@@ -29,9 +29,8 @@ public struct DeveloperItem: Identifiable, Sendable {
         self.detail = detail
     }
 
-    /// Build folders are dependencies and build output of projects untouched for 60 days.
-    /// Backups are never offered for removal here: one may be the only copy of a device. Simulators
-    /// are removed through simctl, not the Trash, so they have their own button.
+    /// Whether the item goes to the Trash. Backups are never offered, since one may be a device's
+    /// only copy, and simulators go through simctl instead.
     public var movesToTrash: Bool {
         kind == .deviceSupport || kind == .archives || kind == .buildFolders
             || kind == .packageCaches
@@ -39,9 +38,8 @@ public struct DeveloperItem: Identifiable, Sendable {
 }
 
 public enum DeveloperData {
-    /// Downloads kept by package managers, relative to the home folder. Each tool fetches what it
-    /// needs again, so these only cost disk space. Folders that hold installed packages or
-    /// settings are not listed.
+    /// Package manager downloads, relative to home. Each tool fetches them again, so they only cost
+    /// space. Folders with installed packages or settings are not listed.
     private static let packageCaches: [(path: String, tool: String)] = [
         (".npm/_cacache", "npm"),
         ("Library/Caches/Homebrew", "Homebrew downloads"),
@@ -54,8 +52,7 @@ public enum DeveloperData {
         (".cache/uv", "uv"),
     ]
 
-    /// The package manager caches that exist under `home`. The root is a parameter so tests can
-    /// use a temporary folder.
+    /// Takes the root as a parameter so tests can use a temporary folder.
     public static func packageCacheFolders(home: URL, fileManager: FileManager = .default)
         -> [(url: URL, tool: String)]
     {
@@ -74,8 +71,7 @@ public enum DeveloperData {
         ("Archives", .archives),
     ]
 
-    /// Every child of the known folders under `xcodeRoot`. Hidden files are skipped. The root is a
-    /// parameter so tests can use a temporary folder.
+    /// Takes the root as a parameter so tests can use a temporary folder.
     public static func xcodeItems(xcodeRoot: URL, fileManager: FileManager = .default)
         -> [(url: URL, kind: DeveloperDataKind)]
     {
@@ -92,14 +88,11 @@ public enum DeveloperData {
         return result
     }
 
-    /// How many unavailable simulators `xcrun simctl list devices unavailable` reports. Each is an
-    /// indented line saying "(unavailable, …)".
     public static func unavailableSimulatorCount(fromSimctl text: String) -> Int {
         text.split(separator: "\n").filter { $0.hasPrefix(" ") && $0.contains("(unavailable") }
             .count
     }
 
-    /// The device name and date inside an iPhone backup's Info.plist.
     public static func backupDetail(infoPlist: [String: Any]) -> (name: String, date: Date?) {
         (
             infoPlist["Device Name"] as? String ?? "Unknown device",

@@ -60,7 +60,10 @@ MacDoctor deletes things from people's machines, so these are not optional.
   never carried by colour alone. Give controls accessibility labels.
 - Use the shared spacing in `WindowLayout` and the shared bar and table
   modifiers instead of new numbers.
-- Comments say why, not what. Do not leave commented-out code.
+- Comments say why, never what or how, and are one or two lines. A comment on a method starts
+  with a verb ("Skips the confirmation because..."). A comment on a type or a declaration
+  describes it as an entity ("The rules that keep..."). Do not use colons or semicolons in
+  comments, and do not leave commented-out code.
 
 ## Commits and pull requests
 

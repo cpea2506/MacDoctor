@@ -1,12 +1,8 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Free space on the startup disk, pinned above the Disk page: the free amount in large type, a
-/// capacity ring built from the system's own Gauge, and a verdict.
-///
-/// Follows Apple's guidelines: it is content, so it sits on a standard fill, not Liquid Glass;
-/// colours are the system's adaptive ones; the verdict is text and an icon as well as colour; and
-/// text keeps the primary colour so its contrast never depends on the tint.
+/// Free space on the startup disk. It is content, so it sits on a standard fill rather than
+/// glass.
 struct StorageBanner: View {
     let storage: StorageInfo
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

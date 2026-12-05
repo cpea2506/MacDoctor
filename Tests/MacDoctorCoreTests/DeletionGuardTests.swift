@@ -33,7 +33,7 @@ struct DeletionGuardTests {
             .appendingPathComponent("guard-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
-        // "innocent" looks like a normal folder but leads into /System.
+        // A harmless-looking name must not hide a protected target.
         let link = root.appendingPathComponent("innocent")
         try FileManager.default.createSymbolicLink(
             atPath: link.path, withDestinationPath: "/System/Library")
@@ -49,7 +49,7 @@ struct DeletionGuardTests {
         let link = root.appendingPathComponent("shortcut")
         try FileManager.default.createSymbolicLink(
             atPath: link.path, withDestinationPath: "/System/Library")
-        // The link goes to the Trash; its target is not touched.
+        // Trashing the link must leave its target untouched.
         #expect(DeletionGuard.rejection(for: link.path, home: root.path) == nil)
     }
 }

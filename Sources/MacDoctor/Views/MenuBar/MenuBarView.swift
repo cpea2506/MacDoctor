@@ -3,7 +3,7 @@ import MacDoctorCore
 import SwiftUI
 
 extension Verdict {
-    /// Different shapes, not just colours, so the menu bar icon reads without colour vision.
+    /// The symbols differ in shape, not just colour, so the icon works without colour vision.
     var menuBarSymbol: String {
         switch self {
         case .ok:
@@ -27,7 +27,7 @@ extension Verdict {
     }
 }
 
-/// The menu bar popover: the answer to "why is my Mac slow?" and the fixes, without opening the window.
+/// The menu bar popover that answers why the Mac is slow and offers fixes without the window.
 struct MenuBarView: View {
     let model: SystemModel
     @Environment(\.openWindow) private var openWindow

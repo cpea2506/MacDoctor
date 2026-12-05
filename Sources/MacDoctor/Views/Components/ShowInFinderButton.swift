@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// "Show in Finder" for a context menu. With no file to show it stays visible but faded, which
-/// says enough on its own.
+/// A "Show in Finder" menu item that stays visible but faded when there is no file to show.
 struct ShowInFinderButton: View {
     let path: String?
 

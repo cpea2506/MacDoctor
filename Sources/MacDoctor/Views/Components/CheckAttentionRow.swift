@@ -1,7 +1,7 @@
 import MacDoctorCore
 import SwiftUI
 
-/// A check that is not green, shown in the overview with its first step. Opens the full page.
+/// A check that is not green, shown in the overview with its first step and a link to its page.
 struct CheckAttentionRow: View {
     let result: CheckResult
     let remedy: String

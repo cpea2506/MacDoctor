@@ -1,7 +1,7 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Announces a newer release above the page. Later hides it until an even newer one appears.
+/// The banner that announces a newer release, hidden by Later until an even newer one appears.
 struct UpdateBanner: View {
     let release: AppRelease
     let currentVersion: String

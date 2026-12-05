@@ -1,7 +1,7 @@
 import MacDoctorCore
 import UserNotifications
 
-/// Posts a Nudge as a notification. Permission is requested only when the user turns nudges on.
+/// The notification path for a Nudge, which asks permission only when the user turns nudges on.
 enum NudgeDelivery {
     static func requestPermission() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }

@@ -1,4 +1,4 @@
-/// One store per feature. Views take the store they need; this only owns them.
+/// The owner of one store per feature, so views take only the store they need.
 @MainActor
 final class SystemModel {
     let checks = ChecksStore()

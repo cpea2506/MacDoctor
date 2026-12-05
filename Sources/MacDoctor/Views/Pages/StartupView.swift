@@ -33,8 +33,8 @@ struct StartupView: View {
     @State private var query = ""
     @State private var pendingRemoval: StartupItem?
 
-    /// A login item is simply removed, so it asks first. An agent or daemon plist goes to the Trash
-    /// at once, with the administrator prompt for system-wide ones as the confirmation.
+    /// Asks only for login items, since agent and daemon plists go to the Trash and system-wide
+    /// ones already show an administrator prompt.
     private func requestRemoval(_ item: StartupItem) {
         if item.removalWording.kind == .remove {
             pendingRemoval = item
@@ -51,7 +51,7 @@ struct StartupView: View {
         store.items.first { $0.id == selection }
     }
 
-    /// The one place to act: says what is selected and offers a clearly labelled Remove button.
+    /// The one place to act, with a clearly labelled Remove button for the selection.
     private var actionBar: some View {
         let broken = store.items.filter { $0.status == .missing }.count
 

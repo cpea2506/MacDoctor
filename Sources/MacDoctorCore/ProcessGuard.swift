@@ -1,7 +1,7 @@
 import Foundation
 
-/// Decides which processes the menu bar may offer to quit. Anything the user does not own, and
-/// anything macOS needs to stay usable, is never offered.
+/// The rules that keep the menu bar from offering to quit anything the user does not own
+/// or that macOS needs to stay usable.
 public enum ProcessGuard {
     private static let neverQuit: Set<String> = [
         "kernel_task", "launchd", "WindowServer", "loginwindow", "Finder", "Dock",

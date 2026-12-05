@@ -17,9 +17,8 @@ public struct BuildFolder: Sendable {
 }
 
 public enum ProjectArtifacts {
-    /// A folder name, the files beside it of which one proves it belongs to a project, and a label.
-    /// Only folders that tools rebuild or download again are listed. Names that are often source
-    /// code too ("build", "dist", "vendor") are left out.
+    /// The folders a project tool rebuilds. Names that are often source, such as build, dist
+    /// and vendor, are left out.
     fileprivate static let rules: [(folder: String, manifests: [String], label: String)] = [
         ("node_modules", ["package.json"], "Node dependencies"),
         ("target", ["Cargo.toml", "pom.xml"], "Rust or Maven build"),
@@ -39,13 +38,9 @@ public enum ProjectArtifacts {
         (".dart_tool", ["pubspec.yaml"], "Dart cache"),
     ]
 
-    /// Python virtual environments are recognised by the file inside them, wherever they are named.
+    /// The file that identifies a Python virtual environment, whatever the folder is named.
     fileprivate static let venvMarker = "pyvenv.cfg"
 
-    /// Build folders under `root` whose project has had no activity for `days`. Activity is the newest
-    /// of the project's manifest and its Git index and HEAD. The search is limited to `maxDepth`
-    /// levels and never looks inside a folder it has already matched. The root is a parameter so
-    /// tests can use a temporary folder.
     public static func find(
         in root: URL, maxDepth: Int = 4, now: Date = Date(), days: Int = 60,
         fileManager: FileManager = .default
@@ -57,14 +52,11 @@ public enum ProjectArtifacts {
         return search.visit(root, depth: 0)
     }
 
-    /// The folders that running processes have as their working directory, from the output of
-    /// `lsof -a -d cwd -Fn` (one `n<path>` line per process).
     public static func workingDirectories(fromLsof text: String) -> [String] {
         text.split(separator: "\n").filter { $0.hasPrefix("n/") }.map { String($0.dropFirst()) }
     }
 
-    /// True when a running process works inside the project, such as a dev server, so its
-    /// build folders are in use.
+    /// Protects build folders of a project where a dev server runs, because they are in use.
     public static func isInUse(_ folder: BuildFolder, workingDirectories: [String]) -> Bool {
         let project = folder.project.standardizedFileURL.path
 
@@ -85,7 +77,6 @@ public enum ProjectArtifacts {
                     at: folder, includingPropertiesForKeys: nil, options: [])) ?? []
             let names = Set(children.map(\.lastPathComponent))
 
-            // A project's own build folders are reported and never searched inside.
             let projectRules = Self.rules.filter {
                 names.contains($0.folder) && $0.manifests.contains(where: names.contains)
             }
@@ -114,7 +105,6 @@ public enum ProjectArtifacts {
         private func staleBuildFolder(
             in project: URL, rule: (folder: String, manifests: [String], label: String)
         ) -> BuildFolder? {
-            // Activity is the newest of the manifests and the Git index and HEAD.
             let lastActivity = (rule.manifests + [".git/index", ".git/HEAD"])
                 .map { project.appendingPathComponent($0) }
                 .compactMap(modified).max()

@@ -1,7 +1,7 @@
 import MacDoctorCore
 import SwiftUI
 
-/// The sidebar is its own view so it only redraws when the doctor results or the selection change.
+/// The sidebar, kept separate so it only redraws when the results or the selection change.
 struct SidebarView: View {
     let model: SystemModel
     @Binding var selection: SidebarItem?
@@ -73,12 +73,11 @@ private func sidebarRow(_ screen: MainScreen) -> some View {
     .tag(SidebarItem.screen(screen))
 }
 
-/// Sidebar entry for one doctor check, with a status dot once it has run.
+/// The sidebar entry for one doctor check, with a status dot once it has run.
 private struct CheckSidebarRow: View {
     let check: DoctorCheck
     let result: CheckResult?
 
-    /// Each group of doctor checks has its own colour.
     private var tint: Color {
         switch check.section {
         case "Security": TileColor.blue

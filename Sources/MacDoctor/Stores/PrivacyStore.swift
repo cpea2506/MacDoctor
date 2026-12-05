@@ -22,8 +22,8 @@ final class PrivacyStore {
         PermissionServices.sorted(Array(Set(permissions.map(\.entry.service))))
     }
 
-    /// Missing apps whose entries `tccutil` can reset. Entries it cannot address, such as ones named
-    /// by a file path, can only be removed in System Settings.
+    /// Returns only missing apps whose entries `tccutil` can reset, because entries named by a
+    /// file path can only be removed in System Settings.
     func removable(for service: String) -> [PermissionRow] {
         permissions.filter {
             $0.entry.service == service && $0.status == .notFound
@@ -35,7 +35,6 @@ final class PrivacyStore {
         permissions.filter { $0.entry.service == service && $0.status == .notFound }.count
     }
 
-    /// Reads the system database (and the user's, if present) and checks each app is still installed.
     func load() async {
         guard !isLoading else {
             return
@@ -106,9 +105,8 @@ final class PrivacyStore {
     private static let lsregister =
         "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
-    /// Resets the permission for every app of this service that cannot be found. `tccutil` refuses an
-    /// identifier macOS no longer knows, so each one gets a stand-in app registered for a moment,
-    /// and is unregistered and deleted straight after. Nothing for installed apps is touched.
+    /// Resets the permission of every missing app. `tccutil` refuses identifiers macOS no longer
+    /// knows, so each one gets a stand-in app registered for the moment it takes.
     func removeStale(service: String) async {
         let targets = removable(for: service)
         guard !targets.isEmpty else {
@@ -130,12 +128,12 @@ final class PrivacyStore {
                 bundleID: row.entry.client, tccName: tccName, in: stubs)
         }
 
-        // Entries in the system-wide list can only be changed as root: one password prompt.
+        // Entries in the system-wide list can only be changed as root, so one password prompt.
         let systemWide = targets.filter(\.entry.isSystemWide)
         let outcome = await resetSystemWide(systemWide, in: stubs)
         try? FileManager.default.removeItem(at: stubs)
 
-        // Trust the database, not the command output: re-read it and count what is really gone.
+        // Trust the database, not the command output, so re-read it and count what is really gone.
         await load()
         let remaining = notFoundCount(for: service)
 
@@ -153,7 +151,7 @@ final class PrivacyStore {
         }
     }
 
-    /// Resets the system-wide entries behind the administrator prompt. Nothing to do is a success.
+    /// Treats an empty list as a success so the caller needs no special case.
     private func resetSystemWide(_ rows: [PermissionRow], in folder: URL) async
         -> AdminScript.Outcome
     {
@@ -180,7 +178,6 @@ final class PrivacyStore {
         )
     }
 
-    /// Registers a stand-in app for `bundleID`, resets its permission, and removes the stand-in.
     private func resetWithStandIn(bundleID: String, tccName: String, in folder: URL) async {
         let stub = folder.appendingPathComponent("\(UUID().uuidString).app")
         defer { try? FileManager.default.removeItem(at: stub) }
@@ -195,7 +192,7 @@ final class PrivacyStore {
         _ = await CommandRunner.run(Self.lsregister, ["-u", stub.path], timeout: 20)
     }
 
-    /// The smallest app bundle LaunchServices will register: an Info.plist and an empty program.
+    /// Writes the smallest app bundle LaunchServices will register, with no real program.
     private static func writeStandIn(at stub: URL, bundleID: String) throws {
         let fileManager = FileManager.default
         let programFolder = stub.appendingPathComponent("Contents/MacOS")
@@ -224,9 +221,8 @@ final class PrivacyStore {
         }
     }
 
-    /// TCC protects its own database, so actually opening it proves Full Disk Access. The system
-    /// copy exists on every Mac; the per-user copy is often absent. `isReadableFile` would not do:
-    /// the file is mode 644, so it says yes even without access.
+    /// Opens TCC's own database to prove Full Disk Access. `isReadableFile` would not, since the
+    /// file is mode 644 and says yes even without access.
     func checkFullDiskAccess() {
         let fd = open(Self.systemTCCPath, O_RDONLY)
         let granted = fd >= 0
@@ -235,7 +231,8 @@ final class PrivacyStore {
             close(fd)
         }
 
-        // Only write on change: this runs on every re-focus and a redundant write re-renders every screen.
+        // Only write on change, since this runs on every re-focus and a redundant write re-renders
+        // every screen.
         if granted != hasFullDiskAccess {
             hasFullDiskAccess = granted
         }

@@ -30,7 +30,6 @@ public enum SystemParsers {
         pages * pageSize / 1_048_576
     }
 
-    /// Reads `sysctl -n kern.memorystatus_vm_pressure_level` (1 normal, 2 warning, 4 critical).
     public static func memoryPressure(from text: String) -> MemoryPressure {
         MemoryPressure(rawValue: Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 1)
             ?? .normal
@@ -105,20 +104,15 @@ public enum SystemParsers {
         return items.sorted { $0.bytes > $1.bytes }
     }
 
-    /// The entries directly inside `folder`, from `du` output that has one line per entry. A line
-    /// for the folder itself, which `du -d1` adds as its last line, is dropped.
+    /// Drops the folder's own total line because `du -d1` always adds it as the last line.
     public static func children(of folder: String, from text: String) -> [DiskItem] {
         let own = folder.hasSuffix("/") && folder.count > 1 ? String(folder.dropLast()) : folder
 
         return diskItems(from: text).filter { $0.path != own }
     }
 
-    /// Keeps only entries at least `minimumDepth` levels below `root`, so deep
-    /// analysis lists what is inside folders instead of repeating the folders.
-    /// Drops a folder when one of its own subfolders already holds at least `share` of its size,
-    /// because that subfolder tells the same story more precisely. "Mail", "Mail/V10" and the
-    /// account folder inside it become the account folder, while "Containers", whose subfolders
-    /// are all small, stays.
+    /// Drops a folder when one of its subfolders holds at least `share` of its size, because the
+    /// subfolder tells the same story more precisely.
     public static func collapsingNested(_ items: [DiskItem], share: Double = 0.5) -> [DiskItem] {
         var largestChild: [String: Int64] = [:]
 
@@ -130,6 +124,8 @@ public enum SystemParsers {
         return items.filter { Double(largestChild[$0.path] ?? 0) < share * Double($0.bytes) }
     }
 
+    /// Keeps only entries at least `minimumDepth` levels below `root`, so the hotspots list what is
+    /// inside folders instead of repeating them.
     public static func deepItems(from text: String, root: String, minimumDepth: Int = 2)
         -> [DiskItem]
     {

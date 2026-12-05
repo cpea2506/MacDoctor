@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Which look the app uses: follow macOS, or always light or dark. Chosen in Settings.
+/// The look the app uses, either following macOS or always light or dark.
 enum Appearance: String, CaseIterable, Identifiable {
     case system = "System"
     case light = "Light"
@@ -26,7 +26,7 @@ private struct AppAppearance: ViewModifier {
 }
 
 extension View {
-    /// Applies the appearance chosen in Settings. Every window and the menu bar popover use it.
+    /// Keeps every window and the menu bar popover on the same chosen appearance.
     func appAppearance() -> some View {
         modifier(AppAppearance())
     }

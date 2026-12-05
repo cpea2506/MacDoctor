@@ -1,8 +1,8 @@
 import MacDoctorCore
 import SwiftUI
 
-/// One privacy permission, such as Full Disk Access: every app that holds or was refused it, and
-/// which of them can no longer be found on this Mac.
+/// One privacy permission, such as Full Disk Access, with every app that holds or was refused
+/// it and which of them can no longer be found.
 struct PermissionListView: View {
     let store: PrivacyStore
     let service: String
@@ -148,7 +148,7 @@ struct PermissionListView: View {
         }
     }
 
-    /// The app, or the tool for a path-type entry. An app that cannot be found has no file to show.
+    /// Returns nil for an app that cannot be found, because it has no file to show.
     private func finderPath(_ row: PermissionRow) -> String? {
         let path = row.appPath ?? (row.entry.clientType == 1 ? row.entry.client : nil)
 

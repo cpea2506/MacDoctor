@@ -1,7 +1,7 @@
 import MacDoctorCore
 import SwiftUI
 
-/// A busy process with its "is this normal?" note and, when safe, a Quit button.
+/// A busy process with a note on whether that is normal and, when safe, a Quit button.
 struct MenuBarHeavyProcessRow: View {
     let store: HealthStore
     let sample: ProcessSample

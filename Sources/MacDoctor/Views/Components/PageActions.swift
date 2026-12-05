@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// What the current page offers to the menu bar. The HIG asks that every toolbar item also exist as
-/// a menu command, because people can hide the toolbar. Each page publishes its own actions.
+/// The actions a page offers to the menu bar, because people can hide the toolbar and every
+/// toolbar item must also exist as a menu command.
 struct PageActions {
     var scanTitle = "Refresh"
     var scan: (() -> Void)?

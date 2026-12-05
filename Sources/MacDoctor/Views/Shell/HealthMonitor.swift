@@ -1,9 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Tells the model whether the Health screen is on screen, so sampling can speed up or slow down.
-/// It owns `scenePhase` on purpose: reading it in the main window view re-rendered the whole
-/// sidebar on every focus change, which made the icons blink.
+/// The view that tells the model whether Health is on screen so sampling can adapt. It owns
+/// `scenePhase` because reading it in the main window re-rendered the sidebar and blinked icons.
 struct HealthMonitor: View {
     let model: SystemModel
     let isHealthSelected: Bool
@@ -19,7 +18,7 @@ struct HealthMonitor: View {
                 }
             }
             .onDisappear { model.health.healthVisible = false }
-            // Re-check after the user comes back from System Settings.
+            // The user may have changed access while away.
             .onReceive(
                 NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
             ) { _ in

@@ -2,8 +2,7 @@ import AppKit
 import MacDoctorCore
 import Observation
 
-/// Old Xcode and device data, for review. Device support and archives go to the Trash,
-/// unavailable simulators are deleted through simctl, and iPhone backups are only listed.
+/// Old Xcode and device data for review, where iPhone backups are only listed and never removed.
 @Observable
 @MainActor
 final class DeveloperStore {
@@ -34,7 +33,8 @@ final class DeveloperStore {
         isScanning = true
         defer { isScanning = false }
 
-        // The folder walk is blocking, and project folders can be large: keep it off the main thread.
+        // The folder walk is blocking and project folders can be large, so keep it off the main
+        // thread.
         let gathered = await Task.detached { Self.gatherDeveloperData() }.value
         var items: [DeveloperItem] = []
 
@@ -46,7 +46,7 @@ final class DeveloperStore {
                     detail: entry.url.deletingLastPathComponent().lastPathComponent))
         }
 
-        // A project a running process works in, such as a dev server, is in use: leave it alone.
+        // A project a running process works in, such as a dev server, is in use, so leave it alone.
         let lsof = await CommandRunner.run(
             "/usr/sbin/lsof", ["-a", "-d", "cwd", "-Fn"], timeout: 20)
         let busy = ProjectArtifacts.workingDirectories(fromLsof: lsof)
@@ -125,7 +125,7 @@ final class DeveloperStore {
         return gathered
     }
 
-    /// Moves the chosen device support and archive folders to the Trash, which can be undone.
+    /// Moves folders to the Trash rather than deleting them so the user can undo it.
     func trash(_ ids: Set<DeveloperItem.ID>) async {
         let chosen = rows.filter { ids.contains($0.id) && $0.movesToTrash }
         guard !chosen.isEmpty else {

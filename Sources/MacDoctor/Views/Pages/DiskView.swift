@@ -17,9 +17,9 @@ struct DiskView: View {
     @State private var filter: DiskFilter = .files
     @State private var selection: DiskItem.ID?
     @State private var query = ""
-    /// Folders opened by double-clicking, outermost first. Empty means the scan list itself.
+    /// The folders opened by double-clicking, outermost first, where empty means the scan list.
     @State private var trail: [String] = []
-    /// Folders left with Back, so Forward can return to them. Cleared by any other move.
+    /// The folders left with Back so Forward can return to them, cleared by any other move.
     @State private var forward: [String] = []
     @State private var children: [DiskItem] = []
     @State private var isLoadingFolder = false
@@ -110,7 +110,7 @@ struct DiskView: View {
         )
         .onChange(of: selection) { store.message = nil }
         .onChange(of: filter) { resetTrail() }
-        // A rescan replaces the sizes, so reload the folder being viewed instead of leaving it.
+        // A rescan replaces the sizes, so the folder being viewed must reload.
         .onChange(of: store.scannedAt) { showCurrentFolder() }
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
@@ -210,7 +210,7 @@ struct DiskView: View {
         revealInFinder(item.path)
     }
 
-    /// A plain folder, not a file and not an app or other package, which is opened as one item.
+    /// Excludes apps and other packages, which open as one item.
     private func isFolder(_ path: String) -> Bool {
         var isDirectory: ObjCBool = false
 
@@ -218,7 +218,6 @@ struct DiskView: View {
             && isDirectory.boolValue && !NSWorkspace.shared.isFilePackage(atPath: path)
     }
 
-    /// Double-click: step into a folder, or show a file in Finder.
     private func open(_ ids: Set<DiskItem.ID>) {
         guard let id = ids.first, let item = displayedItems.first(where: { $0.id == id }) else {
             return
@@ -251,8 +250,7 @@ struct DiskView: View {
         await measureFolders(in: path)
     }
 
-    /// Works out the sizes of the open folder's subfolders, several at a time, and fills each in as
-    /// it finishes, so the list is usable at once. Sizes are measured fresh on every visit.
+    /// Fills in sizes as each folder finishes so the list is usable at once, never from a cache.
     private func measureFolders(in path: String) async {
         let pending = children.filter(\.isMeasuring)
         let parallel = min(max(ProcessInfo.processInfo.activeProcessorCount / 2, 2), 8)
@@ -307,7 +305,6 @@ struct DiskView: View {
         showCurrentFolder()
     }
 
-    /// A click on the path bar: jump to that depth, where 0 is the scan list.
     private func goTo(_ depth: Int) {
         forward = []
         trail = Array(trail.prefix(depth))
@@ -323,8 +320,6 @@ struct DiskView: View {
         }
     }
 
-    /// The current location, as Finder's path bar shows it: each folder with its icon, the current one
-    /// last. Earlier ones are buttons that jump back to them.
     private var pathBar: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {

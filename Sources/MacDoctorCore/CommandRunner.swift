@@ -2,7 +2,7 @@ import Foundation
 
 public struct CommandResult: Sendable {
     public let output: String
-    /// True when the command ran past its time limit and was stopped.
+    /// Whether the command was stopped for running past its time limit.
     public let timedOut: Bool
     /// The process exit status, or -1 when the command could not be started at all.
     public let exitStatus: Int32
@@ -14,9 +14,9 @@ public struct CommandResult: Sendable {
     }
 }
 
-/// Runs command-line tools off the main thread and returns combined output.
+/// A runner for command-line tools that keeps them off the main thread and returns combined output.
 public enum CommandRunner {
-    /// Carries one running process and its timeout flag between the timer and the reader.
+    /// The state one running process shares between the timer and the reader.
     private final class RunState: @unchecked Sendable {
         let process: Process
         private let lock = NSLock()
@@ -53,9 +53,8 @@ public enum CommandRunner {
         await runChecked(path, arguments, timeout: timeout, environment: environment).output
     }
 
-    /// Like `run`, but says whether the limit was hit, so a caller never mistakes the partial
-    /// output of a stopped command for a real answer.
-    /// `environment` is added to the variables the app already has, replacing any with the same name.
+    /// Reports whether the limit was hit, so a stopped command's partial output is never mistaken
+    /// for an answer.
     public static func runChecked(
         _ path: String, _ arguments: [String], timeout: TimeInterval = 60,
         environment: [String: String] = [:]

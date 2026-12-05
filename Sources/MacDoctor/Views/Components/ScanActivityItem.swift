@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The toolbar's progress indicator for a page that is scanning. The item is always there and only
-/// its spinner shows and hides, so the toolbar keeps one height on every page and does not jump
-/// when a scan starts or ends. A page with no toolbar item at all gets a shorter title bar.
+/// A permanent toolbar item that shows a spinner only while scanning, so the toolbar keeps one
+/// height on every page and does not jump.
 struct ScanActivityItem: ToolbarContent {
     let isActive: Bool
 

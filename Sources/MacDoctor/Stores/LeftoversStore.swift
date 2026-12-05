@@ -46,7 +46,7 @@ final class LeftoversStore {
         scannedAt = Date()
     }
 
-    /// Items in ~/Library named after a bundle identifier. Blocking, so it runs off the main thread.
+    /// Finds items in ~/Library named after a bundle identifier, off the main thread.
     nonisolated private static func leftoverCandidates() -> [(
         path: String, id: String, kind: String
     )] {

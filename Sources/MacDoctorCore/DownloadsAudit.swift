@@ -12,7 +12,7 @@ public struct DownloadItem: Identifiable, Sendable {
     public let path: String
     public let kind: DownloadKind
     public let bytes: Int64
-    /// The newest of: last opened, modified, added to Downloads.
+    /// The newest of last opened, modified and added to Downloads.
     public let lastTouched: Date
     public let lastOpened: Date?
 
@@ -41,9 +41,8 @@ public enum DownloadsAudit {
         }
     }
 
-    /// macOS installer apps in `applications`, such as "Install macOS Sequoia.app". They are about
-    /// 12 GB each, and macOS downloads one again when it is needed, so a leftover is worth a look
-    /// whatever its age. The folder is a parameter so tests can use a temporary one.
+    /// Looks for installers regardless of age, since they are about 12 GB and macOS downloads one
+    /// again when needed.
     public static func macOSInstallers(in applications: URL, fileManager: FileManager = .default)
         -> [URL]
     {
@@ -60,14 +59,15 @@ public enum DownloadsAudit {
             .map { applications.appendingPathComponent($0) }
     }
 
-    /// Browsers and the system write these while a download is still running.
+    /// Spots partial files, because browsers and the system write them while a download is still
+    /// running.
     public static func isInProgress(_ name: String) -> Bool {
         ["download", "crdownload", "part", "partial", "opdownload"]
             .contains((name as NSString).pathExtension.lowercased())
     }
 
-    /// The newest known date. A file downloaded last week but not opened for a year is not stale,
-    /// and neither is one modified long ago but opened yesterday.
+    /// Picks the newest known date, because a file downloaded last week but not opened for a year
+    /// is not stale, and neither is one modified long ago but opened yesterday.
     public static func referenceDate(_ dates: [Date?]) -> Date? {
         dates.compactMap { $0 }.max()
     }

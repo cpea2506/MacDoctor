@@ -1,7 +1,7 @@
 import MacDoctorCore
 import SwiftUI
 
-/// Triage, not a repeat of the check pages: what needs attention first, everything else compact.
+/// The overview that triages checks, with what needs attention first and the rest compact.
 struct ChecksOverviewView: View {
     let store: ChecksStore
     let open: (String) -> Void

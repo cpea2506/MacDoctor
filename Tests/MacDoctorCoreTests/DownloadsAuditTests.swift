@@ -28,9 +28,9 @@ struct DownloadsAuditTests {
 
     @Test func staleMeansEveryDateIsOld() {
         #expect(DownloadsAudit.isStale(dates: [daysAgo(120), daysAgo(200)], now: now))
-        // Opened yesterday, though modified long ago.
+        // A recent open keeps a file alive even when it was modified long ago.
         #expect(!DownloadsAudit.isStale(dates: [daysAgo(1), daysAgo(400)], now: now))
-        // Added last week, though never opened.
+        // A recent add keeps a file alive even if it was never opened.
         #expect(!DownloadsAudit.isStale(dates: [nil, daysAgo(400), daysAgo(7)], now: now))
         #expect(DownloadsAudit.isStale(dates: [nil, daysAgo(91)], now: now))
         #expect(!DownloadsAudit.isStale(dates: [nil, daysAgo(89)], now: now))

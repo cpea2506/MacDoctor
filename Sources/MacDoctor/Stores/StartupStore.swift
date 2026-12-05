@@ -12,7 +12,7 @@ final class StartupStore {
 
     func scan() async {
         let agents = await Task.detached { StartupItem.scan() }.value
-        // Login items live in System Settings; System Events is the only simple way to list them.
+        // Login items live in System Settings and only System Events can list them simply.
         let reply = await CommandRunner.runChecked(
             "/usr/bin/osascript",
             ["-e", "tell application \"System Events\" to get the name of every login item"])
@@ -23,8 +23,7 @@ final class StartupStore {
         scannedAt = Date()
     }
 
-    /// Removes a startup item. Plists are unloaded and moved to the Trash, so it is undoable.
-    /// System-wide items trigger the macOS administrator password prompt.
+    /// Moves plists to the Trash after unloading them so removal is undoable.
     func remove(_ item: StartupItem) async {
         if item.scope == "Login Item" {
             _ = await CommandRunner.run(
