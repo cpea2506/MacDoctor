@@ -39,10 +39,18 @@ struct DeveloperDataView: View {
     /// A removal that goes through a tool and cannot be undone.
     private enum Reclaim: Identifiable {
         case simulators
+        case runtime(SimulatorRuntime)
         case dockerCache
         case dockerImages
 
-        var id: Self { self }
+        var id: String {
+            switch self {
+            case .simulators: "simulators"
+            case .runtime(let runtime): runtime.id
+            case .dockerCache: "dockerCache"
+            case .dockerImages: "dockerImages"
+            }
+        }
     }
 
     private func wording(for reclaim: Reclaim) -> RemovalWording {
@@ -53,6 +61,9 @@ struct DeveloperDataView: View {
                 subject: RemovalWording.subject(
                     count: store.unavailableSimulators, singular: "simulator",
                     plural: "simulators"))
+        case .runtime(let runtime):
+            RemovalWording(
+                .delete, subject: "the \(runtime.name) simulator (\(formatBytes(runtime.bytes)))")
         case .dockerCache:
             RemovalWording(
                 .delete,
@@ -68,6 +79,8 @@ struct DeveloperDataView: View {
     private func details(for reclaim: Reclaim) -> String {
         switch reclaim {
         case .simulators: "They do not work with the Xcode you have selected."
+        case .runtime:
+            "Simulators that use it stop working. Xcode can download it again."
         case .dockerCache: "Docker rebuilds it when needed. Containers and volumes are not touched."
         case .dockerImages: "Images that no tag points to. Containers and volumes are not touched."
         }
@@ -77,6 +90,7 @@ struct DeveloperDataView: View {
         Task {
             switch reclaim {
             case .simulators: await store.deleteUnavailableSimulators()
+            case .runtime(let runtime): await store.delete(runtime)
             case .dockerCache: await store.prune(.buildCache)
             case .dockerImages: await store.prune(.images)
             }
@@ -84,7 +98,8 @@ struct DeveloperDataView: View {
     }
 
     private var hasReclaim: Bool {
-        store.unavailableSimulators > 0 || store.dockerBuildCache > 0
+        store.unavailableSimulators > 0 || !store.unusedRuntimes.isEmpty
+            || store.dockerBuildCache > 0
             || store.dockerDanglingImages > 0
     }
 
@@ -197,6 +212,12 @@ struct DeveloperDataView: View {
                 Menu("Tools") {
                     if store.unavailableSimulators > 0 {
                         Button(wording(for: .simulators).button) { pending = .simulators }
+                    }
+
+                    ForEach(store.unusedRuntimes) { runtime in
+                        Button(wording(for: .runtime(runtime)).button) {
+                            pending = .runtime(runtime)
+                        }
                     }
 
                     if store.dockerBuildCache > 0 {
