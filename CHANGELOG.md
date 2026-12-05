@@ -6,17 +6,81 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Added
 
-- Health page and menu bar item that explain slowness, with one-click fixes.
-- Disk page: storage card, biggest files and folders, hotspots (where space piles up), a folder
-  browser with Back and Forward, and Move to Trash.
-- Clean page for logs and app caches.
-- Inventory of apps, leftovers of removed apps, and startup items.
-- Stale data pages: Downloads, Developer Data, Network Services and System
-  Leftovers.
-- Privacy pages that list and reset permissions of apps that no longer exist.
-- Read-only system checks, including pending removals.
-- Page menu with Show in Finder and a shared remove wording.
+- **Uninstall review.** Moving an app to the Trash opens a sheet that lists the app and the
+  files it keeps in the Library, with sizes and checkboxes. The app's own data starts checked,
+  launch agents are stopped first, another installed copy keeps its files, and an app installed
+  with Homebrew shows the cask command to run afterwards.
+- **Clean is a list you choose from.** Logs, app caches, Xcode caches and system-wide caches
+  appear as a table with a kind filter and search. Caches of running apps and the ones macOS
+  services keep are left out, and system caches ask for your password once.
+- **Hotspots** on the Disk page: the places where space piles up, each listed once.
+- **Search** on every page that lists items. Searching never leaves hidden rows selected.
+- **Developer Data** also finds Next.js, Nuxt, SvelteKit, Angular, Turborepo, Parcel, Gradle
+  and Dart build folders, and package manager downloads (npm, Homebrew, pip, CocoaPods,
+  SwiftPM, Go, Cargo, Gradle and uv). A project that a running process works in is skipped.
+- Two doctor checks: **Spotlight Index** and **Download History**.
+- **Appearance** in Settings: System, Light or Dark.
+- Coloured icon tiles in the sidebar, in the style of System Settings.
+- A shared safety check that every move to the Trash goes through. It refuses empty and
+  relative paths, the folders the system and your home folder are built on, and paths that
+  reach a protected place through a symlink.
 
-[Unreleased]: ../../compare/HEAD
+### Changed
+
+- Every page now scans when it opens and shows a scanning state, so there are no Scan buttons.
+  Disk does the same and keeps scanning while you use other pages. Rescan is in the Page menu
+  (⌘R).
+- Removal buttons are red only when the removal cannot be undone. Moves to the Trash use the
+  accent colour, and every bar button has the same size.
+- The sidebar is always open and has one fixed width. The minimum window width is 960 points.
+- Privacy removal for lists stored system-wide (Accessibility, Screen Recording, Input
+  Monitoring, Full Disk Access and similar) asks for your administrator password. The page
+  says how many entries only System Settings can remove.
+- Slow doctor checks run again on open when their answer is five minutes old.
+- Opening a folder on the Disk page remembers what it read, so going back is instant.
+
+### Fixed
+
+- Homebrew Doctor reported problems that the same command in a terminal did not. The app now
+  runs `brew` with Homebrew's folders first on `PATH` and with the config folder your shell
+  uses.
+- Opening a folder that holds only files showed nothing, and a rescan closed the open folder.
+- Removing permissions of apps whose identifier contains spaces did nothing.
+- The sparkline and the Health metrics ignored Reduce Motion.
+
+### Removed
+
+- The Wi-Fi Networks page.
+- The hand-off to Mole for uninstalling apps, replaced by the review sheet above.
+
+## [0.1.0] - 2026-12-04
+
+First release.
+
+### Added
+
+- **Health:** live CPU, memory pressure, swap and the processes behind them, with a verdict in
+  plain words, and a menu bar item with one-click fixes (quit a process, relaunch Finder or
+  Dock, flush DNS) and optional notifications when the Mac struggles.
+- **Disk:** a storage card, the biggest files, the folders in your home folder and a deep
+  analysis. Folders open with Back and Forward and a path bar, results sort by name or size,
+  and items can be shown in Finder or moved to the Trash.
+- **Clean:** logs, Discord and Slack caches, Xcode build caches and the wallpaper video cache.
+- **Inventory:** every installed app with size, source, chip and last use; leftovers of apps
+  that are gone; launch agents, daemons and login items, which can be removed.
+- **Stale data:** old downloads and macOS installers, old Xcode and device data, stale build
+  folders, network services and kernel extensions left by removed apps.
+- **Privacy:** one page per permission listing the apps that hold it, with a way to reset the
+  entries of apps that no longer exist.
+- **Doctors:** read-only checks for System Integrity Protection, Homebrew, Command Line Tools,
+  disk SMART, disk space, local snapshots, uptime and removals waiting for a restart.
+- A Page menu with Show in Finder and one wording for every remove button, a Settings window
+  (menu bar item, open at login, refresh interval, notifications), and VoiceOver labels.
+
+[Unreleased]: https://github.com/cpea2506/MacDoctor/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/cpea2506/MacDoctor/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/cpea2506/MacDoctor/releases/tag/v0.1.0
