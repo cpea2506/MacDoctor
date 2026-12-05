@@ -17,6 +17,9 @@ All notable changes are listed here. The format follows
   leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
   causes, with a link to the page that helps.
 - The sidebar groups pages under Space, Speed and Stale Data.
+- **Simulator runtimes** in the Tools menu on Developer Data. Each unused runtime is listed with
+  its size, and the newest one of each platform and any used in the last 90 days are left out.
+  Deleting one confirms first and reports the space that came back, as measured afterwards.
 - **Docker** on the Developer Data page. When Docker is installed and already running, a Tools
   menu offers to delete the build cache and dangling images, each with a confirmation, and
   says how much Docker holds less afterwards. Containers and volumes are never touched, and

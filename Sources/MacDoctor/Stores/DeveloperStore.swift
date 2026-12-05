@@ -9,6 +9,8 @@ final class DeveloperStore {
     var rows: [DeveloperItem] = []
     var unavailableSimulators = 0
     /// What Docker could give back, zero when Docker is missing or not running.
+    /// Simulator system images nothing needs, so the newest and recently used ones are left out.
+    var unusedRuntimes: [SimulatorRuntime] = []
     var dockerBuildCache: Int64 = 0
     var dockerDanglingImages: Int64 = 0
     var scannedAt: Date?
@@ -84,8 +86,12 @@ final class DeveloperStore {
             let output = await CommandRunner.run(
                 "/usr/bin/xcrun", ["simctl", "list", "devices", "unavailable"], timeout: 30)
             unavailableSimulators = DeveloperData.unavailableSimulatorCount(fromSimctl: output)
+            let runtimes = await CommandRunner.run(
+                "/usr/bin/xcrun", ["simctl", "runtime", "list", "-j"], timeout: 30)
+            unusedRuntimes = SimulatorRuntimes.unused(SimulatorRuntimes.parse(json: runtimes))
         } else {
             unavailableSimulators = 0
+            unusedRuntimes = []
         }
 
         rows = items.sorted { $0.bytes > $1.bytes }
@@ -223,6 +229,28 @@ final class DeveloperStore {
                 count: chosen.count, size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })))
         message = error.map(wording.failure) ?? wording.done
         await scan()
+    }
+
+    /// Deletes one runtime and reports the space that came back, measured afterwards.
+    func delete(_ runtime: SimulatorRuntime) async {
+        let wording = RemovalWording(.delete, subject: "the \(runtime.name) simulator")
+        let before = DiskStore.rawAvailableBytes()
+        let result = await CommandRunner.runChecked(
+            "/usr/bin/xcrun", ["simctl", "runtime", "delete", runtime.id], timeout: 300)
+
+        await scan()
+
+        guard result.exitStatus == 0 else {
+            message = wording.failure(result.timedOut ? "It took too long." : "simctl refused.")
+
+            return
+        }
+
+        let freed = max(0, DiskStore.rawAvailableBytes() - before)
+        message = "Deleted the \(runtime.name) simulator. Free space grew by \(formatBytes(freed))."
+        HistoryStore.shared.record(
+            page: "Developer Data", kind: .delete, count: 1, bytes: freed,
+            names: ["\(runtime.name) simulator"])
     }
 
     func deleteUnavailableSimulators() async {
