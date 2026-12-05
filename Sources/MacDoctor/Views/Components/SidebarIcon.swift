@@ -49,7 +49,7 @@ extension MainScreen {
         case .developerData: TileColor.teal
         case .networkServices: TileColor.blue
         case .systemLeftovers: TileColor.gray
-        case .doctors: TileColor.pink
+        case .overview: TileColor.pink
         }
     }
 }

@@ -52,7 +52,7 @@ struct MainWindowView: View {
             SystemLeftoversView(store: model.systemLeftovers)
         case .screen(.startup):
             StartupView(store: model.startup)
-        case .screen(.doctors):
+        case .screen(.overview):
             ChecksOverviewView(store: model.checks, open: { selection = .check($0) })
         case .permission(let service):
             PermissionListView(store: model.privacy, service: service)
