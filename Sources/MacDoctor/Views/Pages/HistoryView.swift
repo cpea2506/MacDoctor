@@ -6,6 +6,7 @@ import SwiftUI
 struct HistoryView: View {
     let store: HistoryStore
     @State private var query = ""
+    @State private var selection: Set<ActionEntry.ID> = []
 
     private func summary(_ entry: ActionEntry) -> String {
         let extra = entry.count - entry.names.count
@@ -18,18 +19,32 @@ struct HistoryView: View {
         store.log.entries.matching(query) { [summary($0), $0.page] }
     }
 
+    /// The selected entries that still have something in the Trash to restore.
+    private var restorable: [ActionEntry] {
+        shown.filter { selection.contains($0.id) && !store.restorable($0).isEmpty }
+    }
+
+    private func putBack() {
+        for entry in restorable {
+            store.putBack(entry)
+        }
+
+        selection = []
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             table
             bar
         }
         .navigationTitle("History")
+        .onChange(of: selection) { store.message = nil }
         .searchable(text: $query, prompt: "Search history")
         .toolbar { ScanActivityItem(isActive: false) }
     }
 
     private var table: some View {
-        Table(shown) {
+        Table(shown, selection: $selection) {
             TableColumn("Name") { entry in
                 Text(summary(entry)).lineLimit(1).truncationMode(.middle)
             }
@@ -49,12 +64,6 @@ struct HistoryView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .width(90)
-            TableColumn("") { entry in
-                if !store.restorable(entry).isEmpty {
-                    Button("Put Back") { store.putBack(entry) }
-                }
-            }
-            .width(90)
         }
         .pageTable()
         .overlay {
@@ -68,9 +77,11 @@ struct HistoryView: View {
         HStack(spacing: 16) {
             BarSummary(
                 title: counted(shown.count, "action"),
-                hint: "Put Back works while the item is still in the Trash.",
+                hint: "Select entries and put them back while the items are still in the Trash.",
                 result: store.message)
             Spacer()
+            Button("Put Back") { putBack() }
+                .disabled(restorable.isEmpty)
         }
         .glassBar()
     }
