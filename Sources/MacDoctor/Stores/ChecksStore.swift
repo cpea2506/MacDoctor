@@ -31,7 +31,9 @@ final class ChecksStore {
             }
             for await result in group {
                 results.append(result)
-                results.sort { order.firstIndex(of: $0.id)! < order.firstIndex(of: $1.id)! }
+                results.sort {
+                    order.firstIndex(of: $0.id)! < order.firstIndex(of: $1.id)!
+                }
             }
         }
         ranAt = Date()

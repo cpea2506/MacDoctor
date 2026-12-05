@@ -23,8 +23,12 @@ final class LeftoversStore {
         let candidates = await Task.detached { Self.leftoverCandidates() }.value
 
         // An app that is running is plainly still here, whatever the lookups say.
-        let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
-        let found = await InstalledApps.lookUp(Set(candidates.map(\.id)).subtracting(running))
+        let running = Set(
+            NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)
+        )
+        let found = await InstalledApps.lookUp(
+            Set(candidates.map(\.id)).subtracting(running)
+        )
         let installed = await InstalledApps.allBundleIDs()
         let stale = candidates.filter {
             !running.contains($0.id) && !found.isInstalled($0.id)
@@ -36,8 +40,12 @@ final class LeftoversStore {
             let bytes = await FileSize.of(URL(fileURLWithPath: candidate.path))
             items.append(
                 LeftoverItem(
-                    path: candidate.path, bundleID: candidate.id, kind: candidate.kind, bytes: bytes
-                ))
+                    path: candidate.path,
+                    bundleID: candidate.id,
+                    kind: candidate.kind,
+                    bytes: bytes
+                )
+            )
         }
         rows = items.sorted { $0.bytes > $1.bytes }
         scannedAt = Date()
@@ -47,16 +55,23 @@ final class LeftoversStore {
     nonisolated private static func leftoverCandidates() -> [(
         path: String, id: String, kind: String
     )] {
-        let library = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
-            "Library")
+        let library = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(
+                "Library"
+            )
         var candidates: [(path: String, id: String, kind: String)] = []
         for location in LeftoverScanner.locations {
             let folder = library.appendingPathComponent(location.folder)
-            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+            let names =
+                (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
             for name in names {
-                if let id = LeftoverScanner.bundleID(fromItemName: name, stripping: location.suffix)
-                {
-                    candidates.append((folder.appendingPathComponent(name).path, id, location.kind))
+                if let id = LeftoverScanner.bundleID(
+                    fromItemName: name,
+                    stripping: location.suffix
+                ) {
+                    candidates.append(
+                        (folder.appendingPathComponent(name).path, id, location.kind)
+                    )
                 }
             }
         }
@@ -72,7 +87,10 @@ final class LeftoversStore {
         let wording = RemovalWording(
             .trash,
             subject: RemovalWording.subject(
-                count: chosen.count, size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })))
+                count: chosen.count,
+                size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })
+            )
+        )
         message = error.map(wording.failure) ?? wording.done
         await scan()
     }

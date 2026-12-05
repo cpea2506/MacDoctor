@@ -28,7 +28,8 @@ struct SystemParsersTests {
     }
 
     @Test func swapReadsTotalAndUsed() {
-        let text = "vm.swapusage: total = 3072.00M  used = 575.25M  free = 2496.75M  (encrypted)"
+        let text =
+            "vm.swapusage: total = 3072.00M  used = 575.25M  free = 2496.75M  (encrypted)"
         let swap = SystemParsers.swap(from: text)
         #expect(swap.total == 3_072)
         #expect(swap.used == 575)
@@ -70,7 +71,11 @@ struct SystemParsersTests {
             250\t/Users/x/Downloads
             """
         let items = SystemParsers.diskItems(from: text)
-        #expect(items.map(\.path) == ["/Users/x/Library", "/Users/x/Downloads", "/Users/x/small"])
+        #expect(
+            items.map(\.path) == [
+                "/Users/x/Library", "/Users/x/Downloads", "/Users/x/small",
+            ]
+        )
         #expect(items.first?.bytes == Int64(5_000 * 1024))
     }
 
@@ -83,7 +88,10 @@ struct SystemParsersTests {
             """
         let items = SystemParsers.deepItems(from: text, root: "/Users/x")
         #expect(
-            items.map(\.path) == ["/Users/x/Library/Caches/com.example", "/Users/x/Library/Caches"])
+            items.map(\.path) == [
+                "/Users/x/Library/Caches/com.example", "/Users/x/Library/Caches",
+            ]
+        )
     }
 
     @Test func memoryPressureReadsTheKernelLevel() {
@@ -120,8 +128,14 @@ struct SystemParsersTests {
         let text =
             "100\t/Users/me/Library/Caches/a\n40\t/Users/me/Library/Caches/b\n150\t/Users/me/Library/Caches\n"
         let items = SystemParsers.children(of: "/Users/me/Library/Caches", from: text)
-        #expect(items.map(\.path) == ["/Users/me/Library/Caches/a", "/Users/me/Library/Caches/b"])
-        #expect(SystemParsers.children(of: "/Users/me/Library/Caches/", from: text).count == 2)
+        #expect(
+            items.map(\.path) == [
+                "/Users/me/Library/Caches/a", "/Users/me/Library/Caches/b",
+            ]
+        )
+        #expect(
+            SystemParsers.children(of: "/Users/me/Library/Caches/", from: text).count == 2
+        )
     }
 }
 

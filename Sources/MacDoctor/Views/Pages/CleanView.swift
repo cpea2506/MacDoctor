@@ -30,7 +30,10 @@ struct CleanView: View {
         RemovalWording(
             .delete,
             subject: RemovalWording.subject(
-                count: selected.count, size: formatBytes(selected.reduce(0) { $0 + $1.bytes })))
+                count: selected.count,
+                size: formatBytes(selected.reduce(0) { $0 + $1.bytes })
+            )
+        )
     }
 
     private var showsScanPrompt: Bool {
@@ -41,7 +44,8 @@ struct CleanView: View {
         VStack(spacing: 0) {
             if store.targets.isEmpty {
                 emptyState
-            } else {
+            }
+            else {
                 table
             }
             if !showsScanPrompt {
@@ -61,7 +65,8 @@ struct CleanView: View {
                 showInFinder: selection.first.map { id in { reveal([id]) } },
                 destructiveTitle: selection.isEmpty ? "Delete…" : wording.button,
                 destructive: selection.isEmpty || store.isScanning
-                    ? nil : { showConfirm = true })
+                    ? nil : { showConfirm = true }
+            )
         )
         .onChange(of: selection) { store.message = nil }
         .toolbar {
@@ -83,7 +88,8 @@ struct CleanView: View {
             }
         }
         .removalDialog(
-            wording, isPresented: $showConfirm,
+            wording,
+            isPresented: $showConfirm,
             details: "Apps rebuild caches as needed. System caches ask for your password."
         ) {
             let ids = selection
@@ -127,8 +133,12 @@ struct CleanView: View {
     @ViewBuilder private var emptyState: some View {
         if store.isScanning || store.scannedAt == nil {
             ScanningView(
-                icon: "trash", title: "Scanning…", message: "Measuring \(CleanView.scope)")
-        } else {
+                icon: "trash",
+                title: "Scanning…",
+                message: "Measuring \(CleanView.scope)"
+            )
+        }
+        else {
             ContentUnavailableView("Nothing to clean", systemImage: "checkmark.seal")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -146,18 +156,23 @@ struct CleanView: View {
     private var footer: some View {
         HStack(spacing: 16) {
             BarSummary(
-                title: "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))",
+                title:
+                    "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))",
                 hint:
                     "Select what to clear, or press ⌘A for all of it. Deleting is permanent. System caches ask for your password.",
-                result: store.message)
+                result: store.message
+            )
             Spacer()
             if store.failedCount > 0 {
                 StatusLabel(
                     "\(store.failedCount) could not be deleted",
-                    symbol: "exclamationmark.triangle", tint: .orange
+                    symbol: "exclamationmark.triangle",
+                    tint: .orange
                 )
                 .font(.callout)
-                .help("They are in use or protected. Quit the app that owns them and scan again.")
+                .help(
+                    "They are in use or protected. Quit the app that owns them and scan again."
+                )
             }
             if let freed = store.freedMB {
                 Label("Freed \(freed) MB", systemImage: "sparkles")
@@ -167,7 +182,10 @@ struct CleanView: View {
             Button {
                 showConfirm = true
             } label: {
-                Label(selection.isEmpty ? "Delete…" : wording.button, systemImage: "trash")
+                Label(
+                    selection.isEmpty ? "Delete…" : wording.button,
+                    systemImage: "trash"
+                )
             }
             .removalStyle(.delete)
             .disabled(selection.isEmpty || store.isScanning)

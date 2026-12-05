@@ -13,9 +13,12 @@ struct ProjectArtifactsTests {
             let url = root.appendingPathComponent(path)
             if path.hasSuffix("/") {
                 try fm.createDirectory(at: url, withIntermediateDirectories: true)
-            } else {
+            }
+            else {
                 try fm.createDirectory(
-                    at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    at: url.deletingLastPathComponent(),
+                    withIntermediateDirectories: true
+                )
                 try Data().write(to: url)
                 try fm.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
             }
@@ -24,7 +27,8 @@ struct ProjectArtifactsTests {
 
     private func root() -> URL {
         FileManager.default.temporaryDirectory.appendingPathComponent(
-            "MacDoctorTests-\(UUID().uuidString)")
+            "MacDoctorTests-\(UUID().uuidString)"
+        )
     }
 
     @Test func findsFoldersOfAbandonedProjectsOnly() throws {
@@ -34,7 +38,9 @@ struct ProjectArtifactsTests {
         try make(root, ["old-rust/Cargo.toml", "old-rust/target/"], date: old)
         try make(root, ["live-web/package.json", "live-web/node_modules/"], date: fresh)
         let found = ProjectArtifacts.find(in: root, now: now)
-        let names = Set(found.map { "\($0.project.lastPathComponent)/\($0.url.lastPathComponent)" })
+        let names = Set(
+            found.map { "\($0.project.lastPathComponent)/\($0.url.lastPathComponent)" }
+        )
         #expect(names == ["old-web/node_modules", "old-rust/target"])
     }
 
@@ -73,7 +79,8 @@ struct ProjectArtifactsTests {
                 "p/package.json", "p/node_modules/dep/package.json",
                 "p/node_modules/dep/node_modules/",
             ],
-            date: old)
+            date: old
+        )
         #expect(ProjectArtifacts.find(in: root, now: now).count == 1)
     }
 
@@ -84,28 +91,41 @@ struct ProjectArtifactsTests {
         try make(root, ["app/build.gradle.kts", "app/.gradle/"], date: old)
         try make(root, ["flutter/pubspec.yaml", "flutter/.dart_tool/"], date: old)
         let found = ProjectArtifacts.find(in: root, now: now)
-        let names = Set(found.map { "\($0.project.lastPathComponent)/\($0.url.lastPathComponent)" })
-        #expect(names == ["site/.next", "site/.turbo", "app/.gradle", "flutter/.dart_tool"])
+        let names = Set(
+            found.map { "\($0.project.lastPathComponent)/\($0.url.lastPathComponent)" }
+        )
+        #expect(
+            names == ["site/.next", "site/.turbo", "app/.gradle", "flutter/.dart_tool"]
+        )
     }
 
     @Test func foldersNamedBuildOrDistAreNotGuessedAt() throws {
         let root = root()
         defer { try? FileManager.default.removeItem(at: root) }
         // These are often source code, so no manifest makes them a safe bet.
-        try make(root, ["lib/package.json", "lib/dist/", "lib/build/", "lib/vendor/"], date: old)
+        try make(
+            root,
+            ["lib/package.json", "lib/dist/", "lib/build/", "lib/vendor/"],
+            date: old
+        )
         #expect(ProjectArtifacts.find(in: root, now: now).isEmpty)
     }
 
     @Test func aProjectWithARunningProcessIsInUse() {
         let folder = BuildFolder(
             url: URL(fileURLWithPath: "/Users/me/code/app/node_modules"),
-            project: URL(fileURLWithPath: "/Users/me/code/app"), label: "x", lastActivity: old)
+            project: URL(fileURLWithPath: "/Users/me/code/app"),
+            label: "x",
+            lastActivity: old
+        )
         let lsof = "p123\nn/Users/me/code/app/server\np456\nn/Users/me\nnot-a-path\n"
         let dirs = ProjectArtifacts.workingDirectories(fromLsof: lsof)
         #expect(dirs == ["/Users/me/code/app/server", "/Users/me"])
         #expect(ProjectArtifacts.isInUse(folder, workingDirectories: dirs))
         // A sibling whose name only starts the same way is a different project.
-        #expect(!ProjectArtifacts.isInUse(folder, workingDirectories: ["/Users/me/code/app2"]))
+        #expect(
+            !ProjectArtifacts.isInUse(folder, workingDirectories: ["/Users/me/code/app2"])
+        )
         #expect(!ProjectArtifacts.isInUse(folder, workingDirectories: ["/Users/me"]))
     }
 }

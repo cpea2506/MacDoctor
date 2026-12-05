@@ -3,9 +3,13 @@ import Foundation
 /// Pure parsers for common macOS command output. Kept free of I/O so they are easy to test.
 public enum SystemParsers {
     public static func loadAverage(from text: String) -> String {
-        if let open = text.firstIndex(of: "{"), let close = text.firstIndex(of: "}"), open < close {
-            return text[text.index(after: open)..<close].trimmingCharacters(
-                in: .whitespacesAndNewlines)
+        if let open = text.firstIndex(of: "{"), let close = text.firstIndex(of: "}"),
+            open < close
+        {
+            return text[text.index(after: open)..<close]
+                .trimmingCharacters(
+                    in: .whitespacesAndNewlines
+                )
         }
         guard let range = text.range(of: "load averages:") else {
             return "—"
@@ -28,7 +32,9 @@ public enum SystemParsers {
 
     /// Reads `sysctl -n kern.memorystatus_vm_pressure_level` (1 normal, 2 warning, 4 critical).
     public static func memoryPressure(from text: String) -> MemoryPressure {
-        MemoryPressure(rawValue: Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 1)
+        MemoryPressure(
+            rawValue: Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 1
+        )
             ?? .normal
     }
 
@@ -45,17 +51,29 @@ public enum SystemParsers {
     public static func processes(from text: String) -> [ProcessSample] {
         var result: [ProcessSample] = []
         for line in text.split(separator: "\n").dropFirst() {
-            let parts = line.split(separator: " ", maxSplits: 4, omittingEmptySubsequences: true)
+            let parts = line.split(
+                separator: " ",
+                maxSplits: 4,
+                omittingEmptySubsequences: true
+            )
             guard parts.count == 5 else {
                 continue
             }
-            guard let pid = Int(parts[0]), let uid = UInt32(parts[1]), let cpu = Double(parts[2]),
+            guard let pid = Int(parts[0]), let uid = UInt32(parts[1]),
+                let cpu = Double(parts[2]),
                 let rss = Int(parts[3])
             else {
                 continue
             }
             result.append(
-                ProcessSample(id: pid, uid: uid, cpu: cpu, rssKB: rss, name: String(parts[4])))
+                ProcessSample(
+                    id: pid,
+                    uid: uid,
+                    cpu: cpu,
+                    rssKB: rss,
+                    name: String(parts[4])
+                )
+            )
         }
         return result
     }
@@ -83,7 +101,11 @@ public enum SystemParsers {
     public static func diskItems(from text: String) -> [DiskItem] {
         var items: [DiskItem] = []
         for line in text.split(separator: "\n") {
-            let parts = line.split(separator: "\t", maxSplits: 1, omittingEmptySubsequences: true)
+            let parts = line.split(
+                separator: "\t",
+                maxSplits: 1,
+                omittingEmptySubsequences: true
+            )
             guard parts.count == 2, let kilobytes = Int64(parts[0]) else {
                 continue
             }
@@ -95,7 +117,8 @@ public enum SystemParsers {
     /// The entries directly inside `folder`, from `du` output that has one line per entry. A line
     /// for the folder itself, which `du -d1` adds as its last line, is dropped.
     public static func children(of folder: String, from text: String) -> [DiskItem] {
-        let own = folder.hasSuffix("/") && folder.count > 1 ? String(folder.dropLast()) : folder
+        let own =
+            folder.hasSuffix("/") && folder.count > 1 ? String(folder.dropLast()) : folder
         return diskItems(from: text).filter { $0.path != own }
     }
 
@@ -105,21 +128,32 @@ public enum SystemParsers {
     /// because that subfolder tells the same story more precisely. "Mail", "Mail/V10" and the
     /// account folder inside it become the account folder, while "Containers", whose subfolders
     /// are all small, stays.
-    public static func collapsingNested(_ items: [DiskItem], share: Double = 0.5) -> [DiskItem] {
+    public static func collapsingNested(
+        _ items: [DiskItem],
+        share: Double = 0.5
+    ) -> [DiskItem] {
         var largestChild: [String: Int64] = [:]
         for item in items {
             let parent = (item.path as NSString).deletingLastPathComponent
             largestChild[parent] = max(largestChild[parent] ?? 0, item.bytes)
         }
-        return items.filter { Double(largestChild[$0.path] ?? 0) < share * Double($0.bytes) }
+        return items.filter {
+            Double(largestChild[$0.path] ?? 0) < share * Double($0.bytes)
+        }
     }
 
-    public static func deepItems(from text: String, root: String, minimumDepth: Int = 2)
+    public static func deepItems(
+        from text: String,
+        root: String,
+        minimumDepth: Int = 2
+    )
         -> [DiskItem]
     {
         let rootDepth = URL(fileURLWithPath: root).pathComponents.count
-        return diskItems(from: text).filter { item in
-            URL(fileURLWithPath: item.path).pathComponents.count - rootDepth >= minimumDepth
-        }
+        return diskItems(from: text)
+            .filter { item in
+                URL(fileURLWithPath: item.path).pathComponents.count - rootDepth
+                    >= minimumDepth
+            }
     }
 }

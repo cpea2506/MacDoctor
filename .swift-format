@@ -1,7 +1,9 @@
 {
   "version": 1,
-  "lineLength": 100,
+  "lineLength": 90,
   "indentation": { "spaces": 4 },
   "maximumBlankLines": 1,
-  "respectsExistingLineBreaks": true
+  "respectsExistingLineBreaks": true,
+  "lineBreakBeforeEachArgument": true,
+  "lineBreakBeforeControlFlowKeywords": true
 }

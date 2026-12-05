@@ -45,7 +45,8 @@ final class HealthStore {
                 if let seconds = self.pollInterval() {
                     await self.refreshHealth()
                     try? await Task.sleep(for: .seconds(seconds))
-                } else {
+                }
+                else {
                     try? await Task.sleep(for: .seconds(1))
                 }
             }
@@ -56,7 +57,8 @@ final class HealthStore {
         if healthVisible || popoverVisible {
             return refreshInterval
         }
-        let menuBarShown = UserDefaults.standard.object(forKey: "showInMenuBar") as? Bool ?? true
+        let menuBarShown =
+            UserDefaults.standard.object(forKey: "showInMenuBar") as? Bool ?? true
         return menuBarShown ? 10 : nil
     }
 
@@ -103,14 +105,18 @@ final class HealthStore {
     private static func readSystem() async -> Readings {
         async let vmStat = CommandRunner.run("/usr/bin/vm_stat", [])
         async let sysctl = CommandRunner.run(
-            "/usr/sbin/sysctl", ["-n"] + SysctlKey.allCases.map(\.name))
+            "/usr/sbin/sysctl",
+            ["-n"] + SysctlKey.allCases.map(\.name)
+        )
         async let ps = CommandRunner.run("/bin/ps", ["-Ao", "pid,uid,%cpu,rss,comm"])
 
         return Readings(
             vmStat: await vmStat,
-            sysctlLines: (await sysctl).split(separator: "\n", omittingEmptySubsequences: false)
+            sysctlLines: (await sysctl)
+                .split(separator: "\n", omittingEmptySubsequences: false)
                 .map(String.init),
-            processes: SystemParsers.processes(from: await ps))
+            processes: SystemParsers.processes(from: await ps)
+        )
     }
 
     /// Everything except the page-in rate, which needs the previous sample.
@@ -121,18 +127,26 @@ final class HealthStore {
             Int(readings.sysctl(.pageSize).trimmingCharacters(in: .whitespaces)) ?? 16_384
         func megabytes(after label: String) -> Int {
             SystemParsers.megabytes(
-                SystemParsers.value(after: label, in: vmStat), pageSize: pageSize)
+                SystemParsers.value(after: label, in: vmStat),
+                pageSize: pageSize
+            )
         }
 
         var snapshot = HealthSnapshot()
-        snapshot.loadAverage = SystemParsers.loadAverage(from: readings.sysctl(.loadAverage))
+        snapshot.loadAverage = SystemParsers.loadAverage(
+            from: readings.sysctl(.loadAverage)
+        )
         snapshot.cpuCount = info.activeProcessorCount
-        snapshot.pressure = SystemParsers.memoryPressure(from: readings.sysctl(.memoryPressure))
+        snapshot.pressure = SystemParsers.memoryPressure(
+            from: readings.sysctl(.memoryPressure)
+        )
         snapshot.thermal = ThermalLevel(rawValue: info.thermalState.rawValue) ?? .nominal
         snapshot.lowPowerMode = info.isLowPowerModeEnabled
         snapshot.diskFreeFraction = DiskStore.diskFreeFraction()
 
-        let (uptimeStatus, uptimeText) = DoctorChecks.uptime(from: readings.sysctl(.bootTime))
+        let (uptimeStatus, uptimeText) = DoctorChecks.uptime(
+            from: readings.sysctl(.bootTime)
+        )
         snapshot.uptimeSummary = uptimeStatus == .skipped ? nil : uptimeText
         snapshot.restartSuggested = uptimeStatus == .warn
 
@@ -140,10 +154,13 @@ final class HealthStore {
         snapshot.compressorMB = megabytes(after: "occupied by compressor:")
         snapshot.wiredMB = megabytes(after: "Pages wired down:")
         (snapshot.swapTotalMB, snapshot.swapUsedMB) = SystemParsers.swap(
-            from: readings.sysctl(.swapUsage))
+            from: readings.sysctl(.swapUsage)
+        )
 
         snapshot.topCPU = Array(readings.processes.sorted { $0.cpu > $1.cpu }.prefix(8))
-        snapshot.topMem = Array(readings.processes.sorted { $0.rssKB > $1.rssKB }.prefix(8))
+        snapshot.topMem = Array(
+            readings.processes.sorted { $0.rssKB > $1.rssKB }.prefix(8)
+        )
         // The advice names the biggest memory user the user could actually close.
         snapshot.suggestion = snapshot.topMem.first { Self.canQuit($0) }?.shortName
         return snapshot
@@ -179,7 +196,10 @@ final class HealthStore {
 
     static func canQuit(_ sample: ProcessSample) -> Bool {
         ProcessGuard.canQuit(
-            sample, currentUID: getuid(), ownPID: ProcessInfo.processInfo.processIdentifier)
+            sample,
+            currentUID: getuid(),
+            ownPID: ProcessInfo.processInfo.processIdentifier
+        )
     }
 
     /// Asks the app to quit first. Force Quit is offered only after this.
@@ -190,7 +210,8 @@ final class HealthStore {
         quitRequested.insert(sample.id)
         if let app = NSRunningApplication(processIdentifier: pid_t(sample.id)) {
             app.terminate()
-        } else {
+        }
+        else {
             kill(pid_t(sample.id), SIGTERM)
         }
         actionMessage = "Asked \(sample.shortName) to quit."
@@ -203,7 +224,8 @@ final class HealthStore {
         quitRequested.remove(sample.id)
         if let app = NSRunningApplication(processIdentifier: pid_t(sample.id)) {
             app.forceTerminate()
-        } else {
+        }
+        else {
             kill(pid_t(sample.id), SIGKILL)
         }
         actionMessage = "Force quit \(sample.shortName)."
@@ -218,14 +240,18 @@ final class HealthStore {
     func flushDNS() async {
         await runAsAdmin(
             "/usr/bin/dscacheutil -flushcache; /usr/bin/killall -HUP mDNSResponder",
-            prompt: "MacDoctor wants to flush the DNS cache.", success: "DNS cache flushed.")
+            prompt: "MacDoctor wants to flush the DNS cache.",
+            success: "DNS cache flushed."
+        )
     }
 
     /// Empties the file cache. Note: it often helps only briefly.
     func freeInactiveMemory() async {
         await runAsAdmin(
-            "/usr/sbin/purge", prompt: "MacDoctor wants to free inactive memory.",
-            success: "Inactive memory freed.")
+            "/usr/sbin/purge",
+            prompt: "MacDoctor wants to free inactive memory.",
+            success: "Inactive memory freed."
+        )
         await refreshHealth()
     }
 
@@ -233,7 +259,8 @@ final class HealthStore {
         await runAsAdmin(
             "/usr/bin/pmset -a lowpowermode 0",
             prompt: "MacDoctor wants to turn off Low Power Mode.",
-            success: "Low Power Mode is off.")
+            success: "Low Power Mode is off."
+        )
         await refreshHealth()
     }
 

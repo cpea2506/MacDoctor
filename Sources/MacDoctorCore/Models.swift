@@ -112,7 +112,8 @@ public struct HealthSnapshot: Sendable {
         case .ok:
             return "Memory is healthy. Low free RAM is normal, macOS uses it as cache."
         case .warn:
-            return "Memory is under pressure: macOS is compressing and swapping. \(biggest)"
+            return
+                "Memory is under pressure: macOS is compressing and swapping. \(biggest)"
         case .critical:
             return "Memory is critically short and the disk is paging hard. \(biggest)"
         }
@@ -161,7 +162,8 @@ public struct DiskItem: Identifiable, Sendable {
     /// True for a folder whose size is still being worked out, so `bytes` is not final.
     public var isMeasuring: Bool
 
-    public init(id: UUID = UUID(), bytes: Int64, path: String, isMeasuring: Bool = false) {
+    public init(id: UUID = UUID(), bytes: Int64, path: String, isMeasuring: Bool = false)
+    {
         self.id = id
         self.bytes = bytes
         self.path = path

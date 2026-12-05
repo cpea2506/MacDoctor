@@ -18,10 +18,12 @@ struct DeveloperDataView: View {
     }
 
     private var shown: [DeveloperItem] {
-        store.rows.filter {
-            kind == nil || $0.kind == kind || (kind == .buildFolders && $0.kind == .packageCaches)
-        }
-        .matching(query) { [$0.path, $0.detail ?? ""] }
+        store.rows
+            .filter {
+                kind == nil || $0.kind == kind
+                    || (kind == .buildFolders && $0.kind == .packageCaches)
+            }
+            .matching(query) { [$0.path, $0.detail ?? ""] }
     }
 
     /// The selection that can go to the Trash. Backups in the selection are ignored.
@@ -33,14 +35,21 @@ struct DeveloperDataView: View {
         RemovalWording(
             .trash,
             subject: RemovalWording.subject(
-                count: removable.count, size: formatBytes(removable.reduce(0) { $0 + $1.bytes })))
+                count: removable.count,
+                size: formatBytes(removable.reduce(0) { $0 + $1.bytes })
+            )
+        )
     }
 
     private var simulatorWording: RemovalWording {
         RemovalWording(
             .delete,
             subject: RemovalWording.subject(
-                count: store.unavailableSimulators, singular: "simulator", plural: "simulators"))
+                count: store.unavailableSimulators,
+                singular: "simulator",
+                plural: "simulators"
+            )
+        )
     }
 
     var body: some View {
@@ -48,7 +57,8 @@ struct DeveloperDataView: View {
             if store.scannedAt == nil {
                 ProgressView("Looking for old developer data…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
+            }
+            else {
                 table
                 bar
             }
@@ -65,10 +75,12 @@ struct DeveloperDataView: View {
                     ? nil : { Task { await store.scan() } },
                 showInFinder: selection.first.map { path in { revealInFinder(path) } },
                 destructiveTitle: removable.isEmpty ? "Move to Trash…" : wording.button,
-                destructive: removable.isEmpty ? nil : { trashSelection() })
+                destructive: removable.isEmpty ? nil : { trashSelection() }
+            )
         )
         .removalDialog(
-            simulatorWording, isPresented: $confirmSimulators,
+            simulatorWording,
+            isPresented: $confirmSimulators,
             details: "They do not work with the Xcode you have selected."
         ) {
             Task { await store.deleteUnavailableSimulators() }
@@ -78,7 +90,10 @@ struct DeveloperDataView: View {
                 Picker("Kind", selection: $kind) {
                     Text("All").tag(DeveloperDataKind?.none)
                     ForEach(
-                        [DeveloperDataKind.deviceSupport, .archives, .buildFolders, .backups],
+                        [
+                            DeveloperDataKind.deviceSupport, .archives, .buildFolders,
+                            .backups,
+                        ],
                         id: \.self
                     ) {
                         Text($0.shortName).tag(DeveloperDataKind?.some($0))
@@ -115,7 +130,8 @@ struct DeveloperDataView: View {
                     }
                 }
             }
-            TableColumn("Kind") { Text($0.kind.rawValue).foregroundStyle(.secondary) }.width(120)
+            TableColumn("Kind") { Text($0.kind.rawValue).foregroundStyle(.secondary) }
+                .width(120)
             TableColumn("Last Modified") { item in
                 Text(item.modified?.formatted(.relative(presentation: .named)) ?? "—")
                     .foregroundStyle(.secondary)
@@ -145,18 +161,22 @@ struct DeveloperDataView: View {
     private var bar: some View {
         HStack(spacing: 16) {
             BarSummary(
-                title: "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))",
+                title:
+                    "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))",
                 hint:
                     "Select items to trash. iPhone backups are only listed: remove them in Finder under Manage Backups.",
-                result: store.message)
+                result: store.message
+            )
             Spacer()
             if store.unavailableSimulators > 0 {
                 Button(simulatorWording.button) { confirmSimulators = true }
                     .tint(.red)
             }
-            Button(removable.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
-                .removalStyle(.trash)
-                .disabled(removable.isEmpty)
+            Button(removable.isEmpty ? "Move to Trash…" : wording.button) {
+                trashSelection()
+            }
+            .removalStyle(.trash)
+            .disabled(removable.isEmpty)
         }
         .glassBar()
     }

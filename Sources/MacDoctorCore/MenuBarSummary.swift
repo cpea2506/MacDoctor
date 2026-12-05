@@ -2,7 +2,10 @@ import Foundation
 
 /// The "why is it slow" lines the menu bar shows. Only causes that are true right now appear.
 public enum MenuBarSummary {
-    public static func warnings(health: HealthSnapshot, brokenStartupItems: Int) -> [String] {
+    public static func warnings(
+        health: HealthSnapshot,
+        brokenStartupItems: Int
+    ) -> [String] {
         var lines = health.slowdownNotes
         if let free = health.diskFreeFraction, free < 0.10 {
             lines.append("Disk is almost full: \(Int((free * 100).rounded()))% free")

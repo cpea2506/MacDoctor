@@ -15,8 +15,11 @@ public enum AdminScript {
 
     /// Escapes text for use inside an AppleScript string literal.
     public static func escaped(_ text: String) -> String {
-        text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(
-            of: "\"", with: "\\\"")
+        text.replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(
+                of: "\"",
+                with: "\\\""
+            )
     }
 
     /// What an administrator-prompt command came to.
@@ -37,16 +40,24 @@ public enum AdminScript {
         if output.contains("(-128)") {
             return .cancelled
         }
-        let reason = output.split(separator: "\n").first.map(String.init) ?? "macOS refused."
+        let reason =
+            output.split(separator: "\n").first.map(String.init) ?? "macOS refused."
         return .failed(reason)
     }
 
     /// Runs `command` as root behind the macOS password prompt.
-    public static func run(_ command: String, prompt: String, timeout: TimeInterval = 120) async
+    public static func run(
+        _ command: String,
+        prompt: String,
+        timeout: TimeInterval = 120
+    ) async
         -> Outcome
     {
         let result = await CommandRunner.runChecked(
-            "/usr/bin/osascript", ["-e", shell(command, prompt: prompt)], timeout: timeout)
+            "/usr/bin/osascript",
+            ["-e", shell(command, prompt: prompt)],
+            timeout: timeout
+        )
         if result.timedOut {
             Log.admin.error("Administrator command timed out")
             return .failed("It took too long.")

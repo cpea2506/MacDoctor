@@ -26,7 +26,8 @@ struct MenuBarHeavyProcessRow: View {
                 if store.quitRequested.contains(sample.id) {
                     Button("Force Quit") { store.forceQuit(sample) }
                         .help("The app was asked to quit and is still running.")
-                } else {
+                }
+                else {
                     Button("Quit") { store.quit(sample) }
                 }
             }

@@ -8,18 +8,23 @@ struct DiskListingTests {
             .appendingPathComponent("listing-\(UUID().uuidString)")
         let fileManager = FileManager.default
         try fileManager.createDirectory(
-            at: root.appendingPathComponent("Folder"), withIntermediateDirectories: true)
+            at: root.appendingPathComponent("Folder"),
+            withIntermediateDirectories: true
+        )
         try Data(count: 50_000).write(to: root.appendingPathComponent("data.bin"))
         try Data().write(to: root.appendingPathComponent(".hidden"))
         try fileManager.createSymbolicLink(
             atPath: root.appendingPathComponent("link").path,
-            withDestinationPath: root.appendingPathComponent("Folder").path)
+            withDestinationPath: root.appendingPathComponent("Folder").path
+        )
         defer { try? fileManager.removeItem(at: root) }
 
         let items = Dictionary(
-            uniqueKeysWithValues: DiskListing.entries(in: root).map {
-                (($0.path as NSString).lastPathComponent, $0)
-            })
+            uniqueKeysWithValues: DiskListing.entries(in: root)
+                .map {
+                    (($0.path as NSString).lastPathComponent, $0)
+                }
+        )
 
         #expect(Set(items.keys) == ["Folder", "data.bin", ".hidden", "link"])
         #expect(items["Folder"]?.isMeasuring == true)
@@ -31,11 +36,16 @@ struct DiskListingTests {
 
     @Test func aMissingFolderListsNothing() {
         #expect(
-            DiskListing.entries(in: URL(fileURLWithPath: "/nonexistent-\(UUID().uuidString)"))
-                .isEmpty)
+            DiskListing.entries(
+                in: URL(fileURLWithPath: "/nonexistent-\(UUID().uuidString)")
+            )
+            .isEmpty
+        )
     }
 
     @Test func aMeasuringFolderSaysSo() {
-        #expect(DiskItem(bytes: 0, path: "/x", isMeasuring: true).sizeText == "Measuring…")
+        #expect(
+            DiskItem(bytes: 0, path: "/x", isMeasuring: true).sizeText == "Measuring…"
+        )
     }
 }

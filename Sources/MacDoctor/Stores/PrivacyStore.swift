@@ -57,10 +57,13 @@ final class PrivacyStore {
                 [
                     "-readonly", "-json", path,
                     "select service, client, client_type, auth_value, last_modified from access",
-                ], timeout: 20)
+                ],
+                timeout: 20
+            )
             let parsed = PermissionParser.entries(fromJSON: run.output)
             if parsed.isEmpty,
-                run.output.contains("unable to open") || run.output.contains("authorization denied")
+                run.output.contains("unable to open")
+                    || run.output.contains("authorization denied")
             {
                 denied = true
             }
@@ -71,15 +74,24 @@ final class PrivacyStore {
         }
 
         let ids = Set(
-            entries.filter { $0.clientType == 0 && !$0.client.hasPrefix("com.apple.") }.map(
-                \.client))
+            entries.filter { $0.clientType == 0 && !$0.client.hasPrefix("com.apple.") }
+                .map(
+                    \.client
+                )
+        )
         let found = await InstalledApps.lookUp(ids)
 
         permissions = entries.map { entry in
             let status = PermissionAudit.status(
-                for: entry, foundByLaunchServices: found.paths[entry.client] != nil,
-                foundBySpotlight: found.spotlight.contains(entry.client))
-            return PermissionRow(entry: entry, status: status, appPath: found.paths[entry.client])
+                for: entry,
+                foundByLaunchServices: found.paths[entry.client] != nil,
+                foundBySpotlight: found.spotlight.contains(entry.client)
+            )
+            return PermissionRow(
+                entry: entry,
+                status: status,
+                appPath: found.paths[entry.client]
+            )
         }
         accessDenied = denied && entries.isEmpty
     }
@@ -92,7 +104,8 @@ final class PrivacyStore {
             "kTCCServiceScreenCapture": "?Privacy_ScreenCapture",
             "kTCCServiceListenEvent": "?Privacy_ListenEvent",
         ]
-        let base = "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension"
+        let base =
+            "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension"
         if let url = URL(string: base + (anchors[service] ?? "")) {
             NSWorkspace.shared.open(url)
         }
@@ -107,7 +120,8 @@ final class PrivacyStore {
     func removeStale(service: String) async {
         let targets = removable(for: service)
         guard !targets.isEmpty else {
-            message = "macOS only lets System Settings remove these. Use Open in System Settings."
+            message =
+                "macOS only lets System Settings remove these. Use Open in System Settings."
             return
         }
         isRemoving = true
@@ -119,7 +133,10 @@ final class PrivacyStore {
         let tccName = StubBundle.tccutilService(for: service)
         for row in targets where !row.entry.isSystemWide {
             await resetWithStandIn(
-                bundleID: row.entry.client, tccName: tccName, in: stubs)
+                bundleID: row.entry.client,
+                tccName: tccName,
+                in: stubs
+            )
         }
         // Entries in the system-wide list can only be changed as root: one password prompt.
         let systemWide = targets.filter(\.entry.isSystemWide)
@@ -131,20 +148,31 @@ final class PrivacyStore {
         let remaining = notFoundCount(for: service)
         switch outcome {
         case .cancelled:
-            message = "Cancelled. \(counted(remaining, "entry")) still need your password."
+            message =
+                "Cancelled. \(counted(remaining, "entry")) still need your password."
         case .failed(let reason):
             message = RemovalWording(
                 .remove,
                 subject: RemovalWording.subject(
-                    count: systemWide.count, singular: "entry", plural: "entries")
-            ).failure(reason)
+                    count: systemWide.count,
+                    singular: "entry",
+                    plural: "entries"
+                )
+            )
+            .failure(reason)
         case .success:
-            message = Self.resultMessage(removed: targets.count - remaining, remaining: remaining)
+            message = Self.resultMessage(
+                removed: targets.count - remaining,
+                remaining: remaining
+            )
         }
     }
 
     /// Resets the system-wide entries behind the administrator prompt. Nothing to do is a success.
-    private func resetSystemWide(_ rows: [PermissionRow], in folder: URL) async
+    private func resetSystemWide(
+        _ rows: [PermissionRow],
+        in folder: URL
+    ) async
         -> AdminScript.Outcome
     {
         var resets: [(service: String, bundleID: String, stub: String)] = []
@@ -155,7 +183,10 @@ final class PrivacyStore {
             }
         }
         guard
-            let command = StubBundle.adminResetCommand(resets: resets, lsregister: Self.lsregister)
+            let command = StubBundle.adminResetCommand(
+                resets: resets,
+                lsregister: Self.lsregister
+            )
         else {
             return .success
         }
@@ -167,16 +198,22 @@ final class PrivacyStore {
     }
 
     /// Registers a stand-in app for `bundleID`, resets its permission, and removes the stand-in.
-    private func resetWithStandIn(bundleID: String, tccName: String, in folder: URL) async {
+    private func resetWithStandIn(bundleID: String, tccName: String, in folder: URL) async
+    {
         let stub = folder.appendingPathComponent("\(UUID().uuidString).app")
         defer { try? FileManager.default.removeItem(at: stub) }
         do {
             try Self.writeStandIn(at: stub, bundleID: bundleID)
-        } catch {
+        }
+        catch {
             return
         }
         _ = await CommandRunner.run(Self.lsregister, ["-f", stub.path], timeout: 20)
-        _ = await CommandRunner.run("/usr/bin/tccutil", ["reset", tccName, bundleID], timeout: 20)
+        _ = await CommandRunner.run(
+            "/usr/bin/tccutil",
+            ["reset", tccName, bundleID],
+            timeout: 20
+        )
         _ = await CommandRunner.run(Self.lsregister, ["-u", stub.path], timeout: 20)
     }
 
@@ -184,27 +221,42 @@ final class PrivacyStore {
     private static func writeStandIn(at stub: URL, bundleID: String) throws {
         let fileManager = FileManager.default
         let programFolder = stub.appendingPathComponent("Contents/MacOS")
-        try fileManager.createDirectory(at: programFolder, withIntermediateDirectories: true)
-        try StubBundle.infoPlist(bundleID: bundleID).write(
-            to: stub.appendingPathComponent("Contents/Info.plist"), atomically: true,
-            encoding: .utf8)
+        try fileManager.createDirectory(
+            at: programFolder,
+            withIntermediateDirectories: true
+        )
+        try StubBundle.infoPlist(bundleID: bundleID)
+            .write(
+                to: stub.appendingPathComponent("Contents/Info.plist"),
+                atomically: true,
+                encoding: .utf8
+            )
         let program = programFolder.appendingPathComponent("stub")
         try "#!/bin/sh\nexit 0\n".write(to: program, atomically: true, encoding: .utf8)
-        try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: program.path)
+        try fileManager.setAttributes(
+            [.posixPermissions: 0o755],
+            ofItemAtPath: program.path
+        )
     }
 
     private static func resultMessage(removed: Int, remaining: Int) -> String {
         let done = RemovalWording(
             .remove,
-            subject: RemovalWording.subject(count: removed, singular: "entry", plural: "entries")
-        ).done
+            subject: RemovalWording.subject(
+                count: removed,
+                singular: "entry",
+                plural: "entries"
+            )
+        )
+        .done
         switch (removed, remaining) {
         case (0, _):
             return "macOS did not remove them. Use System Settings instead."
         case (_, 0):
             return done
         default:
-            return "\(done) \(remaining) could not be removed. Use System Settings for those."
+            return
+                "\(done) \(remaining) could not be removed. Use System Settings for those."
         }
     }
 

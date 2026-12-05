@@ -14,20 +14,27 @@ public enum CleanRules {
     /// identifiers and app names; a folder matches by name, or by identifier plus a suffix such as
     /// "com.example.App.ShipIt".
     public static func cacheFolders(
-        in folder: URL, skipping: Set<String> = [], runningNames: Set<String> = [],
+        in folder: URL,
+        skipping: Set<String> = [],
+        runningNames: Set<String> = [],
         fileManager: FileManager = .default
     ) -> [URL] {
         let children =
             (try? fileManager.contentsOfDirectory(
-                at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
+                at: folder,
+                includingPropertiesForKeys: nil,
+                options: [.skipsHiddenFiles]
+            )) ?? []
         return children.filter { url in
             let name = url.lastPathComponent
             // A path can be spelled through a symlink (/var is /private/var), so compare both.
             let skipped =
-                skipping.contains(url.path) || skipping.contains(url.resolvingSymlinksInPath().path)
+                skipping.contains(url.path)
+                || skipping.contains(url.resolvingSymlinksInPath().path)
             return !name.hasPrefix("com.apple.") && !macOSOwned.contains(name) && !skipped
                 && !runningNames.contains {
-                    name.caseInsensitiveCompare($0) == .orderedSame || name.hasPrefix($0 + ".")
+                    name.caseInsensitiveCompare($0) == .orderedSame
+                        || name.hasPrefix($0 + ".")
                 }
         }
     }
@@ -41,7 +48,9 @@ public enum CleanRules {
         }
         let name = path.dropFirst(systemCaches.count)
         return !name.isEmpty && !name.contains("/") && name != ".." && name != "."
-            && !path.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) }
+            && !path.unicodeScalars.contains {
+                CharacterSet.controlCharacters.contains($0)
+            }
     }
 
     /// One shell command that deletes the given system cache folders, or nil if any path is not

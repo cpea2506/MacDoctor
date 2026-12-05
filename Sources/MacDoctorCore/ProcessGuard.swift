@@ -8,7 +8,11 @@ public enum ProcessGuard {
         "SystemUIServer", "MacDoctor",
     ]
 
-    public static func canQuit(_ sample: ProcessSample, currentUID: UInt32, ownPID: Int32) -> Bool {
+    public static func canQuit(
+        _ sample: ProcessSample,
+        currentUID: UInt32,
+        ownPID: Int32
+    ) -> Bool {
         sample.uid == currentUID && sample.id > 1 && sample.id != Int(ownPID)
             && !neverQuit.contains(sample.shortName)
     }

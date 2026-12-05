@@ -17,15 +17,19 @@ enum InstalledApps {
     }
 
     static func lookUp(_ ids: Set<String>) async -> Lookup {
-        let paths = await Task.detached { () -> [String: String] in
-            var found: [String: String] = [:]
-            for id in ids {
-                if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
-                    found[id] = url.path
+        let paths =
+            await Task.detached { () -> [String: String] in
+                var found: [String: String] = [:]
+                for id in ids {
+                    if let url = NSWorkspace.shared.urlForApplication(
+                        withBundleIdentifier: id
+                    ) {
+                        found[id] = url.path
+                    }
                 }
+                return found
             }
-            return found
-        }.value
+            .value
         let missing = ids.filter { paths[$0] == nil }
         return Lookup(paths: paths, spotlight: await spotlight(missing))
     }
@@ -33,8 +37,10 @@ enum InstalledApps {
     /// The identifier of every app Spotlight knows.
     static func allBundleIDs() async -> Set<String> {
         let output = await CommandRunner.run(
-            "/usr/bin/mdfind", ["kMDItemContentType == 'com.apple.application-bundle'"],
-            timeout: 30)
+            "/usr/bin/mdfind",
+            ["kMDItemContentType == 'com.apple.application-bundle'"],
+            timeout: 30
+        )
         return await bundleIDs(listedIn: output)
     }
 
@@ -43,7 +49,10 @@ enum InstalledApps {
             return []
         }
         let output = await CommandRunner.run(
-            "/usr/bin/mdfind", [PermissionAudit.spotlightQuery(ids: Array(ids))], timeout: 30)
+            "/usr/bin/mdfind",
+            [PermissionAudit.spotlightQuery(ids: Array(ids))],
+            timeout: 30
+        )
         return await bundleIDs(listedIn: output)
     }
 
@@ -57,6 +66,7 @@ enum InstalledApps {
                 }
             }
             return found
-        }.value
+        }
+        .value
     }
 }

@@ -9,7 +9,9 @@ struct HomebrewEnvironmentTests {
         for file in files {
             let url = home.appendingPathComponent(file)
             try FileManager.default.createDirectory(
-                at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                at: url.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
             try Data().write(to: url)
         }
         return home
@@ -17,7 +19,9 @@ struct HomebrewEnvironmentTests {
 
     @Test func putsHomebrewFirstOnThePathOnce() {
         let vars = HomebrewEnvironment.variables(
-            base: ["PATH": "/usr/bin:/opt/homebrew/bin:/bin"], home: "/nonexistent")
+            base: ["PATH": "/usr/bin:/opt/homebrew/bin:/bin"],
+            home: "/nonexistent"
+        )
         #expect(
             vars["PATH"]
                 == "/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/usr/bin:/bin"
@@ -32,13 +36,23 @@ struct HomebrewEnvironmentTests {
     }
 
     @Test func leavesTheConfigFolderAloneWhenItIsNotNeeded() throws {
-        let home = try makeHome(files: [".config/homebrew/trust.json", ".homebrew/trust.json"])
+        let home = try makeHome(files: [
+            ".config/homebrew/trust.json", ".homebrew/trust.json",
+        ])
         defer { try? FileManager.default.removeItem(at: home) }
         // Homebrew already finds its trust list in ~/.homebrew.
-        #expect(HomebrewEnvironment.variables(base: [:], home: home.path)["XDG_CONFIG_HOME"] == nil)
+        #expect(
+            HomebrewEnvironment.variables(base: [:], home: home.path)["XDG_CONFIG_HOME"]
+                == nil
+        )
         // A variable that is already set is never replaced.
         #expect(
-            HomebrewEnvironment.variables(base: ["XDG_CONFIG_HOME": "/x"], home: home.path)[
-                "XDG_CONFIG_HOME"] == nil)
+            HomebrewEnvironment.variables(
+                base: ["XDG_CONFIG_HOME": "/x"],
+                home: home.path
+            )[
+                "XDG_CONFIG_HOME"
+            ] == nil
+        )
     }
 }

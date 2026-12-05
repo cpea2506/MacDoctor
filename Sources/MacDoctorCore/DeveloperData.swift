@@ -20,7 +20,11 @@ public struct DeveloperItem: Identifiable, Sendable {
     public let detail: String?
 
     public init(
-        path: String, kind: DeveloperDataKind, bytes: Int64, modified: Date?, detail: String?
+        path: String,
+        kind: DeveloperDataKind,
+        bytes: Int64,
+        modified: Date?,
+        detail: String?
     ) {
         self.path = path
         self.kind = kind
@@ -56,7 +60,10 @@ public enum DeveloperData {
 
     /// The package manager caches that exist under `home`. The root is a parameter so tests can
     /// use a temporary folder.
-    public static func packageCacheFolders(home: URL, fileManager: FileManager = .default)
+    public static func packageCacheFolders(
+        home: URL,
+        fileManager: FileManager = .default
+    )
         -> [(url: URL, tool: String)]
     {
         packageCaches.compactMap { entry in
@@ -75,7 +82,10 @@ public enum DeveloperData {
 
     /// Every child of the known folders under `xcodeRoot`. Hidden files are skipped. The root is a
     /// parameter so tests can use a temporary folder.
-    public static func xcodeItems(xcodeRoot: URL, fileManager: FileManager = .default)
+    public static func xcodeItems(
+        xcodeRoot: URL,
+        fileManager: FileManager = .default
+    )
         -> [(url: URL, kind: DeveloperDataKind)]
     {
         var result: [(URL, DeveloperDataKind)] = []
@@ -83,7 +93,10 @@ public enum DeveloperData {
             let url = xcodeRoot.appendingPathComponent(folder)
             let children =
                 (try? fileManager.contentsOfDirectory(
-                    at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
+                    at: url,
+                    includingPropertiesForKeys: nil,
+                    options: [.skipsHiddenFiles]
+                )) ?? []
             result += children.map { ($0, kind) }
         }
         return result
@@ -92,12 +105,15 @@ public enum DeveloperData {
     /// How many unavailable simulators `xcrun simctl list devices unavailable` reports. Each is an
     /// indented line saying "(unavailable, …)".
     public static func unavailableSimulatorCount(fromSimctl text: String) -> Int {
-        text.split(separator: "\n").filter { $0.hasPrefix(" ") && $0.contains("(unavailable") }
+        text.split(separator: "\n")
+            .filter { $0.hasPrefix(" ") && $0.contains("(unavailable") }
             .count
     }
 
     /// The device name and date inside an iPhone backup's Info.plist.
-    public static func backupDetail(infoPlist: [String: Any]) -> (name: String, date: Date?) {
+    public static func backupDetail(
+        infoPlist: [String: Any]
+    ) -> (name: String, date: Date?) {
         (
             infoPlist["Device Name"] as? String ?? "Unknown device",
             infoPlist["Last Backup Date"] as? Date

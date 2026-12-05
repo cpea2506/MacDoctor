@@ -13,7 +13,10 @@ struct CollapseTests {
         ]
         // Mail is all V10, and V10 is mostly the account. Only the account tells it precisely.
         #expect(
-            SystemParsers.collapsingNested(items).map(\.path) == ["/h/Library/Mail/V10/account"])
+            SystemParsers.collapsingNested(items).map(\.path) == [
+                "/h/Library/Mail/V10/account"
+            ]
+        )
     }
 
     @Test func aFolderOfManySmallPartsStays() {

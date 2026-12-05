@@ -8,7 +8,9 @@ struct RemovalWordingTests {
         #expect(RemovalWording.subject(name: "Slack", count: 3) == "3 items")
         #expect(RemovalWording.subject(count: 12, size: "640 MB") == "12 items (640 MB)")
         #expect(
-            RemovalWording.subject(count: 56, singular: "entry", plural: "entries") == "56 entries")
+            RemovalWording.subject(count: 56, singular: "entry", plural: "entries")
+                == "56 entries"
+        )
     }
 
     @Test func everyButtonEndsWithAnEllipsis() {
@@ -45,10 +47,12 @@ struct RemovalWordingTests {
     @Test func messageStartsWithTheOutcome() {
         #expect(
             RemovalWording(.trash, subject: "x").message("Settings stay behind.")
-                == "You can put it back from the Trash. Settings stay behind.")
+                == "You can put it back from the Trash. Settings stay behind."
+        )
         #expect(
             RemovalWording(.delete, subject: "x").message("Apps rebuild them.")
-                == "This cannot be undone. Apps rebuild them.")
+                == "This cannot be undone. Apps rebuild them."
+        )
         #expect(RemovalWording(.remove, subject: "x").message("Details.") == "Details.")
     }
 }

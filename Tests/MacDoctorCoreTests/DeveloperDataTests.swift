@@ -5,14 +5,17 @@ import Testing
 struct DeveloperDataTests {
     private func makeRoot() throws -> URL {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "MacDoctorTests-\(UUID().uuidString)")
+            "MacDoctorTests-\(UUID().uuidString)"
+        )
         let fm = FileManager.default
         for path in [
             "iOS DeviceSupport/16.4 (20E247)", "iOS DeviceSupport/17.0 (21A329)",
             "watchOS DeviceSupport/9.0", "Archives/2024-01-01/App.xcarchive",
         ] {
             try fm.createDirectory(
-                at: root.appendingPathComponent(path), withIntermediateDirectories: true)
+                at: root.appendingPathComponent(path),
+                withIntermediateDirectories: true
+            )
         }
         try Data().write(to: root.appendingPathComponent("iOS DeviceSupport/.hidden"))
         return root
@@ -42,7 +45,9 @@ struct DeveloperDataTests {
                 iPad Pro (CCCC) (Shutdown) (unavailable, runtime profile not found)
             """
         #expect(DeveloperData.unavailableSimulatorCount(fromSimctl: output) == 2)
-        #expect(DeveloperData.unavailableSimulatorCount(fromSimctl: "== Devices ==\n") == 0)
+        #expect(
+            DeveloperData.unavailableSimulatorCount(fromSimctl: "== Devices ==\n") == 0
+        )
     }
 
     @Test func backupDetailReadsTheDeviceName() {
@@ -72,7 +77,9 @@ struct DeveloperDataTests {
         defer { try? FileManager.default.removeItem(at: home) }
         for path in [".npm/_cacache", "Library/Caches/pip", ".cargo/registry/src"] {
             try FileManager.default.createDirectory(
-                at: home.appendingPathComponent(path), withIntermediateDirectories: true)
+                at: home.appendingPathComponent(path),
+                withIntermediateDirectories: true
+            )
         }
         let found = DeveloperData.packageCacheFolders(home: home)
         // ".cargo/registry/src" holds unpacked sources, not the download cache.

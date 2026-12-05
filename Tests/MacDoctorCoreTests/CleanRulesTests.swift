@@ -9,20 +9,25 @@ struct CleanRulesTests {
             .appendingPathComponent("caches-\(UUID().uuidString)")
         for name in names {
             try FileManager.default.createDirectory(
-                at: root.appendingPathComponent(name), withIntermediateDirectories: true)
+                at: root.appendingPathComponent(name),
+                withIntermediateDirectories: true
+            )
         }
         return root
     }
 
     @Test func offersOnlyCachesOfAppsThatAreNotRunning() throws {
         let root = try makeFolder([
-            "com.apple.Safari", "com.example.player", "com.example.chat", "com.example.chat.ShipIt",
+            "com.apple.Safari", "com.example.player", "com.example.chat",
+            "com.example.chat.ShipIt",
             "Browser", ".hidden", "Homebrew", "CloudKit", "GeoServices",
         ])
         defer { try? FileManager.default.removeItem(at: root) }
         let found = CleanRules.cacheFolders(
-            in: root, skipping: [root.appendingPathComponent("Homebrew").path],
-            runningNames: ["com.example.chat", "browser"])
+            in: root,
+            skipping: [root.appendingPathComponent("Homebrew").path],
+            runningNames: ["com.example.chat", "browser"]
+        )
         // Apple's, hidden, skipped and running apps' folders are left out. "com.example.chat.ShipIt"
         // belongs to the running Slack too.
         #expect(Set(found.map(\.lastPathComponent)) == ["com.example.player"])
@@ -42,9 +47,14 @@ struct CleanRulesTests {
         let command = CleanRules.systemRemovalCommand(paths: [
             "/Library/Caches/it's", "/Library/Caches/Two Words",
         ])
-        #expect(command == #"/bin/rm -rf -- '/Library/Caches/it'\''s' '/Library/Caches/Two Words'"#)
+        #expect(
+            command
+                == #"/bin/rm -rf -- '/Library/Caches/it'\''s' '/Library/Caches/Two Words'"#
+        )
         #expect(CleanRules.systemRemovalCommand(paths: []) == nil)
         #expect(
-            CleanRules.systemRemovalCommand(paths: ["/Library/Caches/ok", "/etc/passwd"]) == nil)
+            CleanRules.systemRemovalCommand(paths: ["/Library/Caches/ok", "/etc/passwd"])
+                == nil
+        )
     }
 }

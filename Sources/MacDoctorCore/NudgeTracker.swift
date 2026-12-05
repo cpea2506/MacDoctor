@@ -25,15 +25,21 @@ public struct NudgeTracker: Sendable {
 
         if health.pressure == .critical {
             criticalSince = criticalSince ?? now
-        } else {
+        }
+        else {
             criticalSince = nil
         }
         if let since = criticalSince, now.timeIntervalSince(since) >= sustainedFor {
-            let biggest = health.topMem.first.map { " \($0.shortName) uses the most." } ?? ""
+            let biggest =
+                health.topMem.first.map { " \($0.shortName) uses the most." } ?? ""
             nudges.append(
                 Nudge(
-                    id: "pressure", title: "Your Mac is short of memory",
-                    body: "Memory has been critically short for a couple of minutes.\(biggest)"))
+                    id: "pressure",
+                    title: "Your Mac is short of memory",
+                    body:
+                        "Memory has been critically short for a couple of minutes.\(biggest)"
+                )
+            )
         }
 
         let hogs = health.topCPU.filter { $0.cpu > cpuThreshold }
@@ -45,8 +51,11 @@ public struct NudgeTracker: Sendable {
                 let note = ProcessNotes.note(for: hog.name).map { " \($0)" } ?? ""
                 nudges.append(
                     Nudge(
-                        id: "cpu-\(hog.id)", title: "\(hog.shortName) is using a lot of CPU",
-                        body: "It has been busy for a couple of minutes.\(note)"))
+                        id: "cpu-\(hog.id)",
+                        title: "\(hog.shortName) is using a lot of CPU",
+                        body: "It has been busy for a couple of minutes.\(note)"
+                    )
+                )
             }
         }
 

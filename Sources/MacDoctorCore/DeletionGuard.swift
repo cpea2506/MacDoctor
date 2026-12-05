@@ -16,15 +16,22 @@ public enum DeletionGuard {
     private static let protectedTrees = ["/System/", "/usr/", "/bin/", "/sbin/", "/dev/"]
 
     private static let protectedHomeFolders = [
-        "Library", "Desktop", "Documents", "Downloads", "Movies", "Music", "Pictures", "Public",
+        "Library", "Desktop", "Documents", "Downloads", "Movies", "Music", "Pictures",
+        "Public",
     ]
 
     /// Why `path` must not be removed, or nil when it may be.
-    public static func rejection(for path: String, home: String = NSHomeDirectory()) -> String? {
+    public static func rejection(
+        for path: String,
+        home: String = NSHomeDirectory()
+    ) -> String? {
         guard !path.isEmpty, path.hasPrefix("/") else {
             return "The path is not absolute."
         }
-        guard !path.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) })
+        guard
+            !path.unicodeScalars.contains(where: {
+                CharacterSet.controlCharacters.contains($0)
+            })
         else {
             return "The path contains control characters."
         }
@@ -33,7 +40,9 @@ public enum DeletionGuard {
         }
         // A path and its home folder can both be given through a symlink, so compare them in
         // both spellings.
-        let homes = [standardized(home), URL(fileURLWithPath: home).resolvingSymlinksInPath().path]
+        let homes = [
+            standardized(home), URL(fileURLWithPath: home).resolvingSymlinksInPath().path,
+        ]
         for candidate in [standardized(path), effectivePath(path)] {
             if homes.contains(where: { isProtected(candidate, home: $0) }) {
                 return "\(candidate) is protected."

@@ -37,26 +37,32 @@ public enum CommandRunner {
             lock.withLock { stopped = true }
             process.terminate()
             // A stubborn process gets two seconds, then is killed.
-            DispatchQueue.global().asyncAfter(deadline: .now() + 2) { [process] in
-                if process.isRunning {
-                    kill(process.processIdentifier, SIGKILL)
+            DispatchQueue.global()
+                .asyncAfter(deadline: .now() + 2) { [process] in
+                    if process.isRunning {
+                        kill(process.processIdentifier, SIGKILL)
+                    }
                 }
-            }
         }
     }
 
     public static func run(
-        _ path: String, _ arguments: [String], timeout: TimeInterval = 60,
+        _ path: String,
+        _ arguments: [String],
+        timeout: TimeInterval = 60,
         environment: [String: String] = [:]
     ) async -> String {
-        await runChecked(path, arguments, timeout: timeout, environment: environment).output
+        await runChecked(path, arguments, timeout: timeout, environment: environment)
+            .output
     }
 
     /// Like `run`, but says whether the limit was hit, so a caller never mistakes the partial
     /// output of a stopped command for a real answer.
     /// `environment` is added to the variables the app already has, replacing any with the same name.
     public static func runChecked(
-        _ path: String, _ arguments: [String], timeout: TimeInterval = 60,
+        _ path: String,
+        _ arguments: [String],
+        timeout: TimeInterval = 60,
         environment: [String: String] = [:]
     ) async -> CommandResult {
         await Task.detached(priority: .utility) {
@@ -64,7 +70,9 @@ public enum CommandRunner {
             process.executableURL = URL(fileURLWithPath: path)
             process.arguments = arguments
             if !environment.isEmpty {
-                process.environment = ProcessInfo.processInfo.environment.merging(environment) {
+                process.environment = ProcessInfo.processInfo.environment.merging(
+                    environment
+                ) {
                     $1
                 }
             }
@@ -75,7 +83,8 @@ public enum CommandRunner {
 
             do {
                 try process.run()
-            } catch {
+            }
+            catch {
                 Log.commands.error(
                     "Could not start \(path, privacy: .public): \(error.localizedDescription, privacy: .public)"
                 )
@@ -90,11 +99,15 @@ public enum CommandRunner {
             process.waitUntilExit()
             if state.timedOut {
                 Log.commands.notice(
-                    "Stopped \(path, privacy: .public) after \(Int(timeout)) seconds")
+                    "Stopped \(path, privacy: .public) after \(Int(timeout)) seconds"
+                )
             }
             return CommandResult(
-                output: String(data: data, encoding: .utf8) ?? "", timedOut: state.timedOut,
-                exitStatus: process.terminationStatus)
-        }.value
+                output: String(data: data, encoding: .utf8) ?? "",
+                timedOut: state.timedOut,
+                exitStatus: process.terminationStatus
+            )
+        }
+        .value
     }
 }
