@@ -304,8 +304,8 @@ public enum DoctorChecks {
         }
     }
 
-    /// Asks for more space than any disk has, so every local snapshot is thinned, at the most urgent
-    /// level so none is spared.
+    /// The command that thins every local snapshot, since it asks for more space than any disk has
+    /// at the most urgent level.
     public static let thinSnapshotsCommand = "/usr/bin/tmutil thinlocalsnapshots / 9999999999999 4"
 
     /// Reads the date in each snapshot name such as `com.apple.TimeMachine.2026-12-01-123456.local`.

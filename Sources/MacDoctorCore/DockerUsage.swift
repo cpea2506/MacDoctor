@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reads the sizes Docker prints, which use decimal units such as `1.2GB` and `45.6kB`.
+/// The sizes Docker prints, which use decimal units such as `1.2GB` and `45.6kB`.
 public enum DockerUsage {
     private static let units: [(suffix: String, factor: Double)] = [
         ("TB", 1e12), ("GB", 1e9), ("MB", 1e6), ("kB", 1e3), ("KB", 1e3), ("B", 1),
