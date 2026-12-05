@@ -28,15 +28,21 @@ struct SidebarView: View {
             if !model.privacy.services.isEmpty || model.privacy.accessDenied {
                 Section("Privacy") {
                     ForEach(model.privacy.services, id: \.self) { service in
-                        Label(
-                            PermissionServices.name(for: service), systemImage: "lock.shield"
-                        )
+                        Label {
+                            Text(PermissionServices.name(for: service))
+                        } icon: {
+                            SidebarIcon(systemName: "lock.shield.fill", tint: .blue)
+                        }
                         .badge(model.privacy.notFoundCount(for: service))
                         .tag(SidebarItem.permission(service))
                     }
                     if model.privacy.accessDenied {
-                        Label("Needs Full Disk Access", systemImage: "lock.shield")
-                            .tag(SidebarItem.permission(""))
+                        Label {
+                            Text("Needs Full Disk Access")
+                        } icon: {
+                            SidebarIcon(systemName: "lock.shield.fill", tint: .orange)
+                        }
+                        .tag(SidebarItem.permission(""))
                     }
                 }
             }
@@ -59,13 +65,27 @@ struct SidebarView: View {
 }
 
 private func sidebarRow(_ screen: MainScreen) -> some View {
-    Label(screen.rawValue, systemImage: screen.systemImage).tag(SidebarItem.screen(screen))
+    Label {
+        Text(screen.rawValue)
+    } icon: {
+        SidebarIcon(systemName: screen.systemImage, tint: screen.tint)
+    }
+    .tag(SidebarItem.screen(screen))
 }
 
 /// Sidebar entry for one doctor check, with a status dot once it has run.
 private struct CheckSidebarRow: View {
     let check: DoctorCheck
     let result: CheckResult?
+
+    /// Each group of doctor checks has its own colour.
+    private var tint: Color {
+        switch check.section {
+        case "Security": .blue
+        case "Software": .orange
+        default: .gray
+        }
+    }
 
     var body: some View {
         Label {
@@ -78,7 +98,7 @@ private struct CheckSidebarRow: View {
                 }
             }
         } icon: {
-            Image(systemName: check.icon)
+            SidebarIcon(systemName: check.icon, tint: tint)
         }
     }
 }
