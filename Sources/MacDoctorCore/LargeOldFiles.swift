@@ -22,10 +22,9 @@ public enum LargeOldFiles {
     public static let staleAfterDays = 365
 
     /// Folders whose contents are one thing to the user, so a file inside is never offered alone.
-    private static let packageExtensions: Set<String> = [
-        "app", "photoslibrary", "musiclibrary", "tvlibrary", "imovielibrary", "fcpbundle",
-        "sparsebundle", "framework", "bundle", "xcarchive", "vmwarevm", "pvm", "logicx",
-    ]
+    private static let packageExtensions: Set<String> = DiskGuard.libraryExtensions.union([
+        "app", "sparsebundle", "framework", "bundle", "xcarchive", "vmwarevm", "pvm", "logicx",
+    ])
 
     /// Skips the places that have their own page or that the user did not create.
     public static func shouldSkip(_ path: String, home: String = NSHomeDirectory()) -> Bool {
