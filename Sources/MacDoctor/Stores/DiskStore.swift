@@ -19,8 +19,8 @@ final class DiskStore {
 
     /// Does nothing when a scan is already running so refreshes do not pile up.
     func scanAll() async {
-        await scan()
         await findHotspots()
+        await scan()
     }
 
     func ensureScanned() async {
