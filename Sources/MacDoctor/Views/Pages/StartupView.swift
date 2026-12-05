@@ -6,6 +6,7 @@ private enum StartupFilter: String, CaseIterable, Identifiable {
     case loginItems = "Login"
     case agents = "Agents"
     case system = "System"
+    case background = "Background"
     case missing = "Missing"
 
     var id: String { rawValue }
@@ -20,6 +21,8 @@ private enum StartupFilter: String, CaseIterable, Identifiable {
             return item.scope == "User Agent"
         case .system:
             return item.needsAdmin
+        case .background:
+            return item.scope == "Background Item"
         case .missing:
             return item.status == .missing
         }
@@ -36,6 +39,10 @@ struct StartupView: View {
     /// Asks only for login items, since agent and daemon plists go to the Trash and system-wide
     /// ones already show an administrator prompt.
     private func requestRemoval(_ item: StartupItem) {
+        guard item.isRemovable else {
+            return
+        }
+
         if item.removalWording.kind == .remove {
             pendingRemoval = item
         } else {
@@ -69,7 +76,7 @@ struct StartupView: View {
                 )
             }
             .removalStyle(selected?.removalWording.kind ?? .remove)
-            .disabled(selected == nil)
+            .disabled(selected?.isRemovable != true)
         }
         .glassBar()
     }
@@ -77,6 +84,10 @@ struct StartupView: View {
     private var hint: String {
         guard let selected else {
             return "Select an item to remove it."
+        }
+
+        if !selected.isRemovable {
+            return "Switch it off in System Settings, General, Login Items & Extensions."
         }
 
         return selected.needsAdmin
@@ -130,8 +141,10 @@ struct StartupView: View {
                     if let item = store.items.first(where: { $0.id == ids.first }) {
                         ShowInFinderButton(
                             path: item.scope == "Login Item" ? nil : item.path)
-                        Button(item.removalWording.button, role: .destructive) {
-                            pendingRemoval = item
+                        if item.isRemovable {
+                            Button(item.removalWording.button, role: .destructive) {
+                                pendingRemoval = item
+                            }
                         }
                     }
                 }
@@ -148,10 +161,13 @@ struct StartupView: View {
             PageActions(
                 scanTitle: "Rescan Startup Items", scan: { Task { await store.scan() } },
                 showInFinder: selected.flatMap { item in
-                    item.scope == "Login Item" ? nil : { revealInFinder(item.path) }
+                    item.scope == "Login Item" || !item.isRemovable
+                        ? nil : { revealInFinder(item.path) }
                 },
                 destructiveTitle: selected.map { $0.removalWording.button },
-                destructive: selected.map { item in { requestRemoval(item) } })
+                destructive: selected.flatMap { item in
+                    item.isRemovable ? { requestRemoval(item) } : nil
+                })
         )
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -161,6 +177,12 @@ struct StartupView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
+            }
+            ToolbarItem {
+                Button("Read Background Items", systemImage: "list.bullet.rectangle") {
+                    Task { await store.readBackgroundItems() }
+                }
+                .help("List the background items macOS keeps. Asks for your password.")
             }
             ScanActivityItem(isActive: false)
         }

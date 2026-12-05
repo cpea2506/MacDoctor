@@ -54,6 +54,11 @@ public struct StartupItem: Identifiable, Sendable {
             subject: RemovalWording.subject(name: label, count: 1))
     }
 
+    /// Whether the app can remove it. Background items belong to System Settings.
+    public var isRemovable: Bool {
+        scope != "Background Item"
+    }
+
     /// Whether removal needs an administrator password, since system-wide items live in /Library.
     public var needsAdmin: Bool {
         scope == "Global Agent" || scope == "Daemon"
@@ -77,6 +82,47 @@ public struct StartupItem: Identifiable, Sendable {
             of: "\"", with: "\\\"")
 
         return "tell application \"System Events\" to delete login item \"\(escaped)\""
+    }
+
+    /// Reads the entries of `sfltool dumpbtm`, which has no documented format, so any block that
+    /// lacks a name is skipped. Apple's own items and disabled ones are left out.
+    public static func backgroundItems(fromDumpBTM text: String) -> [StartupItem] {
+        var blocks: [[String: String]] = []
+
+        for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+
+            if trimmed.hasPrefix("#"), trimmed.hasSuffix(":") {
+                blocks.append([:])
+            } else if !blocks.isEmpty, let colon = trimmed.firstIndex(of: ":") {
+                let key = String(trimmed[..<colon])
+                let value = trimmed[trimmed.index(after: colon)...]
+                    .trimmingCharacters(in: .whitespaces)
+
+                if blocks[blocks.count - 1][key] == nil {
+                    blocks[blocks.count - 1][key] = value
+                }
+            }
+        }
+
+        var seen: Set<String> = []
+
+        return blocks.compactMap { block in
+            guard let name = block["Name"], !name.isEmpty, name != "(null)",
+                block["Disposition"]?.contains("enabled") == true,
+                !(block["Identifier"] ?? "").hasPrefix("com.apple."),
+                !(block["Developer Name"] ?? "").hasPrefix("Apple"),
+                seen.insert(name + (block["Executable Path"] ?? "")).inserted
+            else {
+                return nil
+            }
+
+            let program = block["Executable Path"] ?? block["URL"] ?? ""
+
+            return StartupItem(
+                label: name, scope: "Background Item", path: "background-item:\(name):\(program)",
+                program: program, status: .active)
+        }
     }
 
     public static func loginItems(fromOsascript text: String) -> [StartupItem] {
