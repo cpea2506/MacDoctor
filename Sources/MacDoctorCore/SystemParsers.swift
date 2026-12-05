@@ -126,6 +126,19 @@ public enum SystemParsers {
 
     /// Keeps only entries at least `minimumDepth` levels below `root`, so the hotspots list what is
     /// inside folders instead of repeating them.
+    /// Picks the dot-folders directly under `root`, such as `~/.cache`. Hotspots skip the top level
+    /// because the Folders list shows it, but those folders hold a lot and would never show up.
+    public static func hiddenTopLevelItems(from text: String, root: String) -> [DiskItem] {
+        let parent = URL(fileURLWithPath: root).path
+
+        return diskItems(from: text).filter { item in
+            let url = URL(fileURLWithPath: item.path)
+
+            return url.deletingLastPathComponent().path == parent
+                && url.lastPathComponent.hasPrefix(".")
+        }
+    }
+
     public static func deepItems(from text: String, root: String, minimumDepth: Int = 2)
         -> [DiskItem]
     {

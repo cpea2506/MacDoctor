@@ -21,6 +21,8 @@ All notable changes are listed here. The format follows
   that list places macOS protects, and no longer has a Recheck button since the app checks
   again whenever it becomes active.
 
+- Hotspots on the Disk page include dot-folders directly under your home folder, such as
+  `~/.cache`, which were left out because only their subfolders were counted.
 - An empty page shows its message on a plain background instead of over empty table rows.
 
 ### Removed

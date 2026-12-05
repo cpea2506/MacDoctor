@@ -80,7 +80,10 @@ final class DiskStore {
         async let libraryOut = CommandRunner.run("/usr/bin/du", ["-kx", "-d", "3", library])
 
         var byPath: [String: DiskItem] = [:]
-        let homeItems = SystemParsers.deepItems(from: await homeOut, root: home)
+        let homeText = await homeOut
+        let homeItems =
+            SystemParsers.deepItems(from: homeText, root: home)
+            + SystemParsers.hiddenTopLevelItems(from: homeText, root: home)
         let libraryItems = SystemParsers.deepItems(from: await libraryOut, root: library)
 
         for item in homeItems + libraryItems {

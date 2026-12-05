@@ -145,3 +145,17 @@ struct StorageInfoTests {
         #expect(StorageInfo(totalBytes: 100, freeBytes: 40, purgeableBytes: 10).freeBytes == 40)
     }
 }
+
+struct HiddenTopLevelItemsTests {
+    @Test func picksOnlyDotFoldersDirectlyUnderTheRoot() {
+        let text = """
+            2048\t/Users/example/.cache
+            1024\t/Users/example/.cache/tool
+            4096\t/Users/example/Movies
+            512\t/Users/example/Projects/.git
+            9000\t/Users/example
+            """
+        let items = SystemParsers.hiddenTopLevelItems(from: text, root: "/Users/example")
+        #expect(items.map(\.path) == ["/Users/example/.cache"])
+    }
+}
