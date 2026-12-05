@@ -17,6 +17,8 @@ All notable changes are listed here. The format follows
   leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
   causes, with a link to the page that helps.
 - The sidebar groups pages under Space, Speed and Stale Data.
+- **Startup** shows the memory each item uses right now, or that it is not running. A heavy
+  item that starts at login can appear under "Why it feels slow" once Startup has been opened.
 - **Trash** in the Overview's space card, with its size and an Empty button that confirms first
   and asks Finder to do it. Without Full Disk Access the row says so instead of showing zero.
 - **Local Snapshots** warns when one is two days old or more, since macOS removes them within

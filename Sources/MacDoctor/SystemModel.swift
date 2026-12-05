@@ -20,6 +20,7 @@ final class SystemModel {
     init() {
         overview = OverviewStore(
             clean: clean, downloads: downloads, leftovers: leftovers, developer: developer,
-            trash: trash, health: health)
+            trash: trash, startup: startup,
+            health: health)
     }
 }
