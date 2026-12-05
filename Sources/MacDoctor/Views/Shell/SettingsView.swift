@@ -70,7 +70,11 @@ struct SettingsView: View {
             }
             Section("Monitoring") {
                 Picker("Refresh every", selection: $store.refreshInterval) {
-                    ForEach([1.0, 2.0, 3.0, 5.0], id: \.self) { Text(Duration.seconds($0), format: .units(allowed: [.seconds], width: .wide)).tag($0) }
+                    ForEach([1.0, 2.0, 3.0, 5.0], id: \.self) {
+                        Text(
+                            Duration.seconds($0), format: .units(allowed: [.seconds], width: .wide)
+                        ).tag($0)
+                    }
                 }
                 Toggle("Tell me when my Mac is struggling", isOn: $nudges)
                     .onChange(of: nudges) { _, enabled in

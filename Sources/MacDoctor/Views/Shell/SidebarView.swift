@@ -31,7 +31,8 @@ struct SidebarView: View {
                         Label {
                             Text("Needs Full Disk Access")
                         } icon: {
-                            SidebarIcon(systemName: "exclamationmark.shield.fill", tint: TileColor.orange)
+                            SidebarIcon(
+                                systemName: "exclamationmark.shield.fill", tint: TileColor.orange)
                         }
                         .tag(SidebarItem.permission(""))
                     }
