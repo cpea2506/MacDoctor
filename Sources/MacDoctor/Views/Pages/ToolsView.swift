@@ -133,7 +133,7 @@ struct ToolsView: View {
     }
 
     private func row(_ reclaim: Reclaim) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title(for: reclaim))
                 Text(details(for: reclaim))
@@ -142,24 +142,46 @@ struct ToolsView: View {
             }
             Spacer()
             if let bytes = size(of: reclaim) {
-                Text(formatBytes(bytes)).monospacedDigit().foregroundStyle(.secondary)
+                Text(formatBytes(bytes))
+                    .font(.callout.weight(.semibold))
+                    .monospacedDigit()
             }
 
             Button("Delete…") { pending = reclaim }
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 10)
     }
 
-    private func section(_ title: String, empty: String, _ removals: [Reclaim]) -> some View {
-        Section(title) {
+    /// Draws one tool as a card, with its removals as rows or the reason there are none.
+    private func card(
+        _ title: String, icon: String, empty: String, _ removals: [Reclaim]
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Label(title, systemImage: icon)
+                .font(.headline)
+                .padding(.bottom, 6)
+
             if removals.isEmpty {
-                Text(empty).foregroundStyle(.secondary)
+                Label(empty, systemImage: "checkmark.circle")
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 6)
             }
 
-            ForEach(removals) { row($0) }
+            ForEach(Array(removals.enumerated()), id: \.element.id) { index, reclaim in
+                if index > 0 {
+                    Divider()
+                }
+
+                row(reclaim)
+            }
         }
+        .padding(WindowLayout.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            .quaternary.opacity(0.5),
+            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
     }
 
     private var dockerEmpty: String {
@@ -176,17 +198,22 @@ struct ToolsView: View {
                 ProgressView("Asking Homebrew, Docker and Xcode…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List {
-                    section(
-                        "Homebrew",
-                        empty: store.brewInstalled
-                            ? "Nothing to remove." : "Homebrew is not installed.", brewRemovals)
-                    section("Docker", empty: dockerEmpty, dockerRemovals)
-                    section(
-                        "Xcode simulators", empty: "No unused simulators or runtimes.",
-                        xcodeRemovals)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        card(
+                            "Homebrew", icon: "mug",
+                            empty: store.brewInstalled
+                                ? "Nothing to remove." : "Homebrew is not installed.",
+                            brewRemovals)
+                        card("Docker", icon: "shippingbox", empty: dockerEmpty, dockerRemovals)
+                        card(
+                            "Xcode simulators", icon: "hammer",
+                            empty: "No unused simulators or runtimes.", xcodeRemovals)
+                    }
+                    .padding(WindowLayout.pageInset)
+                    .frame(maxWidth: 760, alignment: .leading)
+                    .frame(maxWidth: .infinity)
                 }
-                .listStyle(.inset)
                 bar
             }
         }
