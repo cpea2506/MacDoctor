@@ -64,6 +64,9 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		30AE864F59FE26E09E55CF16 /* Sources/MacDoctor */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFolders = (
+				Resources,
+			);
 			path = Sources/MacDoctor;
 			sourceTree = "<group>";
 		};
