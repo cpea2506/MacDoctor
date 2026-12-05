@@ -57,17 +57,15 @@ struct PermissionListView: View {
         .onChange(of: query) {
             if !rows.contains(where: { $0.id == selection }) { selection = nil }
         }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Reload Permissions", scan: { Task { await store.load() } },
-                showInFinder: rows.first { $0.id == selection }.flatMap(finderPath).map { path in
-                    { revealInFinder(path) }
-                },
-                destructiveTitle: wording.button,
-                destructive: store.removable(for: service).isEmpty || store.isRemoving
-                    || !query.isEmpty
-                    ? nil : { confirmRemoval = true })
+        .pageActions(
+            scanTitle: "Reload Permissions", scan: { Task { await store.load() } },
+            showInFinder: rows.first { $0.id == selection }.flatMap(finderPath).map { path in
+                { revealInFinder(path) }
+            },
+            destructiveTitle: wording.button,
+            destructive: store.removable(for: service).isEmpty || store.isRemoving
+                || !query.isEmpty
+                ? nil : { confirmRemoval = true }
         )
         .task { await store.load() }
         .removalDialog(

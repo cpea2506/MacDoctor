@@ -127,16 +127,14 @@ struct AppsView: View {
         .onChange(of: query) {
             if !items.contains(where: { $0.id == selection }) { selection = nil }
         }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Scan Apps",
-                scan: store.isScanning ? nil : { Task { await store.scan() } },
-                showInFinder: selected.map { app in { revealInFinder(app.path) } },
-                destructiveTitle: selected.map { wording($0).button },
-                destructive: selected.flatMap { app in
-                    store.canRemove(app) ? { review(app) } : nil
-                })
+        .pageActions(
+            scanTitle: "Scan Apps",
+            scan: store.isScanning ? nil : { Task { await store.scan() } },
+            showInFinder: selected.map { app in { revealInFinder(app.path) } },
+            destructiveTitle: selected.map { wording($0).button },
+            destructive: selected.flatMap { app in
+                store.canRemove(app) ? { review(app) } : nil
+            }
         )
         .onChange(of: selection) { store.message = nil }
         .sheet(item: $plan) { plan in

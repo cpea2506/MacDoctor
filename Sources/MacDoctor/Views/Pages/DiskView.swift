@@ -106,14 +106,12 @@ struct DiskView: View {
         .onChange(of: query) {
             selection.formIntersection(displayedItems.map(\.id))
         }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Rescan Disk",
-                scan: isScanning ? nil : { Task { await scan() } },
-                showInFinder: selection.isEmpty ? nil : { reveal(selection) },
-                destructiveTitle: trashable.isEmpty ? nil : wording(trashable).button,
-                destructive: trashable.isEmpty ? nil : { moveToTrash(trashable) })
+        .pageActions(
+            scanTitle: "Rescan Disk",
+            scan: isScanning ? nil : { Task { await scan() } },
+            showInFinder: selection.isEmpty ? nil : { reveal(selection) },
+            destructiveTitle: trashable.isEmpty ? nil : wording(trashable).button,
+            destructive: trashable.isEmpty ? nil : { moveToTrash(trashable) }
         )
         .onChange(of: selection) { store.message = nil }
         .onChange(of: filter) { resetTrail() }
@@ -333,7 +331,7 @@ struct DiskView: View {
 
     private var pathBar: some View {
         ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal) {
                 HStack(spacing: 6) {
                     Button {
                         goTo(0)
@@ -368,6 +366,7 @@ struct DiskView: View {
                 .padding(.horizontal, WindowLayout.pageInset)
                 .padding(.vertical, 8)
             }
+            .scrollIndicators(.hidden)
             .background(.bar)
             .onChange(of: trail) { proxy.scrollTo(trail.count - 1, anchor: .trailing) }
         }

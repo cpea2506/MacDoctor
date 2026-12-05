@@ -81,14 +81,12 @@ struct LeftoversView: View {
         .task { if store.scannedAt == nil { await store.scan() } }
         .searchable(text: $query, prompt: "Search leftovers")
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Scan for Leftovers",
-                scan: store.isScanning ? nil : { Task { await store.scan() } },
-                showInFinder: selection.first.map { path in { revealInFinder(path) } },
-                destructiveTitle: selection.isEmpty ? "Move to Trash" : wording.button,
-                destructive: selection.isEmpty ? nil : { trashSelection() })
+        .pageActions(
+            scanTitle: "Scan for Leftovers",
+            scan: store.isScanning ? nil : { Task { await store.scan() } },
+            showInFinder: selection.first.map { path in { revealInFinder(path) } },
+            destructiveTitle: selection.isEmpty ? "Move to Trash" : wording.button,
+            destructive: selection.isEmpty ? nil : { trashSelection() }
         )
         .toolbar {
             if store.scannedAt != nil, kinds.count > 1 {

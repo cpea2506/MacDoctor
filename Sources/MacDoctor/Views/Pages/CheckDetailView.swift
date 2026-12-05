@@ -37,11 +37,9 @@ struct CheckDetailView: View {
             }
         }
         .navigationTitle(check.title)
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Run Check",
-                scan: isRunning ? nil : { Task { await store.run(check) } })
+        .pageActions(
+            scanTitle: "Run Check",
+            scan: isRunning ? nil : { Task { await store.run(check) } }
         )
         // Quick checks refresh on open. A slow one runs again only when its answer is five minutes
         // old, so a fix made in the meantime shows up without waiting for every visit.
@@ -96,7 +94,9 @@ struct CheckDetailView: View {
                     .controlSize(.small)
                 }
                 .padding(12)
-                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
+                .background(
+                    .quaternary.opacity(0.5),
+                    in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
             }
 
             if check.id == "snapshots" {
@@ -128,7 +128,10 @@ struct CheckDetailView: View {
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
-                    .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
+                    .background(
+                        .quaternary.opacity(0.4),
+                        in: RoundedRectangle(
+                            cornerRadius: WindowLayout.cardRadius, style: .continuous))
             }
         }
     }

@@ -43,14 +43,12 @@ struct LargeOldView: View {
         .searchable(text: $query, prompt: "Search files")
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Rescan Large & Old",
-                scan: store.isScanning ? nil : { Task { await store.scan() } },
-                showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
-                destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
-                destructive: selected.isEmpty ? nil : { trashSelection() })
+        .pageActions(
+            scanTitle: "Rescan Large & Old",
+            scan: store.isScanning ? nil : { Task { await store.scan() } },
+            showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
+            destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
+            destructive: selected.isEmpty ? nil : { trashSelection() }
         )
         .toolbar {
             ScanActivityItem(isActive: store.isScanning)

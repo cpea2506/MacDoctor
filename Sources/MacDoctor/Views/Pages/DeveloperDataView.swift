@@ -49,15 +49,13 @@ struct DeveloperDataView: View {
         .searchable(text: $query, prompt: "Search developer data")
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Rescan Developer Data",
-                scan: store.isScanning
-                    ? nil : { Task { await store.scan() } },
-                showInFinder: selection.first.map { path in { revealInFinder(path) } },
-                destructiveTitle: removable.isEmpty ? "Move to Trash" : wording.button,
-                destructive: removable.isEmpty ? nil : { trashSelection() })
+        .pageActions(
+            scanTitle: "Rescan Developer Data",
+            scan: store.isScanning
+                ? nil : { Task { await store.scan() } },
+            showInFinder: selection.first.map { path in { revealInFinder(path) } },
+            destructiveTitle: removable.isEmpty ? "Move to Trash" : wording.button,
+            destructive: removable.isEmpty ? nil : { trashSelection() }
         )
         .toolbar {
             ToolbarItem(placement: .principal) {

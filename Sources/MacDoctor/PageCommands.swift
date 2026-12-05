@@ -5,16 +5,16 @@ struct PageCommands: Commands {
 
     var body: some Commands {
         CommandMenu("Page") {
-            Button(actions?.scanTitle ?? "Refresh") { actions?.scan?() }
+            Button(actions?.scanTitle ?? "Refresh") { PageCommand.scan.send() }
                 .keyboardShortcut("r")
-                .disabled(actions?.scan == nil)
-            Button("Show in Finder") { actions?.showInFinder?() }
+                .disabled(actions?.canScan != true)
+            Button("Show in Finder") { PageCommand.showInFinder.send() }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
-                .disabled(actions?.showInFinder == nil)
+                .disabled(actions?.canShowInFinder != true)
             Divider()
-            Button(actions?.destructiveTitle ?? "Move to Trash") { actions?.destructive?() }
+            Button(actions?.destructiveTitle ?? "Move to Trash") { PageCommand.destructive.send() }
                 .keyboardShortcut(.delete, modifiers: .command)
-                .disabled(actions?.destructive == nil)
+                .disabled(actions?.canDestructive != true)
         }
     }
 }

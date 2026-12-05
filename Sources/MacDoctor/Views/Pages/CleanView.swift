@@ -54,15 +54,13 @@ struct CleanView: View {
         .searchable(text: $query, prompt: "Search caches and logs")
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .onChange(of: kind) { selection.formIntersection(shown.map(\.id)) }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Scan for Caches",
-                scan: store.isScanning ? nil : { Task { await store.scan() } },
-                showInFinder: selection.first.map { id in { reveal([id]) } },
-                destructiveTitle: selection.isEmpty ? "Delete…" : wording.button,
-                destructive: selection.isEmpty || store.isScanning
-                    ? nil : { showConfirm = true })
+        .pageActions(
+            scanTitle: "Scan for Caches",
+            scan: store.isScanning ? nil : { Task { await store.scan() } },
+            showInFinder: selection.first.map { id in { reveal([id]) } },
+            destructiveTitle: selection.isEmpty ? "Delete…" : wording.button,
+            destructive: selection.isEmpty || store.isScanning
+                ? nil : { showConfirm = true }
         )
         .onChange(of: selection) { store.message = nil }
         .toolbar {

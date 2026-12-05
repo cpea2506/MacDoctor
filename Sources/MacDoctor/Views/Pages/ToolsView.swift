@@ -219,11 +219,9 @@ struct ToolsView: View {
         }
         .navigationTitle("Tools")
         .task { if store.toolsScannedAt == nil { await store.scanTools() } }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Rescan Tools",
-                scan: store.isScanningTools ? nil : { Task { await store.scanTools() } })
+        .pageActions(
+            scanTitle: "Rescan Tools",
+            scan: store.isScanningTools ? nil : { Task { await store.scanTools() } }
         )
         .removalDialog(
             pending.map(wording(for:)) ?? RemovalWording(.delete, subject: "item"),

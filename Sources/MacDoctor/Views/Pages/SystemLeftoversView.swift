@@ -44,15 +44,13 @@ struct SystemLeftoversView: View {
         .searchable(text: $query, prompt: "Search system leftovers")
         .onChange(of: query) { selection.formIntersection(rows.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Rescan System Folders",
-                scan: store.isScanning
-                    ? nil : { Task { await store.scan() } },
-                showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
-                destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
-                destructive: selected.isEmpty ? nil : { removeSelection() })
+        .pageActions(
+            scanTitle: "Rescan System Folders",
+            scan: store.isScanning
+                ? nil : { Task { await store.scan() } },
+            showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
+            destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
+            destructive: selected.isEmpty ? nil : { removeSelection() }
         )
         .toolbar {
             ScanActivityItem(isActive: store.isScanning)

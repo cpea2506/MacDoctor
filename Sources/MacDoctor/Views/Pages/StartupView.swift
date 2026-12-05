@@ -160,18 +160,16 @@ struct StartupView: View {
         .onChange(of: query) {
             if !shown.contains(where: { $0.id == selection }) { selection = nil }
         }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Rescan Startup Items", scan: { Task { await store.scan() } },
-                showInFinder: selected.flatMap { item in
-                    item.scope == "Login Item" || !item.isRemovable
-                        ? nil : { revealInFinder(item.path) }
-                },
-                destructiveTitle: selected.map { $0.removalWording.button },
-                destructive: selected.flatMap { item in
-                    item.isRemovable ? { requestRemoval(item) } : nil
-                })
+        .pageActions(
+            scanTitle: "Rescan Startup Items", scan: { Task { await store.scan() } },
+            showInFinder: selected.flatMap { item in
+                item.scope == "Login Item" || !item.isRemovable
+                    ? nil : { revealInFinder(item.path) }
+            },
+            destructiveTitle: selected.map { $0.removalWording.button },
+            destructive: selected.flatMap { item in
+                item.isRemovable ? { requestRemoval(item) } : nil
+            }
         )
         .toolbar {
             ToolbarItem(placement: .principal) {

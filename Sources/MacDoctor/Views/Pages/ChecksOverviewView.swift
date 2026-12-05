@@ -50,11 +50,9 @@ struct ChecksOverviewView: View {
             .frame(maxWidth: .infinity)
         }
         .navigationTitle("Overview")
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Run Checks",
-                scan: store.isChecking ? nil : { Task { await store.runAll() } })
+        .pageActions(
+            scanTitle: "Run Checks",
+            scan: store.isChecking ? nil : { Task { await store.runAll() } }
         )
         .task {
             async let sampled: Void = overview.refreshHealth()

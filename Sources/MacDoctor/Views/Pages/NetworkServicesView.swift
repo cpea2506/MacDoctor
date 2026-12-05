@@ -48,13 +48,11 @@ struct NetworkServicesView: View {
         .searchable(text: $query, prompt: "Search services")
         .onChange(of: query) { selection.formIntersection(entries.map(\.id)) }
         .task { if !store.isLoaded { await store.load() } }
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Reload Services",
-                scan: store.isLoading ? nil : { Task { await store.load() } },
-                destructiveTitle: removable.isEmpty ? "Remove Services…" : wording.button,
-                destructive: removable.isEmpty ? nil : { confirmRemoval = true })
+        .pageActions(
+            scanTitle: "Reload Services",
+            scan: store.isLoading ? nil : { Task { await store.load() } },
+            destructiveTitle: removable.isEmpty ? "Remove Services…" : wording.button,
+            destructive: removable.isEmpty ? nil : { confirmRemoval = true }
         )
         .removalDialog(
             wording, isPresented: $confirmRemoval,

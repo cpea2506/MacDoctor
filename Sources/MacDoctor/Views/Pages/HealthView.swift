@@ -39,13 +39,11 @@ struct HealthView: View {
             statusBar
         }
         .navigationTitle("Health")
-        .focusedSceneValue(
-            \.pageActions,
-            PageActions(
-                scanTitle: "Refresh Now", scan: { Task { await store.refreshHealth() } },
-                showInFinder: selectedProcess.flatMap(executablePath).map { path in
-                    { revealInFinder(path) }
-                })
+        .pageActions(
+            scanTitle: "Refresh Now", scan: { Task { await store.refreshHealth() } },
+            showInFinder: selectedProcess.flatMap(executablePath).map { path in
+                { revealInFinder(path) }
+            }
         )
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -196,9 +194,9 @@ struct HealthView: View {
                     Image(systemName: "flame").opacity(sample.cpu >= 40 ? 1 : 0)
                         .accessibilityHidden(sample.cpu < 40)
                 }
-                    .monospacedDigit()
-                    .foregroundStyle(cpuColor(sample.cpu))
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                .monospacedDigit()
+                .foregroundStyle(cpuColor(sample.cpu))
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .width(72)
             TableColumn("Memory") { sample in
