@@ -13,6 +13,7 @@ private enum TopMetric: String, CaseIterable, Identifiable {
 struct HealthView: View {
     let store: HealthStore
     @State private var sort: TopMetric = .cpu
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selection: ProcessSample.ID?
 
     private var selectedProcess: ProcessSample? {
@@ -159,7 +160,7 @@ struct HealthView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .contentTransition(.numericText())
-                    .animation(.snappy, value: value)
+                    .animation(reduceMotion ? nil : .snappy, value: value)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

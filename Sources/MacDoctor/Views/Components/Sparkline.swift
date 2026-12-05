@@ -4,6 +4,7 @@ import SwiftUI
 struct Sparkline: View {
     let values: [Double]
     let tint: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { proxy in
@@ -48,7 +49,7 @@ struct Sparkline: View {
                 }
                 .stroke(tint, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
             }
-            .animation(.easeOut(duration: 0.25), value: values)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: values)
         }
     }
 }
