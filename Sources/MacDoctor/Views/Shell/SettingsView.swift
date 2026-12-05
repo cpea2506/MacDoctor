@@ -10,6 +10,7 @@ struct SettingsView: View {
     @AppStorage("showInMenuBar") private var showInMenuBar = true
     @AppStorage("nudges") private var nudges = false
     @AppStorage("logSlowMoments") private var logSlowMoments = true
+    @AppStorage("keepHistory") private var keepHistory = true
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
@@ -49,6 +50,11 @@ struct SettingsView: View {
                             launchAtLogin = SMAppService.mainApp.status == .enabled
                         }
                     }
+            }
+            Section("History") {
+                Toggle("Keep a history of what MacDoctor removes", isOn: $keepHistory)
+                Button("Clear History") { HistoryStore.shared.clear() }
+                    .disabled(HistoryStore.shared.log.entries.isEmpty)
             }
             Section("Monitoring") {
                 Picker("Refresh every", selection: $store.refreshInterval) {

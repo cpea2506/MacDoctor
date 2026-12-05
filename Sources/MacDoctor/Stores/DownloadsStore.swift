@@ -93,7 +93,8 @@ final class DownloadsStore {
             return
         }
 
-        let error = await Trash.recycle(chosen.map(\.path))
+        let error = await Trash.recycle(
+            chosen.map(\.path), page: "Downloads", bytes: chosen.reduce(0) { $0 + $1.bytes })
         let wording = RemovalWording(
             .trash,
             subject: RemovalWording.subject(

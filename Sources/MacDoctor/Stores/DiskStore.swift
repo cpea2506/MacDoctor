@@ -103,7 +103,7 @@ final class DiskStore {
         let name = (item.path as NSString).lastPathComponent
         let wording = RemovalWording(.trash, subject: RemovalWording.subject(name: name, count: 1))
 
-        if let error = await Trash.recycle([item.path]) {
+        if let error = await Trash.recycle([item.path], page: "Disk", bytes: item.bytes) {
             message = wording.failure(error)
 
             return false
