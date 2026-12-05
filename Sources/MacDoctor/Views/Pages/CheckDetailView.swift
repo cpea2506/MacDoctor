@@ -8,6 +8,8 @@ struct CheckDetailView: View {
     let check: DoctorCheck
 
     private var result: CheckResult? { store.results.first { $0.id == check.id } }
+    @State private var confirmThinning = false
+
     private var isRunning: Bool { store.running.contains(check.id) || store.isChecking }
 
     var body: some View {
@@ -95,6 +97,22 @@ struct CheckDetailView: View {
                 }
                 .padding(12)
                 .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+            }
+
+            if check.id == "snapshots" {
+                let wording = RemovalWording(.delete, subject: "old local snapshots")
+
+                Button(wording.button) { confirmThinning = true }
+                    .removalStyle(.delete)
+                    .removalDialog(
+                        wording, isPresented: $confirmThinning,
+                        details:
+                            "Time Machine backups are not touched. macOS asks for your password.",
+                        action: { Task { await store.thinSnapshots() } })
+
+                if let message = store.thinMessage {
+                    Text(message).font(.callout).foregroundStyle(.secondary)
+                }
             }
         }
     }

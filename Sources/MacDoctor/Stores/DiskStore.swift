@@ -145,6 +145,15 @@ final class DiskStore {
             totalBytes: Int64(total), freeBytes: free, purgeableBytes: max(0, free - raw))
     }
 
+    /// Counts only space that is free right now, so purgeable space that thinning turns into free
+    /// space shows up as a change.
+    static func rawAvailableBytes() -> Int64 {
+        let home = URL(fileURLWithPath: NSHomeDirectory())
+        let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityKey])
+
+        return Int64(values?.volumeAvailableCapacity ?? 0)
+    }
+
     static func availableBytes() -> Int64 {
         let home = URL(fileURLWithPath: NSHomeDirectory())
         let values = try? home.resourceValues(forKeys: [
