@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs><clipPath id="left"><rect x="0" y="0" width="275" height="1024"/></clipPath></defs>
+  <g transform="rotate(-45 275 745)">
+    <rect x="145" y="687" width="260" height="116" rx="58" fill="#FFFFFF" fill-opacity="0.55"/>
+    <rect x="145" y="687" width="260" height="116" rx="58" fill="#FFFFFF" clip-path="url(#left)"/>
+  </g>
+</svg>
