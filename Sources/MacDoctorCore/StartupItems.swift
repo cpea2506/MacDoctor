@@ -84,6 +84,10 @@ public struct StartupItem: Identifiable, Sendable {
         return "tell application \"System Events\" to delete login item \"\(escaped)\""
     }
 
+    private static let systemFolders = [
+        "/bin/", "/sbin/", "/usr/bin/", "/usr/sbin/", "/usr/libexec/", "/System/",
+    ]
+
     /// Reads the entries of `sfltool dumpbtm`, which has no documented format, so any block that
     /// lacks a name is skipped. Apple's own items and disabled ones are left out.
     public static func backgroundItems(fromDumpBTM text: String) -> [StartupItem] {
@@ -108,11 +112,21 @@ public struct StartupItem: Identifiable, Sendable {
         var seen: Set<String> = []
 
         return blocks.compactMap { block in
+            // The identifier of a legacy item starts with a number, as in `16.com.apple.x`.
+            let identifier = (block["Identifier"] ?? "").drop(while: { $0.isNumber || $0 == "." })
+            let url = block["URL"] ?? ""
+            let executable = block["Executable Path"] ?? ""
+            let isApple =
+                identifier.hasPrefix("com.apple.")
+                || (url as NSString).lastPathComponent.hasPrefix("com.apple.")
+                || (block["Developer Name"] ?? "").hasPrefix("Apple")
+                || systemFolders.contains { executable.hasPrefix($0) }
+
+            // A disallowed item is registered but waits for the user, so nothing is running.
             guard let name = block["Name"], !name.isEmpty, name != "(null)",
-                block["Disposition"]?.contains("enabled") == true,
-                !(block["Identifier"] ?? "").hasPrefix("com.apple."),
-                !(block["Developer Name"] ?? "").hasPrefix("Apple"),
-                seen.insert(name + (block["Executable Path"] ?? "")).inserted
+                let disposition = block["Disposition"], disposition.contains("enabled"),
+                !disposition.contains("disallowed"), !isApple,
+                seen.insert(name + executable).inserted
             else {
                 return nil
             }

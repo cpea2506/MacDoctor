@@ -114,6 +114,39 @@ struct BackgroundItemsTests {
         #expect(items.first?.isRemovable == false)
     }
 
+    @Test func skipsAppleLegacyDaemonsInRealOutput() {
+        let real = """
+            Records for UID -2 : FFFFEEEE-DDDD-CCCC-BBBB-AAAAFFFFFFFE
+             Items:
+             #1:
+                             Name: (null)
+                   Developer Name: (null)
+                             Type: developer (0x20)
+                      Disposition: [disabled, allowed, not notified] (0x2)
+                       Identifier: Unknown Developer
+                Embedded Item Identifiers:
+                #1: 16.com.apple.accountsd.helper
+             #2:
+                             Name: bash
+                   Developer Name: (null)
+                             Type: legacy daemon (0x10010)
+                      Disposition: [enabled, disallowed, notified] (0x9)
+                       Identifier: 16.com.apple.accountsd.helper
+                              URL: /Library/LaunchDaemons/com.apple.accountsd.helper.plist
+                  Executable Path: /bin/bash
+             #3:
+                             Name: example-helper
+                   Developer Name: Example Corp
+                             Type: legacy daemon (0x10010)
+                      Disposition: [enabled, allowed, notified] (0xb)
+                       Identifier: 16.org.example.helper
+                              URL: /Library/LaunchDaemons/org.example.helper.plist
+                  Executable Path: /Library/PrivilegedHelperTools/org.example.helper
+            """
+        let items = StartupItem.backgroundItems(fromDumpBTM: real)
+        #expect(items.map(\.label) == ["example-helper"])
+    }
+
     @Test func ignoresTextThatIsNotADump() {
         #expect(StartupItem.backgroundItems(fromDumpBTM: "").isEmpty)
         #expect(StartupItem.backgroundItems(fromDumpBTM: "sfltool: must be run as root").isEmpty)
