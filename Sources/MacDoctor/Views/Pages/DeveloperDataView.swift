@@ -18,8 +18,10 @@ struct DeveloperDataView: View {
     }
 
     private var shown: [DeveloperItem] {
-        store.rows.filter { kind == nil || $0.kind == kind }
-            .matching(query) { [$0.path, $0.detail ?? ""] }
+        store.rows.filter {
+            kind == nil || $0.kind == kind || (kind == .buildFolders && $0.kind == .packageCaches)
+        }
+        .matching(query) { [$0.path, $0.detail ?? ""] }
     }
 
     /// The selection that can go to the Trash. Backups in the selection are ignored.
@@ -172,7 +174,7 @@ extension DeveloperDataKind {
     fileprivate var shortName: String {
         switch self {
         case .deviceSupport: "Devices"
-        case .buildFolders: "Builds"
+        case .buildFolders: "Caches"
         case .backups: "Backups"
         default: rawValue
         }

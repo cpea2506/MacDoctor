@@ -17,8 +17,15 @@ final class DeveloperStore {
     private struct DeveloperGather: Sendable {
         var xcode: [(url: URL, kind: DeveloperDataKind, modified: Date?)] = []
         var builds: [BuildFolder] = []
+        var packageCaches: [(url: URL, tool: String)] = []
         var backups: [(url: URL, name: String, date: Date?)] = []
     }
+
+    /// Folders under the home folder where projects usually live.
+    nonisolated private static let projectFolders = [
+        "Projects", "Code", "dev", "src", "Sites", "GitHub", "Workspace", "Repos", "Development",
+        "www",
+    ]
 
     func scan() async {
         isScanning = true
@@ -34,12 +41,23 @@ final class DeveloperStore {
                     modified: entry.modified,
                     detail: entry.url.deletingLastPathComponent().lastPathComponent))
         }
-        for folder in gathered.builds {
+        // A project a running process works in, such as a dev server, is in use: leave it alone.
+        let lsof = await CommandRunner.run(
+            "/usr/sbin/lsof", ["-a", "-d", "cwd", "-Fn"], timeout: 20)
+        let busy = ProjectArtifacts.workingDirectories(fromLsof: lsof)
+        for folder in gathered.builds
+        where !ProjectArtifacts.isInUse(folder, workingDirectories: busy) {
             items.append(
                 DeveloperItem(
                     path: folder.url.path, kind: .buildFolders,
                     bytes: await FileSize.of(folder.url), modified: folder.lastActivity,
                     detail: "\(folder.label) in \(folder.project.lastPathComponent)"))
+        }
+        for cache in gathered.packageCaches {
+            items.append(
+                DeveloperItem(
+                    path: cache.url.path, kind: .packageCaches,
+                    bytes: await FileSize.of(cache.url), modified: nil, detail: cache.tool))
         }
         for backup in gathered.backups {
             items.append(
@@ -75,9 +93,10 @@ final class DeveloperStore {
             gathered.xcode.append((url, kind, modified))
         }
 
-        for name in ["Projects", "Code", "dev", "src", "Sites"] {
+        for name in Self.projectFolders {
             gathered.builds += ProjectArtifacts.find(in: home.appendingPathComponent(name))
         }
+        gathered.packageCaches = DeveloperData.packageCacheFolders(home: home)
 
         let backups = home.appendingPathComponent("Library/Application Support/MobileSync/Backup")
         let backupFolders =

@@ -65,4 +65,17 @@ struct DeveloperDataTests {
         #expect(!item(.simulators).movesToTrash)
         #expect(!item(.backups).movesToTrash)
     }
+
+    @Test func findsOnlyThePackageCachesThatExist() throws {
+        let home = FileManager.default.temporaryDirectory
+            .appendingPathComponent("caches-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        for path in [".npm/_cacache", "Library/Caches/pip", ".cargo/registry/src"] {
+            try FileManager.default.createDirectory(
+                at: home.appendingPathComponent(path), withIntermediateDirectories: true)
+        }
+        let found = DeveloperData.packageCacheFolders(home: home)
+        // ".cargo/registry/src" holds unpacked sources, not the download cache.
+        #expect(Set(found.map(\.tool)) == ["npm", "pip"])
+    }
 }

@@ -4,6 +4,7 @@ public enum DeveloperDataKind: String, CaseIterable, Sendable {
     case deviceSupport = "Device support"
     case archives = "Archives"
     case buildFolders = "Build folders"
+    case packageCaches = "Package cache"
     case simulators = "Simulators"
     case backups = "iPhone backups"
 }
@@ -33,10 +34,37 @@ public struct DeveloperItem: Identifiable, Sendable {
     /// are removed through simctl, not the Trash, so they have their own button.
     public var movesToTrash: Bool {
         kind == .deviceSupport || kind == .archives || kind == .buildFolders
+            || kind == .packageCaches
     }
 }
 
 public enum DeveloperData {
+    /// Downloads kept by package managers, relative to the home folder. Each tool fetches what it
+    /// needs again, so these only cost disk space. Folders that hold installed packages or
+    /// settings are not listed.
+    private static let packageCaches: [(path: String, tool: String)] = [
+        (".npm/_cacache", "npm"),
+        ("Library/Caches/Homebrew", "Homebrew downloads"),
+        ("Library/Caches/pip", "pip"),
+        ("Library/Caches/CocoaPods", "CocoaPods"),
+        ("Library/Caches/org.swift.swiftpm", "SwiftPM"),
+        ("Library/Caches/go-build", "Go build"),
+        (".cargo/registry/cache", "Cargo"),
+        (".gradle/caches", "Gradle"),
+        (".cache/uv", "uv"),
+    ]
+
+    /// The package manager caches that exist under `home`. The root is a parameter so tests can
+    /// use a temporary folder.
+    public static func packageCacheFolders(home: URL, fileManager: FileManager = .default)
+        -> [(url: URL, tool: String)]
+    {
+        packageCaches.compactMap { entry in
+            let url = home.appendingPathComponent(entry.path)
+            return fileManager.fileExists(atPath: url.path) ? (url, entry.tool) : nil
+        }
+    }
+
     /// Folders inside ~/Library/Developer/Xcode whose children are one item each.
     public static let xcodeFolders: [(folder: String, kind: DeveloperDataKind)] = [
         ("iOS DeviceSupport", .deviceSupport),
