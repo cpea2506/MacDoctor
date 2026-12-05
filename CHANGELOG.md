@@ -6,6 +6,15 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- An app icon.
+
+### Changed
+
+- Opening a folder on the Disk page lists it at once and then measures the subfolders several at
+  a time, filling in each size as it finishes. Nothing is cached, so sizes are never out of date.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added
