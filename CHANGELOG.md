@@ -48,6 +48,7 @@ All notable changes are listed here. The format follows
 ### Changed
 
 - The sidebar groups pages under Space, Speed and Stale Data.
+- MacDoctor opens on the Overview instead of Health.
 - Appearance in Settings is chosen from small pictures of the Light, Dark and System looks.
 - The Disk page opens on Hotspots by default and selects several files or folders at once.
 - Opening a folder on the Disk page lists it at once and then measures the subfolders several at
