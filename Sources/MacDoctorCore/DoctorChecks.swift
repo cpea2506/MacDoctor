@@ -110,14 +110,6 @@ public enum DoctorChecks {
             remedyCommand: "brew update && brew cleanup",
             tool: "brew", args: ["doctor"], parse: brewDoctor, isSlow: true),
         DoctorCheck(
-            id: "brew-outdated", title: "Homebrew Updates", icon: "arrow.triangle.2.circlepath",
-            section: "Software",
-            about: "Formulae and casks with a newer version. Update with brew upgrade.",
-            remedy:
-                "Upgrade everything Homebrew installed. Check the list first if you pin versions.",
-            remedyCommand: "brew upgrade",
-            tool: "brew", args: ["outdated", "--quiet"], parse: outdated, isSlow: true),
-        DoctorCheck(
             id: "clt", title: "Command Line Tools", icon: "hammer", section: "Software",
             about:
                 "Compilers and developer tools that Homebrew and many build scripts need. Install with xcode-select --install.",
@@ -221,24 +213,6 @@ public enum DoctorChecks {
         return (
             .warn, count == 0 ? "Reported problems" : counted(count, "warning")
         )
-    }
-
-    /// Serves both `brew outdated --quiet` and `mas outdated`, which print one outdated item per
-    /// line.
-    public static func outdated(_ text: String) -> (CheckStatus, String) {
-        let lines = text.split(separator: "\n").map(String.init).filter {
-            // Homebrew prints progress such as "==> Auto-updating" and "✔ Fetched" with the names.
-            !$0.hasPrefix("Warning") && !$0.hasPrefix("==>") && !$0.hasPrefix("✔") && !$0.isEmpty
-        }
-
-        if lines.isEmpty {
-            return (.ok, "Everything is up to date")
-        }
-
-        let names = lines.prefix(4).map { $0.split(separator: " ").first.map(String.init) ?? $0 }
-        let more = lines.count > 4 ? " …" : ""
-
-        return (.warn, "\(lines.count) outdated: \(names.joined(separator: ", "))\(more)")
     }
 
     public static func commandLineTools(_ text: String) -> (CheckStatus, String) {
