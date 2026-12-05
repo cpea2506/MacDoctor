@@ -80,8 +80,7 @@ final class LeftoversStore {
             return
         }
 
-        let error = await Trash.recycle(
-            chosen.map(\.path), page: "Leftovers", bytes: chosen.reduce(0) { $0 + $1.bytes })
+        let error = await Trash.recycle(chosen.map(\.path))
         let wording = RemovalWording(
             .trash,
             subject: RemovalWording.subject(

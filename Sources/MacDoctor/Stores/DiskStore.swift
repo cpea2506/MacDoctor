@@ -108,7 +108,7 @@ final class DiskStore {
                 name: (chosen[0].path as NSString).lastPathComponent, count: chosen.count,
                 size: chosen.count > 1 ? formatBytes(bytes) : nil))
 
-        if let error = await Trash.recycle(chosen.map(\.path), page: "Disk", bytes: bytes) {
+        if let error = await Trash.recycle(chosen.map(\.path)) {
             message = wording.failure(error)
 
             return false

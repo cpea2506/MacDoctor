@@ -91,8 +91,7 @@ final class AppsStore {
                 "/bin/launchctl", ["bootout", "gui/\(getuid())", agent.path], timeout: 10)
         }
 
-        let error = await Trash.recycle(
-            chosen.map(\.path), page: "Apps", bytes: chosen.reduce(0) { $0 + $1.bytes })
+        let error = await Trash.recycle(chosen.map(\.path))
         let wording = RemovalWording(
             .trash, subject: RemovalWording.subject(name: app.name, count: 1))
 

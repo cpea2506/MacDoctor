@@ -6,6 +6,10 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+- The History page and its Put Back button. The Trash already holds what can be put back.
+
 ## [0.3.0] - 2026-12-05
 
 ### Added

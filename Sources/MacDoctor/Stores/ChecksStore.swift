@@ -36,9 +36,6 @@ final class ChecksStore {
         case .success:
             let freed = max(0, DiskStore.rawAvailableBytes() - before)
             thinMessage = "Deleted old local snapshots. Free space grew by \(formatBytes(freed))."
-            HistoryStore.shared.record(
-                page: "Local Snapshots", kind: .delete, count: 1, bytes: freed,
-                names: ["Local snapshots"])
 
             if let check = DoctorChecks.all.first(where: { $0.id == "snapshots" }) {
                 await run(check)

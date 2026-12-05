@@ -13,7 +13,6 @@ enum MainScreen: String, CaseIterable, Identifiable {
     case networkServices = "Network Services"
     case systemLeftovers = "System Leftovers"
     case overview = "Overview"
-    case history = "History"
 
     var id: String {
         rawValue
@@ -45,8 +44,6 @@ enum MainScreen: String, CaseIterable, Identifiable {
             return "gearshape.2"
         case .overview:
             return "stethoscope"
-        case .history:
-            return "clock.arrow.circlepath"
         }
     }
 }

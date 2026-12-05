@@ -10,7 +10,6 @@ struct SidebarView: View {
         List(selection: $selection) {
             Section {
                 sidebarRow(.overview)
-                sidebarRow(.history)
             }
             ForEach(SidebarGroup.allCases, id: \.self) { group in
                 Section(group.title) {

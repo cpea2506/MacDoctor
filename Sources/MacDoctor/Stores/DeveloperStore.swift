@@ -170,8 +170,6 @@ final class DeveloperStore {
 
         let freed = max(0, before - dockerBuildCache - dockerDanglingImages)
         message = "Deleted \(kind.subject). Docker now holds up to \(formatBytes(freed)) less."
-        HistoryStore.shared.record(
-            page: "Developer Data", kind: .delete, count: 1, bytes: freed, names: [kind.subject])
     }
 
     func hideIgnored() {
@@ -221,8 +219,7 @@ final class DeveloperStore {
             return
         }
 
-        let error = await Trash.recycle(
-            chosen.map(\.path), page: "Developer Data", bytes: chosen.reduce(0) { $0 + $1.bytes })
+        let error = await Trash.recycle(chosen.map(\.path))
         let wording = RemovalWording(
             .trash,
             subject: RemovalWording.subject(
@@ -248,9 +245,6 @@ final class DeveloperStore {
 
         let freed = max(0, DiskStore.rawAvailableBytes() - before)
         message = "Deleted the \(runtime.name) simulator. Free space grew by \(formatBytes(freed))."
-        HistoryStore.shared.record(
-            page: "Developer Data", kind: .delete, count: 1, bytes: freed,
-            names: ["\(runtime.name) simulator"])
     }
 
     func deleteUnavailableSimulators() async {
