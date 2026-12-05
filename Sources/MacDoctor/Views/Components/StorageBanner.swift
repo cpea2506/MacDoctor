@@ -70,6 +70,12 @@ struct StorageBanner: View {
                 )
                 .font(.callout)
                 .foregroundStyle(.secondary)
+
+                if storage.purgeableBytes > 0 {
+                    Text("\(formatBytes(storage.purgeableBytes)) of it macOS frees when needed")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             Spacer(minLength: 16)

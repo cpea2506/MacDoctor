@@ -17,6 +17,7 @@ All notable changes are listed here. The format follows
   leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
   causes, with a link to the page that helps.
 - The sidebar groups pages under Space, Speed and Stale Data.
+- The storage card on the Disk page says how much of the free space macOS frees by itself.
 
 ### Fixed
 

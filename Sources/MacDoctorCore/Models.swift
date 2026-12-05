@@ -135,10 +135,13 @@ public enum Verdict: Sendable {
 public struct StorageInfo: Sendable, Equatable {
     public let totalBytes: Int64
     public let freeBytes: Int64
+    /// Space macOS gives back by itself when needed, already counted in `freeBytes`.
+    public let purgeableBytes: Int64
 
-    public init(totalBytes: Int64, freeBytes: Int64) {
+    public init(totalBytes: Int64, freeBytes: Int64, purgeableBytes: Int64 = 0) {
         self.totalBytes = totalBytes
         self.freeBytes = freeBytes
+        self.purgeableBytes = purgeableBytes
     }
 
     public var usedBytes: Int64 { max(0, totalBytes - freeBytes) }

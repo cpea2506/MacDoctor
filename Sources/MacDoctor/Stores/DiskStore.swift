@@ -130,7 +130,8 @@ final class DiskStore {
     static func readStorage() -> StorageInfo? {
         let home = URL(fileURLWithPath: NSHomeDirectory())
         let values = try? home.resourceValues(forKeys: [
-            .volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey,
+            .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey,
+            .volumeTotalCapacityKey,
         ])
         guard let free = values?.volumeAvailableCapacityForImportantUsage,
             let total = values?.volumeTotalCapacity, total > 0
@@ -138,7 +139,10 @@ final class DiskStore {
             return nil
         }
 
-        return StorageInfo(totalBytes: Int64(total), freeBytes: free)
+        let raw = Int64(values?.volumeAvailableCapacity ?? 0)
+
+        return StorageInfo(
+            totalBytes: Int64(total), freeBytes: free, purgeableBytes: max(0, free - raw))
     }
 
     static func availableBytes() -> Int64 {
