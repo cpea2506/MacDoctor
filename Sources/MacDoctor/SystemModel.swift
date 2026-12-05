@@ -11,7 +11,6 @@ final class SystemModel {
     let developer = DeveloperStore()
     let downloads = DownloadsStore()
     let network = NetworkStore()
-    let wifi = WiFiStore()
     let privacy = PrivacyStore()
     let health = HealthStore()
 }
