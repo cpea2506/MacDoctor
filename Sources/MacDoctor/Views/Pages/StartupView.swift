@@ -83,7 +83,9 @@ struct StartupView: View {
 
     private var hint: String {
         guard let selected else {
-            return "Select an item to remove it."
+            return store.hasReadBackgroundItems
+                ? "Select an item to remove it."
+                : "Select an item to remove it. Read Background Items lists what macOS keeps and asks for your password once."
         }
 
         if !selected.isRemovable {
@@ -181,7 +183,11 @@ struct StartupView: View {
                 .fixedSize()
             }
             ToolbarItem {
-                Button("Read Background Items", systemImage: "list.bullet.rectangle") {
+                Button(
+                    store.hasReadBackgroundItems
+                        ? "Refresh Background Items" : "Read Background Items",
+                    systemImage: "list.bullet.rectangle"
+                ) {
                     Task { await store.readBackgroundItems() }
                 }
                 .help("List the background items macOS keeps. Asks for your password.")

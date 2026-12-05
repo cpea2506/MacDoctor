@@ -11,8 +11,28 @@ final class StartupStore {
     /// The memory and CPU of each running item, so heavy ones stand out.
     var usage: [StartupItem.ID: ProcessSample] = [:]
     var message: String?
-    /// Items macOS lists for apps and helpers, read on request because it needs the password.
-    private var backgroundItems: [StartupItem] = []
+    /// Items macOS lists for apps and helpers. Reading them needs the password, so the last list
+    /// is kept on this Mac and shown until the user reads it again.
+    private var backgroundItems = StartupStore.savedBackgroundItems()
+    private(set) var hasReadBackgroundItems = UserDefaults.standard.bool(
+        forKey: StartupStore.readKey)
+
+    private static let itemsKey = "backgroundItems"
+    private static let readKey = "backgroundItemsRead"
+
+    private static func savedBackgroundItems() -> [StartupItem] {
+        let saved = UserDefaults.standard.array(forKey: itemsKey) as? [[String: String]] ?? []
+
+        return saved.compactMap { entry in
+            guard let name = entry["name"], let program = entry["program"] else {
+                return nil
+            }
+
+            return StartupItem(
+                label: name, scope: "Background Item", path: "background-item:\(name):\(program)",
+                program: program, status: .active)
+        }
+    }
 
     func scan() async {
         let agents = await Task.detached { StartupItem.scan() }.value
@@ -47,6 +67,11 @@ final class StartupStore {
         case .success:
             let text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
             backgroundItems = StartupItem.backgroundItems(fromDumpBTM: text)
+            hasReadBackgroundItems = true
+            UserDefaults.standard.set(true, forKey: Self.readKey)
+            UserDefaults.standard.set(
+                backgroundItems.map { ["name": $0.label, "program": $0.program] },
+                forKey: Self.itemsKey)
             message =
                 backgroundItems.isEmpty
                 ? "macOS listed no background items from other developers."

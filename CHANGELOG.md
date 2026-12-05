@@ -23,6 +23,8 @@ All notable changes are listed here. The format follows
 
 - Hotspots on the Disk page include dot-folders directly under your home folder, such as
   `~/.cache`, which were left out because only their subfolders were counted.
+- Background items stay on the Startup page after you read them, so the list shows on every
+  visit and the button changes to Refresh Background Items.
 - An empty page shows its message on a plain background instead of over empty table rows.
 
 ### Removed
