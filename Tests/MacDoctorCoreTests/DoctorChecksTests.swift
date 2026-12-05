@@ -63,9 +63,8 @@ struct DoctorChecksTests {
     }
 
     @Test func downloadHistoryWarnsOnlyWhenLarge() {
-        #expect(
-            DoctorChecks.downloadHistory("512\t/x/QuarantineEventsV2").1.hasPrefix("under 1 MB"))
-        #expect(DoctorChecks.downloadHistory("20480\t/x/Q") == (.ok, "20 MB of download history"))
+        #expect(DoctorChecks.downloadHistory("512\t/x/QuarantineEventsV2").0 == .ok)
+        #expect(DoctorChecks.downloadHistory("20480\t/x/Q") == (.ok, "21 MB of download history"))
         #expect(DoctorChecks.downloadHistory("102400\t/x/Q").0 == .warn)
         #expect(DoctorChecks.downloadHistory("du: /x/Q: No such file or directory").0 == .skipped)
     }

@@ -187,7 +187,7 @@ struct HealthView: View {
                 }
             }
             TableColumn("% CPU") { sample in
-                Text(String(format: "%.1f", sample.cpu))
+                Text(sample.cpu, format: .number.precision(.fractionLength(1)))
                     .monospacedDigit()
                     .foregroundStyle(cpuColor(sample.cpu))
                     .frame(maxWidth: .infinity, alignment: .trailing)

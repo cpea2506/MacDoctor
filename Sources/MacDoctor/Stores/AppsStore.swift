@@ -93,7 +93,7 @@ final class AppsStore {
                 let extra = chosen.count - 1
                 message =
                     extra > 0
-                    ? "\(wording.done) \(extra) related \(extra == 1 ? "item" : "items") went with it."
+                    ? "\(wording.done) \(counted(extra, "related item")) went with it."
                     : wording.done
             }
         }

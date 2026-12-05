@@ -197,6 +197,11 @@ public struct CleanTarget: Identifiable, Sendable {
     }
 }
 
+/// "1 item" or "3 items": Foundation agrees the noun with the count.
+public func counted(_ count: Int, _ noun: String) -> String {
+    String(AttributedString(localized: "^[\(count) \(noun)](inflect: true)").characters)
+}
+
 public func formatBytes(_ bytes: Int64) -> String {
     ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
 }

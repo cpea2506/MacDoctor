@@ -192,11 +192,8 @@ public enum DoctorChecks {
         else {
             return (.skipped, "No history found")
         }
-        let megabytes = Double(kilobytes) / 1024
-        let size = megabytes < 1 ? "under 1 MB" : String(format: "%.0f MB", megabytes)
-        return megabytes > 50
-            ? (.warn, "\(size) of download history")
-            : (.ok, "\(size) of download history")
+        let summary = "\(formatBytes(Int64(kilobytes) * 1024)) of download history"
+        return kilobytes > 50 * 1024 ? (.warn, summary) : (.ok, summary)
     }
 
     public static func sip(_ text: String) -> (CheckStatus, String) {
@@ -209,7 +206,7 @@ public enum DoctorChecks {
         }
         let count = text.split(separator: "\n").filter { $0.hasPrefix("Warning:") }.count
         return (
-            .warn, count == 0 ? "Reported problems" : "\(count) warning\(count == 1 ? "" : "s")"
+            .warn, count == 0 ? "Reported problems" : counted(count, "warning")
         )
     }
 
@@ -303,7 +300,7 @@ public enum DoctorChecks {
         }
         let days = Int(now.timeIntervalSince1970 - sec) / 86_400
         let summary =
-            days == 0 ? "Restarted today" : "\(days) day\(days == 1 ? "" : "s") since last restart"
+            days == 0 ? "Restarted today" : "\(counted(days, "day")) since last restart"
         return (days > 14 ? .warn : .ok, summary)
     }
 

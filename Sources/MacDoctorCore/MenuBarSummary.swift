@@ -9,7 +9,7 @@ public enum MenuBarSummary {
         }
         if brokenStartupItems > 0 {
             lines.append(
-                "\(brokenStartupItems) startup item\(brokenStartupItems == 1 ? "" : "s") point to missing programs"
+                "\(counted(brokenStartupItems, "startup item")) \(brokenStartupItems == 1 ? "points" : "point") to missing programs"
             )
         }
         if health.restartSuggested, let uptime = health.uptimeSummary {
