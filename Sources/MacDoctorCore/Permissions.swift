@@ -9,6 +9,9 @@ public struct PermissionEntry: Identifiable, Sendable, Equatable {
     public let clientType: Int
     public let authValue: Int
     public let lastModified: Date
+    /// True when the entry is in the system-wide database, which only root can change. Services
+    /// such as Accessibility, Screen Recording and Full Disk Access live there.
+    public var isSystemWide = false
 
     public init(
         service: String, client: String, clientType: Int, authValue: Int, lastModified: Date
@@ -213,6 +216,23 @@ public enum StubBundle {
         <key>LSUIElement</key><true/>
         </dict></plist>
         """
+    }
+
+    /// One shell command that resets the permission of each app with `tccutil`, for entries that
+    /// only root can change. Each app has a stand-in bundle at `stub`, which is registered for the
+    /// moment `tccutil` needs it and unregistered afterwards. Returns nil if nothing is safe to run.
+    public static func adminResetCommand(
+        resets: [(service: String, bundleID: String, stub: String)], lsregister: String
+    ) -> String? {
+        let steps = resets.filter { isSafeBundleID($0.bundleID) }.map { reset -> String in
+            let name = AdminScript.quote(tccutilService(for: reset.service))
+            let id = AdminScript.quote(reset.bundleID)
+            let stub = AdminScript.quote(reset.stub)
+            let register = AdminScript.quote(lsregister)
+            return "\(register) -f \(stub); /usr/bin/tccutil reset \(name) \(id); "
+                + "\(register) -u \(stub)"
+        }
+        return steps.isEmpty ? nil : steps.joined(separator: "; ")
     }
 
     /// The name `tccutil` takes: the TCC service without its `kTCCService` prefix.

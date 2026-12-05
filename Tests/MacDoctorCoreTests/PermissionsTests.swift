@@ -105,3 +105,39 @@ struct PermissionsTests {
             entry("/usr/libexec/sshd-keygen-wrapper", type: 1).displayName == "sshd-keygen-wrapper")
     }
 }
+
+struct PermissionAdminCommandTests {
+    private let lsregister = "/System/LS/lsregister"
+
+    @Test func buildsOneQuotedStepPerApp() {
+        let command = StubBundle.adminResetCommand(
+            resets: [
+                (
+                    "kTCCServiceAccessibility", "com.example.Old",
+                    "/Users/me/stubs/com.example.Old.app"
+                ),
+                (
+                    "kTCCServiceAccessibility", "com.example.Gone",
+                    "/Users/me/stubs/com.example.Gone.app"
+                ),
+            ], lsregister: lsregister)
+        #expect(
+            command?.contains("/usr/bin/tccutil reset 'Accessibility' 'com.example.Old'") == true)
+        #expect(
+            command?.contains("/usr/bin/tccutil reset 'Accessibility' 'com.example.Gone'") == true)
+        #expect(
+            command?.contains("'/System/LS/lsregister' -f '/Users/me/stubs/com.example.Old.app'")
+                == true)
+        #expect(
+            command?.contains("'/System/LS/lsregister' -u '/Users/me/stubs/com.example.Old.app'")
+                == true)
+    }
+
+    @Test func skipsUnsafeIdentifiersAndReturnsNothingWhenNoneAreLeft() {
+        #expect(
+            StubBundle.adminResetCommand(
+                resets: [("kTCCServiceAccessibility", "x; rm -rf ~", "/tmp/x.app")],
+                lsregister: lsregister) == nil)
+        #expect(StubBundle.adminResetCommand(resets: [], lsregister: lsregister) == nil)
+    }
+}
