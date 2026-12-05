@@ -6,50 +6,51 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
 ### Added
 
+- **Overview answers two questions.** "Space you can get back" adds up caches, old downloads,
+  leftovers, developer data and the Trash as an upper bound, and "Why it feels slow" ranks the
+  likely causes with a link to the page that helps. Large & Old files are listed there too but
+  not counted, since they are your own files.
+- **Large & Old** lists files over 100 MB in your home folder that nothing has used, changed or
+  added for a year. It asks Spotlight, so no disk walk is needed, and skips the Library,
+  Downloads, hidden folders and the inside of packages. Nothing is selected for you, and
+  removal goes to the Trash.
+- **History** lists what MacDoctor moved to the Trash or deleted in the last 60 days. Put Back
+  restores Trash items while they are still there and their old place is free.
+- **Never Suggest** in the context menu of Clean, Downloads, Large & Old, Developer Data and
+  Leftovers hides an item, or a folder and everything in it, from every scan. Settings lists
+  what is hidden and brings it back.
+- **Trash** in the Overview, with its size and an Empty button that confirms first and asks
+  Finder to do it. Without Full Disk Access the row says so instead of showing zero.
+- **Local Snapshots** warns when one is two days old or more, since macOS removes them within
+  about a day. A button deletes them after your password and says how much space came back,
+  as measured afterwards. Time Machine backups are not touched.
+- The storage card on the Disk page says how much of the free space macOS frees by itself.
+- **Slow Moments** on the Health page lists when the Mac struggled in the last two weeks and
+  which processes were busiest.
+- **Startup** shows the memory each item uses right now. Read Background Items asks for your
+  password once and adds what macOS keeps for other developers' apps and helpers, read-only
+  because System Settings owns their switches.
+- **Developer Data** offers to delete unused simulator runtimes, and the Docker build cache and
+  dangling images when Docker is installed and already running. Each asks first and reports the
+  space that came back. Containers and volumes are never touched, and MacDoctor never starts
+  Docker.
 - **Update check.** MacDoctor asks GitHub once a day for the latest release and shows a banner
   when a newer one exists, with Download (opens the release page) and Later. Settings has a
   switch and a Check Now button, and the app menu has Check for Updates…. Turning the switch
   off stops the daily request.
 - An app icon.
-- **Overview answers two questions.** "Space you can get back" adds up caches, old downloads,
-  leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
-  causes, with a link to the page that helps.
+- Settings switches and Clear buttons for Slow Moments and History. Both stay on this Mac.
+
+### Changed
+
 - The sidebar groups pages under Space, Speed and Stale Data.
-- The Overview lists Large & Old files in its space card. They are your own files, so they are
-  not part of the "Up to" total.
-- **Simulator runtimes** in the Tools menu on Developer Data. Each unused runtime is listed with
-  its size, and the newest one of each platform and any used in the last 90 days are left out.
-  Deleting one confirms first and reports the space that came back, as measured afterwards.
-- **Docker** on the Developer Data page. When Docker is installed and already running, a Tools
-  menu offers to delete the build cache and dangling images, each with a confirmation, and
-  says how much Docker holds less afterwards. Containers and volumes are never touched, and
-  MacDoctor never starts Docker.
-- **Never Suggest** in the context menu of Clean, Downloads, Large & Old, Developer Data and
-  Leftovers hides an item, or a folder and everything in it, from every scan. Settings lists
-  what is hidden and brings it back.
-- **History** lists what MacDoctor moved to the Trash or deleted in the last 60 days. Put Back
-  restores Trash items while they are still there and their old place is free. It stays on this
-  Mac, and Settings has a switch and a Clear button.
-- **Background items** on the Startup page. Read Background Items asks for your password once
-  and adds what macOS keeps for other developers' apps and helpers. They are read-only, since
-  System Settings owns their switches.
-- **Large & Old** lists files over 100 MB in your home folder that nothing has used, changed or
-  added for a year. It asks Spotlight, so no disk walk is needed, and skips the Library,
-  Downloads, hidden folders and the inside of packages. Nothing is selected for you, and
-  removal goes to the Trash.
-- **Slow Moments** on the Health page lists when the Mac struggled in the last two weeks and
-  which processes were busiest. It stays on this Mac, and Settings has a switch and a Clear
-  button.
-- **Startup** shows the memory each item uses right now, or that it is not running. A heavy
-  item that starts at login can appear under "Why it feels slow" once Startup has been opened.
-- **Trash** in the Overview's space card, with its size and an Empty button that confirms first
-  and asks Finder to do it. Without Full Disk Access the row says so instead of showing zero.
-- **Local Snapshots** warns when one is two days old or more, since macOS removes them within
-  about a day. A button deletes them after your password and says how much space came back,
-  as measured afterwards. Time Machine backups are not touched.
-- The storage card on the Disk page says how much of the free space macOS frees by itself.
+- The Disk page opens on Hotspots by default and selects several files or folders at once.
+- Opening a folder on the Disk page lists it at once and then measures the subfolders several at
+  a time, filling in each size as it finishes. Nothing is cached, so sizes are never out of date.
 
 ### Fixed
 
@@ -57,13 +58,6 @@ All notable changes are listed here. The format follows
   such as `~/.ssh` and `~/.local`, directly under your home folder.
 - The top bar had a different height on pages without a filter or search, and jumped when a scan
   started or ended. Every page now has the same bar.
-
-### Changed
-
-- The Disk page selects several files or folders at once and moves them to the Trash together.
-- The Disk page opens on Hotspots by default.
-- Opening a folder on the Disk page lists it at once and then measures the subfolders several at
-  a time, filling in each size as it finishes. Nothing is cached, so sizes are never out of date.
 
 ## [0.2.0] - 2026-12-05
 
@@ -140,6 +134,7 @@ First release.
 - A Page menu with Show in Finder and one wording for every remove button, a Settings window
   (menu bar item, open at login, refresh interval, notifications), and VoiceOver labels.
 
-[Unreleased]: https://github.com/cpea2506/MacDoctor/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/cpea2506/MacDoctor/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/cpea2506/MacDoctor/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/cpea2506/MacDoctor/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/cpea2506/MacDoctor/releases/tag/v0.1.0
