@@ -19,6 +19,8 @@ All notable changes are listed here. The format follows
 - The sidebar groups pages under Space, Speed and Stale Data.
 - **Trash** in the Overview's space card, with its size and an Empty button that confirms first
   and asks Finder to do it. Without Full Disk Access the row says so instead of showing zero.
+- **Local Snapshots** warns when one is two days old or more, since macOS removes them within
+  about a day, and shows the command that thins them.
 - The storage card on the Disk page says how much of the free space macOS frees by itself.
 
 ### Fixed

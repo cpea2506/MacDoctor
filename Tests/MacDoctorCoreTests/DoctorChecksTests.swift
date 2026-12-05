@@ -19,14 +19,24 @@ struct DoctorChecksTests {
         #expect(DoctorChecks.uptime(from: "{ sec = 0, usec = 0 }", now: now).0 == .warn)
     }
 
-    @Test func snapshotsAreCountedNeverAlarming() {
+    @Test func snapshotsAreCounted() {
         let none = "Snapshots for disk /:\n"
         let two =
             "Snapshots for disk /:\ncom.apple.TimeMachine.2026-12-01-1.local\ncom.apple.TimeMachine.2026-12-02-1.local\n"
         #expect(DoctorChecks.snapshots(none) == (.ok, "None"))
-        #expect(DoctorChecks.snapshots(two).1.hasPrefix("2 held"))
-        #expect(DoctorChecks.snapshots(two).0 == .ok)
+        let now = Date(timeIntervalSince1970: 1_796_169_600)  // 2026-12-02 00:00 UTC
+        #expect(DoctorChecks.snapshots(two, now: now).1.hasPrefix("2 held"))
+        #expect(DoctorChecks.snapshots(two, now: now).0 == .ok)
         #expect(DoctorChecks.snapshots("").0 == .skipped)
+    }
+
+    @Test func snapshotsOlderThanADayAreWarned() {
+        let text =
+            "Snapshots for disk /:\ncom.apple.TimeMachine.2026-12-01-101010.local\ncom.apple.TimeMachine.2026-12-04-1.local\n"
+        let now = Date(timeIntervalSince1970: 1_796_083_200)  // 2026-12-01 00:00 UTC
+        #expect(DoctorChecks.snapshotDates(text).count == 2)
+        #expect(DoctorChecks.snapshots(text, now: now).0 == .ok)
+        #expect(DoctorChecks.snapshots(text, now: now.addingTimeInterval(4 * 86_400)).0 == .warn)
     }
 
     @Test func storageWarnsBelowTenPercentFree() {
