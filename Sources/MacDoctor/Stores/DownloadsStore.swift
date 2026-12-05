@@ -33,23 +33,32 @@ final class DownloadsStore {
         for download in found {
             items.append(
                 DownloadItem(
-                    path: download.url.path, kind: download.kind,
-                    bytes: await FileSize.of(download.url), lastTouched: download.touched,
-                    lastOpened: download.opened))
+                    path: download.url.path,
+                    kind: download.kind,
+                    bytes: await FileSize.of(download.url),
+                    lastTouched: download.touched,
+                    lastOpened: download.opened
+                )
+            )
         }
         rows = items.sorted { $0.bytes > $1.bytes }
         scannedAt = Date()
     }
 
     nonisolated private static func findStaleDownloads() -> [StaleDownload] {
-        let folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
-            "Downloads")
+        let folder = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(
+                "Downloads"
+            )
         let keys: [URLResourceKey] = [
             .contentModificationDateKey, .addedToDirectoryDateKey, .isHiddenKey,
         ]
         let urls =
             (try? FileManager.default.contentsOfDirectory(
-                at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles])) ?? []
+                at: folder,
+                includingPropertiesForKeys: keys,
+                options: [.skipsHiddenFiles]
+            )) ?? []
 
         var found: [StaleDownload] = []
         for url in urls where !DownloadsAudit.isInProgress(url.lastPathComponent) {
@@ -57,7 +66,8 @@ final class DownloadsStore {
             let modified = values?.contentModificationDate
             let added = values?.addedToDirectoryDate
             let opened =
-                NSMetadataItem(url: url)?.value(forAttribute: kMDItemLastUsedDate as String)
+                NSMetadataItem(url: url)?
+                .value(forAttribute: kMDItemLastUsedDate as String)
                 as? Date
             guard DownloadsAudit.isStale(dates: [opened, modified, added]),
                 let touched = DownloadsAudit.referenceDate([opened, modified, added])
@@ -66,15 +76,23 @@ final class DownloadsStore {
             }
             found.append(
                 StaleDownload(
-                    url: url, kind: DownloadsAudit.kind(forName: url.lastPathComponent),
-                    touched: touched, opened: opened))
+                    url: url,
+                    kind: DownloadsAudit.kind(forName: url.lastPathComponent),
+                    touched: touched,
+                    opened: opened
+                )
+            )
         }
         // macOS installers live in /Applications and are listed whatever their age.
-        for url in DownloadsAudit.macOSInstallers(in: URL(fileURLWithPath: "/Applications")) {
+        for url in DownloadsAudit.macOSInstallers(
+            in: URL(fileURLWithPath: "/Applications")
+        ) {
             let modified =
                 (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
                 .contentModificationDate ?? Date()
-            found.append(StaleDownload(url: url, kind: .installers, touched: modified, opened: nil))
+            found.append(
+                StaleDownload(url: url, kind: .installers, touched: modified, opened: nil)
+            )
         }
         return found
     }
@@ -88,7 +106,10 @@ final class DownloadsStore {
         let wording = RemovalWording(
             .trash,
             subject: RemovalWording.subject(
-                count: chosen.count, size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })))
+                count: chosen.count,
+                size: formatBytes(chosen.reduce(0) { $0 + $1.bytes })
+            )
+        )
         message = error.map(wording.failure) ?? wording.done
         await scan()
     }

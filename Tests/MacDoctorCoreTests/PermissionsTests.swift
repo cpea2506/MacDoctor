@@ -4,11 +4,18 @@ import Testing
 
 struct PermissionsTests {
     private func entry(
-        _ client: String, type: Int = 0, auth: Int = 2, service: String = "kTCCServiceAccessibility"
+        _ client: String,
+        type: Int = 0,
+        auth: Int = 2,
+        service: String = "kTCCServiceAccessibility"
     ) -> PermissionEntry {
         PermissionEntry(
-            service: service, client: client, clientType: type, authValue: auth,
-            lastModified: Date(timeIntervalSince1970: 0))
+            service: service,
+            client: client,
+            clientType: type,
+            authValue: auth,
+            lastModified: Date(timeIntervalSince1970: 0)
+        )
     }
 
     @Test func parserReadsRowsAndCollapsesDuplicates() {
@@ -26,21 +33,39 @@ struct PermissionsTests {
 
     @Test func parserToleratesNothingAndNoise() {
         #expect(PermissionParser.entries(fromJSON: "").isEmpty)
-        #expect(PermissionParser.entries(fromJSON: "Error: unable to open database file").isEmpty)
+        #expect(
+            PermissionParser.entries(fromJSON: "Error: unable to open database file")
+                .isEmpty
+        )
         #expect(PermissionParser.entries(fromJSON: "[not json").isEmpty)
     }
 
     @Test func onlyAMissAtBothLookupsIsNotFound() {
         let app = entry("com.example.gone")
         #expect(
-            PermissionAudit.status(for: app, foundByLaunchServices: false, foundBySpotlight: false)
-                == .notFound)
+            PermissionAudit.status(
+                for: app,
+                foundByLaunchServices: false,
+                foundBySpotlight: false
+            )
+                == .notFound
+        )
         #expect(
-            PermissionAudit.status(for: app, foundByLaunchServices: true, foundBySpotlight: false)
-                == .installed)
+            PermissionAudit.status(
+                for: app,
+                foundByLaunchServices: true,
+                foundBySpotlight: false
+            )
+                == .installed
+        )
         #expect(
-            PermissionAudit.status(for: app, foundByLaunchServices: false, foundBySpotlight: true)
-                == .installed)
+            PermissionAudit.status(
+                for: app,
+                foundByLaunchServices: false,
+                foundBySpotlight: true
+            )
+                == .installed
+        )
     }
 
     @Test func appleAndPathClientsAreNeverRemovable() {
@@ -48,31 +73,48 @@ struct PermissionsTests {
         let tool = entry("/usr/libexec/sshd-keygen-wrapper", type: 1)
         #expect(
             PermissionAudit.status(
-                for: apple, foundByLaunchServices: false, foundBySpotlight: false) == .kept)
+                for: apple,
+                foundByLaunchServices: false,
+                foundBySpotlight: false
+            ) == .kept
+        )
         #expect(
-            PermissionAudit.status(for: tool, foundByLaunchServices: false, foundBySpotlight: false)
-                == .kept)
+            PermissionAudit.status(
+                for: tool,
+                foundByLaunchServices: false,
+                foundBySpotlight: false
+            )
+                == .kept
+        )
     }
 
     @Test func spotlightQueryJoinsAndDropsQuotes() {
         let query = PermissionAudit.spotlightQuery(ids: ["a.b", "it's.c"])
         #expect(
-            query == "kMDItemCFBundleIdentifier == 'a.b' || kMDItemCFBundleIdentifier == 'its.c'")
+            query
+                == "kMDItemCFBundleIdentifier == 'a.b' || kMDItemCFBundleIdentifier == 'its.c'"
+        )
     }
 
     @Test func servicesGetFriendlyNamesAndOrder() {
         #expect(
-            PermissionServices.name(for: "kTCCServiceSystemPolicyAllFiles") == "Full Disk Access")
+            PermissionServices.name(for: "kTCCServiceSystemPolicyAllFiles")
+                == "Full Disk Access"
+        )
         #expect(
             PermissionServices.name(for: "kTCCServiceSystemPolicyDesktopFolder")
-                == "System Policy Desktop Folder")
+                == "System Policy Desktop Folder"
+        )
         let sorted = PermissionServices.sorted([
-            "kTCCServiceZed", "kTCCServiceAccessibility", "kTCCServiceSystemPolicyAllFiles",
+            "kTCCServiceZed", "kTCCServiceAccessibility",
+            "kTCCServiceSystemPolicyAllFiles",
         ])
         #expect(
             sorted == [
-                "kTCCServiceSystemPolicyAllFiles", "kTCCServiceAccessibility", "kTCCServiceZed",
-            ])
+                "kTCCServiceSystemPolicyAllFiles", "kTCCServiceAccessibility",
+                "kTCCServiceZed",
+            ]
+        )
     }
 
     @Test func onlyPlainBundleIDsBecomeStubs() {
@@ -84,14 +126,19 @@ struct PermissionsTests {
 
     @Test func stubPlistCarriesTheIdentifier() {
         let plist = StubBundle.infoPlist(bundleID: "com.example.gone")
-        #expect(plist.contains("<key>CFBundleIdentifier</key><string>com.example.gone</string>"))
+        #expect(
+            plist.contains(
+                "<key>CFBundleIdentifier</key><string>com.example.gone</string>"
+            )
+        )
         #expect(plist.contains("<string>APPL</string>"))
     }
 
     @Test func tccutilNameDropsThePrefix() {
         #expect(
             StubBundle.tccutilService(for: "kTCCServiceSystemPolicyAllFiles")
-                == "SystemPolicyAllFiles")
+                == "SystemPolicyAllFiles"
+        )
         #expect(StubBundle.tccutilService(for: "Other") == "Other")
     }
 
@@ -100,9 +147,12 @@ struct PermissionsTests {
         #expect(entry("com.example.Cleaner").displayName == "Cleaner")
         #expect(
             entry("com.example.Helper.4DB4563826BAD0EB2F6AB0C1").displayName
-                == "Helper")
+                == "Helper"
+        )
         #expect(
-            entry("/usr/libexec/sshd-keygen-wrapper", type: 1).displayName == "sshd-keygen-wrapper")
+            entry("/usr/libexec/sshd-keygen-wrapper", type: 1).displayName
+                == "sshd-keygen-wrapper"
+        )
     }
 }
 
@@ -120,24 +170,40 @@ struct PermissionAdminCommandTests {
                     "kTCCServiceAccessibility", "com.example.Gone",
                     "/Users/me/stubs/com.example.Gone.app"
                 ),
-            ], lsregister: lsregister)
+            ],
+            lsregister: lsregister
+        )
         #expect(
-            command?.contains("/usr/bin/tccutil reset 'Accessibility' 'com.example.Old'") == true)
+            command?.contains("/usr/bin/tccutil reset 'Accessibility' 'com.example.Old'")
+                == true
+        )
         #expect(
-            command?.contains("/usr/bin/tccutil reset 'Accessibility' 'com.example.Gone'") == true)
+            command?.contains("/usr/bin/tccutil reset 'Accessibility' 'com.example.Gone'")
+                == true
+        )
         #expect(
-            command?.contains("'/System/LS/lsregister' -f '/Users/me/stubs/com.example.Old.app'")
-                == true)
+            command?
+                .contains(
+                    "'/System/LS/lsregister' -f '/Users/me/stubs/com.example.Old.app'"
+                )
+                == true
+        )
         #expect(
-            command?.contains("'/System/LS/lsregister' -u '/Users/me/stubs/com.example.Old.app'")
-                == true)
+            command?
+                .contains(
+                    "'/System/LS/lsregister' -u '/Users/me/stubs/com.example.Old.app'"
+                )
+                == true
+        )
     }
 
     @Test func skipsUnsafeIdentifiersAndReturnsNothingWhenNoneAreLeft() {
         #expect(
             StubBundle.adminResetCommand(
                 resets: [("kTCCServiceAccessibility", "x; rm -rf ~", "/tmp/x.app")],
-                lsregister: lsregister) == nil)
+                lsregister: lsregister
+            ) == nil
+        )
         #expect(StubBundle.adminResetCommand(resets: [], lsregister: lsregister) == nil)
     }
 }
@@ -150,7 +216,9 @@ struct TCCClientTests {
     }
 
     @Test func stillRefusesAnythingThatCouldEscapeAQuoteOrAPath() {
-        for bad in ["", " leading", "a/b", "a;b", "a$(x)", "a`x`", "a\"b", "a'b", "a..b", "a\nb"] {
+        for bad in [
+            "", " leading", "a/b", "a;b", "a$(x)", "a`x`", "a\"b", "a'b", "a..b", "a\nb",
+        ] {
             #expect(!StubBundle.isSafeTCCClient(bad), "\(bad)")
         }
     }

@@ -27,6 +27,10 @@ struct CheckAttentionRow: View {
         .buttonStyle(.plain)
         .background(
             .quaternary.opacity(0.4),
-            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
+            in: RoundedRectangle(
+                cornerRadius: WindowLayout.cardRadius,
+                style: .continuous
+            )
+        )
     }
 }

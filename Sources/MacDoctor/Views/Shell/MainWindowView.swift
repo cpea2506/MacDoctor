@@ -9,13 +9,17 @@ struct MainWindowView: View {
     /// open a page directly, for screenshots: "disk", "network services", "check:sip", "permission:kTCCServiceAccessibility".
     private static var launchSelection: SidebarItem {
         #if DEBUG
-            if let page = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]?.lowercased() {
+            if let page = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]?
+                .lowercased()
+            {
                 if page.hasPrefix("check:") {
                     return .check(String(page.dropFirst(6)))
                 }
                 if page.hasPrefix("permission:") {
-                    let service = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]!.dropFirst(
-                        11)
+                    let service = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]!
+                        .dropFirst(
+                            11
+                        )
                     return .permission(String(service))
                 }
                 if let screen = MainScreen.allCases.first(where: {
@@ -85,13 +89,18 @@ struct MainWindowView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .navigationSplitViewStyle(.balanced)
-        .frame(minWidth: WindowLayout.minSize.width, minHeight: WindowLayout.minSize.height)
+        .frame(
+            minWidth: WindowLayout.minSize.width,
+            minHeight: WindowLayout.minSize.height
+        )
         .task {
             while !Task.isCancelled {
                 model.disk.refreshStorage()
                 try? await Task.sleep(for: .seconds(30))
             }
         }
-        .background(HealthMonitor(model: model, isHealthSelected: selection == .screen(.health)))
+        .background(
+            HealthMonitor(model: model, isHealthSelected: selection == .screen(.health))
+        )
     }
 }

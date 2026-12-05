@@ -21,7 +21,9 @@ struct HealthMonitor: View {
             .onDisappear { model.health.healthVisible = false }
             // Re-check after the user comes back from System Settings.
             .onReceive(
-                NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+                NotificationCenter.default.publisher(
+                    for: NSApplication.didBecomeActiveNotification
+                )
             ) { _ in
                 model.privacy.checkFullDiskAccess()
                 model.disk.refreshStorage()

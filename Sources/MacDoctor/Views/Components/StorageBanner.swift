@@ -41,7 +41,10 @@ struct StorageBanner: View {
         .padding(WindowLayout.cardPadding)
         .background(
             .quaternary,
-            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous)
+            in: RoundedRectangle(
+                cornerRadius: WindowLayout.cardRadius,
+                style: .continuous
+            )
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Storage")

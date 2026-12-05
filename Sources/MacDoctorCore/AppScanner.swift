@@ -25,8 +25,14 @@ public struct AppInfo: Identifiable, Sendable {
     public let bundleID: String?
 
     public init(
-        name: String, path: String, version: String, source: AppSource, arch: AppArch, bytes: Int64,
-        lastUsed: Date?, bundleID: String? = nil
+        name: String,
+        path: String,
+        version: String,
+        source: AppSource,
+        arch: AppArch,
+        bytes: Int64,
+        lastUsed: Date?,
+        bundleID: String? = nil
     ) {
         self.name = name
         self.path = path
@@ -69,9 +75,10 @@ public enum AppScanner {
         ]
         let urls = roots.flatMap { root -> [URL] in
             let names = (try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []
-            return names.filter { $0.hasSuffix(".app") }.map {
-                URL(fileURLWithPath: "\(root)/\($0)")
-            }
+            return names.filter { $0.hasSuffix(".app") }
+                .map {
+                    URL(fileURLWithPath: "\(root)/\($0)")
+                }
         }
         let casks = caskApps()
         var apps: [AppInfo] = []
@@ -110,11 +117,14 @@ public enum AppScanner {
         var tokens: [String: String] = [:]
         for root in ["/opt/homebrew/Caskroom", "/usr/local/Caskroom"] {
             for token in (try? fileManager.contentsOfDirectory(atPath: root)) ?? [] {
-                for version in (try? fileManager.contentsOfDirectory(atPath: "\(root)/\(token)"))
+                for version
+                    in (try? fileManager.contentsOfDirectory(atPath: "\(root)/\(token)"))
                     ?? []
                 {
                     let files =
-                        (try? fileManager.contentsOfDirectory(atPath: "\(root)/\(token)/\(version)"))
+                        (try? fileManager.contentsOfDirectory(
+                            atPath: "\(root)/\(token)/\(version)"
+                        ))
                         ?? []
                     for file in files where file.hasSuffix(".app") {
                         tokens[file] = token
@@ -141,23 +151,34 @@ public enum AppScanner {
         // Two cheap system calls instead of spawning `file` and `mdls` for every app.
         let types = Bundle(url: url)?.executableArchitectures?.map(\.intValue) ?? []
         let lastUsed =
-            NSMetadataItem(url: url)?.value(forAttribute: kMDItemLastUsedDate as String) as? Date
-        let bytes = await Task.detached(priority: .utility) { allocatedSize(of: url) }.value
+            NSMetadataItem(url: url)?.value(forAttribute: kMDItemLastUsedDate as String)
+            as? Date
+        let bytes = await Task.detached(priority: .utility) { allocatedSize(of: url) }
+            .value
 
         return AppInfo(
-            name: name, path: url.path,
+            name: name,
+            path: url.path,
             version: plist["CFBundleShortVersionString"] as? String ?? "—",
-            source: source, arch: architecture(fromCPUTypes: types), bytes: bytes,
-            lastUsed: lastUsed, bundleID: plist["CFBundleIdentifier"] as? String)
+            source: source,
+            arch: architecture(fromCPUTypes: types),
+            bytes: bytes,
+            lastUsed: lastUsed,
+            bundleID: plist["CFBundleIdentifier"] as? String
+        )
     }
 
     static func allocatedSize(of url: URL) -> Int64 {
         let keys: [URLResourceKey] = [.totalFileAllocatedSizeKey]
-        let files = FileManager.default.enumerator(at: url, includingPropertiesForKeys: keys)
+        let files = FileManager.default.enumerator(
+            at: url,
+            includingPropertiesForKeys: keys
+        )
         var total: Int64 = 0
         while let file = files?.nextObject() as? URL {
             total += Int64(
-                (try? file.resourceValues(forKeys: Set(keys)).totalFileAllocatedSize) ?? 0)
+                (try? file.resourceValues(forKeys: Set(keys)).totalFileAllocatedSize) ?? 0
+            )
         }
         return total
     }

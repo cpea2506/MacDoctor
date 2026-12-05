@@ -27,7 +27,10 @@ struct SystemLeftoversView: View {
         RemovalWording(
             .trash,
             subject: RemovalWording.subject(
-                count: selected.count, size: formatBytes(selected.reduce(0) { $0 + $1.bytes })))
+                count: selected.count,
+                size: formatBytes(selected.reduce(0) { $0 + $1.bytes })
+            )
+        )
     }
 
     var body: some View {
@@ -35,7 +38,8 @@ struct SystemLeftoversView: View {
             if store.scannedAt == nil {
                 ProgressView("Looking through system folders…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
+            }
+            else {
                 table
                 bar
             }
@@ -50,9 +54,11 @@ struct SystemLeftoversView: View {
                 scanTitle: "Rescan System Folders",
                 scan: store.isScanning
                     ? nil : { Task { await store.scan() } },
-                showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
+                showInFinder: selected.first.map { item in { revealInFinder(item.path) }
+                },
                 destructiveTitle: selected.isEmpty ? "Move to Trash…" : wording.button,
-                destructive: selected.isEmpty ? nil : { removeSelection() })
+                destructive: selected.isEmpty ? nil : { removeSelection() }
+            )
         )
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -76,7 +82,8 @@ struct SystemLeftoversView: View {
                     }
                 }
             }
-            TableColumn("Kind") { Text($0.kind.rawValue).foregroundStyle(.secondary) }.width(130)
+            TableColumn("Kind") { Text($0.kind.rawValue).foregroundStyle(.secondary) }
+                .width(130)
             TableColumn("Size") { item in
                 Text(formatBytes(item.bytes)).monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -86,7 +93,10 @@ struct SystemLeftoversView: View {
         .pageTable()
         .overlay {
             if store.rows.isEmpty {
-                ContentUnavailableView("No system leftovers found", systemImage: "checkmark.seal")
+                ContentUnavailableView(
+                    "No system leftovers found",
+                    systemImage: "checkmark.seal"
+                )
             }
         }
         .contextMenu(forSelectionType: SystemLeftover.ID.self) { ids in
@@ -104,11 +114,14 @@ struct SystemLeftoversView: View {
                 title: "\(store.rows.count) items",
                 hint:
                     "Select an item, then move it to the Trash. Only items with no installed or running app are listed.",
-                result: store.message)
+                result: store.message
+            )
             Spacer()
-            Button(selected.isEmpty ? "Move to Trash…" : wording.button) { removeSelection() }
-                .removalStyle(.trash)
-                .disabled(selected.isEmpty)
+            Button(selected.isEmpty ? "Move to Trash…" : wording.button) {
+                removeSelection()
+            }
+            .removalStyle(.trash)
+            .disabled(selected.isEmpty)
         }
         .glassBar()
     }

@@ -29,6 +29,10 @@ struct FullAccessBanner: View {
         .padding(WindowLayout.cardPadding)
         .glassEffect(
             .regular.tint(.orange.opacity(0.25)),
-            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
+            in: RoundedRectangle(
+                cornerRadius: WindowLayout.cardRadius,
+                style: .continuous
+            )
+        )
     }
 }

@@ -14,10 +14,15 @@ struct LeftoversView: View {
     }
 
     private var wording: RemovalWording {
-        let size = store.rows.filter { selection.contains($0.id) }.reduce(0) { $0 + $1.bytes }
+        let size = store.rows.filter { selection.contains($0.id) }
+            .reduce(0) { $0 + $1.bytes }
         return RemovalWording(
             .trash,
-            subject: RemovalWording.subject(count: selection.count, size: formatBytes(size)))
+            subject: RemovalWording.subject(
+                count: selection.count,
+                size: formatBytes(size)
+            )
+        )
     }
 
     /// Moves the selection to the Trash at once: the Trash is the undo, so no alert asks first.
@@ -36,11 +41,13 @@ struct LeftoversView: View {
         VStack(spacing: 0) {
             if store.scannedAt == nil {
                 ScanningView(
-                    icon: "tray.full", title: "Looking for leftovers…",
+                    icon: "tray.full",
+                    title: "Looking for leftovers…",
                     message:
                         "Finds settings, caches and data in your Library that belong to apps that are no longer installed."
                 )
-            } else {
+            }
+            else {
                 Table(shown, selection: $selection) {
                     TableColumn("Item") { item in
                         HStack(spacing: 6) {
@@ -50,7 +57,8 @@ struct LeftoversView: View {
                                 .truncationMode(.middle)
                         }
                     }
-                    TableColumn("Kind") { Text($0.kind).foregroundStyle(.secondary) }.width(100)
+                    TableColumn("Kind") { Text($0.kind).foregroundStyle(.secondary) }
+                        .width(100)
                     TableColumn("Size") { item in
                         Text(formatBytes(item.bytes)).monospacedDigit()
                             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -60,7 +68,10 @@ struct LeftoversView: View {
                 .pageTable()
                 .overlay {
                     if shown.isEmpty {
-                        ContentUnavailableView("No leftovers found", systemImage: "checkmark.seal")
+                        ContentUnavailableView(
+                            "No leftovers found",
+                            systemImage: "checkmark.seal"
+                        )
                     }
                 }
                 .contextMenu(forSelectionType: LeftoverItem.ID.self) { ids in
@@ -84,7 +95,8 @@ struct LeftoversView: View {
                 scan: store.isScanning ? nil : { Task { await store.scan() } },
                 showInFinder: selection.first.map { path in { revealInFinder(path) } },
                 destructiveTitle: selection.isEmpty ? "Move to Trash…" : wording.button,
-                destructive: selection.isEmpty ? nil : { trashSelection() })
+                destructive: selection.isEmpty ? nil : { trashSelection() }
+            )
         )
         .toolbar {
             if store.scannedAt != nil, kinds.count > 1 {
@@ -111,12 +123,16 @@ struct LeftoversView: View {
         return HStack(spacing: 16) {
             BarSummary(
                 title: "\(shown.count) items · \(formatBytes(total))",
-                hint: "Select items, or press ⌘A for all of them, then move them to the Trash.",
-                result: store.message)
+                hint:
+                    "Select items, or press ⌘A for all of them, then move them to the Trash.",
+                result: store.message
+            )
             Spacer()
-            Button(selection.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
-                .removalStyle(.trash)
-                .disabled(selection.isEmpty)
+            Button(selection.isEmpty ? "Move to Trash…" : wording.button) {
+                trashSelection()
+            }
+            .removalStyle(.trash)
+            .disabled(selection.isEmpty)
         }
         .glassBar()
     }

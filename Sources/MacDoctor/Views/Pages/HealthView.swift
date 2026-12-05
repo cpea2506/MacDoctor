@@ -42,10 +42,13 @@ struct HealthView: View {
         .focusedSceneValue(
             \.pageActions,
             PageActions(
-                scanTitle: "Refresh Now", scan: { Task { await store.refreshHealth() } },
-                showInFinder: selectedProcess.flatMap(executablePath).map { path in
-                    { revealInFinder(path) }
-                })
+                scanTitle: "Refresh Now",
+                scan: { Task { await store.refreshHealth() } },
+                showInFinder: selectedProcess.flatMap(executablePath)
+                    .map { path in
+                        { revealInFinder(path) }
+                    }
+            )
         )
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -97,7 +100,10 @@ struct HealthView: View {
         .padding(WindowLayout.cardPadding)
         .background(
             health.verdict.color.opacity(0.10),
-            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous)
+            in: RoundedRectangle(
+                cornerRadius: WindowLayout.cardRadius,
+                style: .continuous
+            )
         )
         .padding(.horizontal, WindowLayout.pageInset)
         .padding(.top, WindowLayout.gap)
@@ -107,31 +113,49 @@ struct HealthView: View {
         let health = store.snapshot
         return HStack(alignment: .top, spacing: 20) {
             metric(
-                "Load", health.loadAverage, icon: "gauge.with.needle",
+                "Load",
+                health.loadAverage,
+                icon: "gauge.with.needle",
                 help:
                     "How many tasks wanted the processor over the last 1, 5 and 15 minutes. Staying above the core count means the Mac is busy."
             )
             metric(
-                "Memory pressure", health.pressure.label, icon: "memorychip",
+                "Memory pressure",
+                health.pressure.label,
+                icon: "memorychip",
                 help:
                     "How hard macOS is working to find memory. Normal is fine; Warning or Critical means it is short."
             )
             metric(
-                "Compressor", "\(health.compressorMB) MB", icon: "archivebox",
+                "Compressor",
+                "\(health.compressorMB) MB",
+                icon: "archivebox",
                 help:
-                    "Memory macOS has squeezed to make room. A large number means memory is tight.")
+                    "Memory macOS has squeezed to make room. A large number means memory is tight."
+            )
             metric(
-                "Wired", "\(health.wiredMB) MB", icon: "lock.fill",
-                help: "Memory the system keeps in RAM and can never move out.")
+                "Wired",
+                "\(health.wiredMB) MB",
+                icon: "lock.fill",
+                help: "Memory the system keeps in RAM and can never move out."
+            )
             metric(
-                "Swap", "\(health.swapUsedMB) / \(health.swapTotalMB) MB",
+                "Swap",
+                "\(health.swapUsedMB) / \(health.swapTotalMB) MB",
                 icon: "arrow.left.arrow.right",
                 help:
                     "Memory pushed out to the disk, used of the space reserved. Heavy use slows the Mac down."
             )
-            metric("Cores", "\(health.cpuCount)", icon: "cpu", help: "Processor cores available.")
             metric(
-                "Page-ins", "\(health.pageInsPerSec)/s", icon: "bolt.fill",
+                "Cores",
+                "\(health.cpuCount)",
+                icon: "cpu",
+                help: "Processor cores available."
+            )
+            metric(
+                "Page-ins",
+                "\(health.pageInsPerSec)/s",
+                icon: "bolt.fill",
                 help:
                     "How often macOS reads memory back from the disk each second. Constantly high numbers mean it is short of memory."
             )
@@ -140,7 +164,12 @@ struct HealthView: View {
         .padding(.vertical, WindowLayout.gap)
     }
 
-    private func metric(_ title: String, _ value: String, icon: String, help: String)
+    private func metric(
+        _ title: String,
+        _ value: String,
+        icon: String,
+        help: String
+    )
         -> some View
     {
         HStack(alignment: .top, spacing: 10) {
@@ -212,7 +241,8 @@ struct HealthView: View {
         .contextMenu(forSelectionType: ProcessSample.ID.self) { ids in
             if let sample = rows.first(where: { $0.id == ids.first }) {
                 ShowInFinderButton(
-                    path: sample.name)
+                    path: sample.name
+                )
             }
         }
     }
@@ -234,7 +264,9 @@ struct HealthView: View {
         HStack(spacing: 16) {
             Text("Top 8 by \(sort.rawValue.lowercased())")
             Spacer()
-            Text("Updated \(store.lastUpdated.formatted(date: .omitted, time: .standard))")
+            Text(
+                "Updated \(store.lastUpdated.formatted(date: .omitted, time: .standard))"
+            )
             RefreshIntervalPicker(store: store)
         }
         .font(.caption)

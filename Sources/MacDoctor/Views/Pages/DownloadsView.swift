@@ -27,7 +27,10 @@ struct DownloadsView: View {
         RemovalWording(
             .trash,
             subject: RemovalWording.subject(
-                count: selected.count, size: formatBytes(selected.reduce(0) { $0 + $1.bytes })))
+                count: selected.count,
+                size: formatBytes(selected.reduce(0) { $0 + $1.bytes })
+            )
+        )
     }
 
     var body: some View {
@@ -35,7 +38,8 @@ struct DownloadsView: View {
             if store.scannedAt == nil {
                 ProgressView("Looking through Downloads…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
+            }
+            else {
                 table
                 bar
             }
@@ -49,9 +53,11 @@ struct DownloadsView: View {
             PageActions(
                 scanTitle: "Rescan Downloads",
                 scan: store.isScanning ? nil : { Task { await store.scan() } },
-                showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
+                showInFinder: selected.first.map { item in { revealInFinder(item.path) }
+                },
                 destructiveTitle: selected.isEmpty ? "Move to Trash…" : wording.button,
-                destructive: selected.isEmpty ? nil : { trashSelection() })
+                destructive: selected.isEmpty ? nil : { trashSelection() }
+            )
         )
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -83,7 +89,8 @@ struct DownloadsView: View {
                         .truncationMode(.middle)
                 }
             }
-            TableColumn("Kind") { Text($0.kind.rawValue).foregroundStyle(.secondary) }.width(90)
+            TableColumn("Kind") { Text($0.kind.rawValue).foregroundStyle(.secondary) }
+                .width(90)
             TableColumn("Last Touched") { item in
                 Text(item.lastTouched.formatted(.relative(presentation: .named)))
                     .foregroundStyle(.secondary)
@@ -100,7 +107,8 @@ struct DownloadsView: View {
             if shown.isEmpty {
                 ContentUnavailableView(
                     "Nothing older than \(DownloadsAudit.staleAfterDays) days",
-                    systemImage: "checkmark.seal")
+                    systemImage: "checkmark.seal"
+                )
             }
         }
         .contextMenu(forSelectionType: DownloadItem.ID.self) { ids in
@@ -115,14 +123,18 @@ struct DownloadsView: View {
     private var bar: some View {
         HStack(spacing: 16) {
             BarSummary(
-                title: "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))",
+                title:
+                    "\(shown.count) items · \(formatBytes(shown.reduce(0) { $0 + $1.bytes }))",
                 hint:
                     "Select what you no longer need. Shows files untouched for \(DownloadsAudit.staleAfterDays) days and macOS installers.",
-                result: store.message)
+                result: store.message
+            )
             Spacer()
-            Button(selected.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
-                .removalStyle(.trash)
-                .disabled(selected.isEmpty)
+            Button(selected.isEmpty ? "Move to Trash…" : wording.button) {
+                trashSelection()
+            }
+            .removalStyle(.trash)
+            .disabled(selected.isEmpty)
         }
         .glassBar()
     }

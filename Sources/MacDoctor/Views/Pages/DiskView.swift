@@ -51,7 +51,10 @@ struct DiskView: View {
 
     private func wording(_ item: DiskItem) -> RemovalWording {
         let name = (item.path as NSString).lastPathComponent
-        return RemovalWording(.trash, subject: RemovalWording.subject(name: name, count: 1))
+        return RemovalWording(
+            .trash,
+            subject: RemovalWording.subject(name: name, count: 1)
+        )
     }
 
     private func canTrash(_ item: DiskItem) -> Bool {
@@ -69,7 +72,8 @@ struct DiskView: View {
 
     private var showsTable: Bool {
         !trail.isEmpty
-            || (filter == .hotspots ? store.hotspotsScannedAt != nil : store.report != nil)
+            || (filter == .hotspots
+                ? store.hotspotsScannedAt != nil : store.report != nil)
     }
 
     var body: some View {
@@ -85,7 +89,8 @@ struct DiskView: View {
                         }
                     }
                 footer
-            } else {
+            }
+            else {
                 placeholder
             }
         }
@@ -104,7 +109,8 @@ struct DiskView: View {
                 destructiveTitle: selected.map { wording($0).button },
                 destructive: selected.flatMap { item in
                     canTrash(item) ? { moveToTrash(item) } : nil
-                })
+                }
+            )
         )
         .onChange(of: selection) { store.message = nil }
         .onChange(of: filter) { resetTrail() }
@@ -116,10 +122,12 @@ struct DiskView: View {
                     .disabled(trail.isEmpty)
                     .keyboardShortcut("[", modifiers: .command)
                     .help("Back (⌘[)")
-                Button(action: goForward) { Label("Forward", systemImage: "chevron.forward") }
-                    .disabled(forward.isEmpty)
-                    .keyboardShortcut("]", modifiers: .command)
-                    .help("Forward (⌘])")
+                Button(action: goForward) {
+                    Label("Forward", systemImage: "chevron.forward")
+                }
+                .disabled(forward.isEmpty)
+                .keyboardShortcut("]", modifiers: .command)
+                .help("Forward (⌘])")
             }
             ToolbarItem(placement: .principal) {
                 Picker("Show", selection: $filter) {
@@ -157,7 +165,8 @@ struct DiskView: View {
                 Group {
                     if item.isMeasuring {
                         ProgressView().controlSize(.small)
-                    } else {
+                    }
+                    else {
                         Text(item.sizeText).monospacedDigit()
                     }
                 }
@@ -168,13 +177,17 @@ struct DiskView: View {
         .pageTable()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contextMenu(forSelectionType: DiskItem.ID.self) { ids in
-            if let item = displayedItems.first(where: { $0.id == ids.first }), isFolder(item.path) {
+            if let item = displayedItems.first(where: { $0.id == ids.first }),
+                isFolder(item.path)
+            {
                 Button("Open Folder") { open(ids) }
             }
             Button("Show in Finder") {
                 reveal(ids)
             }
-            if let item = displayedItems.first(where: { $0.id == ids.first }), canTrash(item) {
+            if let item = displayedItems.first(where: { $0.id == ids.first }),
+                canTrash(item)
+            {
                 Divider()
                 Button(wording(item).button) { moveToTrash(item) }
             }
@@ -186,13 +199,16 @@ struct DiskView: View {
     @ViewBuilder private var placeholder: some View {
         if filter == .hotspots {
             ScanningView(
-                icon: "sparkle.magnifyingglass", title: "Analyzing folders…",
+                icon: "sparkle.magnifyingglass",
+                title: "Analyzing folders…",
                 message:
                     "Looks inside your home folder and Library to find where space really goes. You can use other pages meanwhile."
             )
-        } else {
+        }
+        else {
             ScanningView(
-                icon: "internaldrive", title: "Scanning…",
+                icon: "internaldrive",
+                title: "Scanning…",
                 message:
                     "Reads volume usage, the largest home folders and the big files. You can use other pages meanwhile."
             )
@@ -204,7 +220,8 @@ struct DiskView: View {
     }
 
     private func reveal(_ ids: Set<DiskItem.ID>) {
-        guard let id = ids.first, let item = displayedItems.first(where: { $0.id == id }) else {
+        guard let id = ids.first, let item = displayedItems.first(where: { $0.id == id })
+        else {
             return
         }
         revealInFinder(item.path)
@@ -219,14 +236,16 @@ struct DiskView: View {
 
     /// Double-click: step into a folder, or show a file in Finder.
     private func open(_ ids: Set<DiskItem.ID>) {
-        guard let id = ids.first, let item = displayedItems.first(where: { $0.id == id }) else {
+        guard let id = ids.first, let item = displayedItems.first(where: { $0.id == id })
+        else {
             return
         }
         if isFolder(item.path) {
             forward = []
             trail.append(item.path)
             Task { await loadCurrentFolder() }
-        } else {
+        }
+        else {
             revealInFinder(item.path)
         }
     }
@@ -256,7 +275,9 @@ struct DiskView: View {
             var queue = pending.makeIterator()
             for _ in 0..<parallel {
                 if let item = queue.next() {
-                    group.addTask { (item.id, await FileSize.of(URL(fileURLWithPath: item.path))) }
+                    group.addTask {
+                        (item.id, await FileSize.of(URL(fileURLWithPath: item.path)))
+                    }
                 }
             }
             for await (id, bytes) in group {
@@ -269,7 +290,9 @@ struct DiskView: View {
                     children[index].isMeasuring = false
                 }
                 if let item = queue.next() {
-                    group.addTask { (item.id, await FileSize.of(URL(fileURLWithPath: item.path))) }
+                    group.addTask {
+                        (item.id, await FileSize.of(URL(fileURLWithPath: item.path)))
+                    }
                 }
             }
         }
@@ -307,7 +330,8 @@ struct DiskView: View {
         if trail.isEmpty {
             children = []
             isLoadingFolder = false
-        } else {
+        }
+        else {
             Task { await loadCurrentFolder() }
         }
     }
@@ -334,7 +358,8 @@ struct DiskView: View {
                         }
                         if index == trail.count - 1 {
                             name.fontWeight(.semibold).id(index)
-                        } else {
+                        }
+                        else {
                             Button {
                                 goTo(index + 1)
                             } label: {
@@ -372,14 +397,16 @@ struct DiskView: View {
             BarSummary(
                 title: selected.map { ($0.path as NSString).lastPathComponent }
                     ?? (trail.isEmpty
-                        ? "\(tableItems.count) \(label)" : "\(children.count) items inside"),
+                        ? "\(tableItems.count) \(label)"
+                        : "\(children.count) items inside"),
                 hint: selected.map {
                     "\($0.sizeText) · \(($0.path as NSString).abbreviatingWithTildeInPath)"
                 }
                     ?? (filter == .files
                         ? "Select a file to move it to the Trash. Double-click to show it in Finder."
                         : "Select an item to move it to the Trash. Double-click a folder to open it."),
-                result: store.message)
+                result: store.message
+            )
             Spacer()
             if let scanned {
                 Text("Scanned \(scanned.formatted(date: .omitted, time: .standard))")
@@ -391,7 +418,9 @@ struct DiskView: View {
             }
             .removalStyle(.trash)
             .disabled(selected.map { !canTrash($0) } ?? true)
-            .help("Select a file or folder to move it to the Trash. Top-level folders stay.")
+            .help(
+                "Select a file or folder to move it to the Trash. Top-level folders stay."
+            )
         }
         .glassBar()
     }

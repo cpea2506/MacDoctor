@@ -31,20 +31,24 @@ final class AppsStore {
 
     /// Another installed copy shares the bundle identifier, so both use the same settings and data.
     private func hasOtherCopy(of bundleID: String, besides app: AppInfo) -> Bool {
-        NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID).contains {
-            $0.path != app.path && !$0.path.contains("/.Trash/")
-        }
+        NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID)
+            .contains {
+                $0.path != app.path && !$0.path.contains("/.Trash/")
+            }
     }
 
     /// What uninstalling the app would remove: the app first, then the files it keeps in ~/Library.
     func plan(for app: AppInfo) async -> UninstallPlan {
-        var items = [FootprintItem(path: app.path, kind: "App", isExact: true, bytes: app.bytes)]
+        var items = [
+            FootprintItem(path: app.path, kind: "App", isExact: true, bytes: app.bytes)
+        ]
         var keptNote: String?
         if let bundleID = app.bundleID {
             if hasOtherCopy(of: bundleID, besides: app) {
                 keptNote =
                     "Another copy of \(app.name) is installed, so its settings and data stay."
-            } else {
+            }
+            else {
                 for var item in AppFootprint.find(bundleID: bundleID, appName: app.name) {
                     item.bytes = await FileSize.of(URL(fileURLWithPath: item.path))
                     items.append(item)
@@ -57,14 +61,19 @@ final class AppsStore {
         var homebrewNote: String?
         if app.source == .homebrew,
             let token = AppScanner.caskToken(
-                forAppFile: URL(fileURLWithPath: app.path).lastPathComponent)
+                forAppFile: URL(fileURLWithPath: app.path).lastPathComponent
+            )
         {
             homebrewNote =
                 "Installed with Homebrew. Run brew uninstall --cask \(token) afterwards so Homebrew forgets it."
         }
         return UninstallPlan(
-            app: app, items: items, nameMatchesAreSafe: !nameIsShared, keptNote: keptNote,
-            homebrewNote: homebrewNote)
+            app: app,
+            items: items,
+            nameMatchesAreSafe: !nameIsShared,
+            keptNote: keptNote,
+            homebrewNote: homebrewNote
+        )
     }
 
     /// Moves the chosen items to the Trash, which can be undone. Launch agents are stopped first
@@ -81,11 +90,16 @@ final class AppsStore {
         let chosen = plan.items.filter { paths.contains($0.path) || $0.path == app.path }
         for agent in chosen where agent.kind == "Launch agent" {
             _ = await CommandRunner.runChecked(
-                "/bin/launchctl", ["bootout", "gui/\(getuid())", agent.path], timeout: 10)
+                "/bin/launchctl",
+                ["bootout", "gui/\(getuid())", agent.path],
+                timeout: 10
+            )
         }
         let error = await Trash.recycle(chosen.map(\.path))
         let wording = RemovalWording(
-            .trash, subject: RemovalWording.subject(name: app.name, count: 1))
+            .trash,
+            subject: RemovalWording.subject(name: app.name, count: 1)
+        )
         if let error {
             message = wording.failure(error)
         }

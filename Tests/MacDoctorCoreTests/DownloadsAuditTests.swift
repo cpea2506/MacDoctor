@@ -30,7 +30,9 @@ struct DownloadsAuditTests {
         // Opened yesterday, though modified long ago.
         #expect(!DownloadsAudit.isStale(dates: [daysAgo(1), daysAgo(400)], now: now))
         // Added last week, though never opened.
-        #expect(!DownloadsAudit.isStale(dates: [nil, daysAgo(400), daysAgo(7)], now: now))
+        #expect(
+            !DownloadsAudit.isStale(dates: [nil, daysAgo(400), daysAgo(7)], now: now)
+        )
         #expect(DownloadsAudit.isStale(dates: [nil, daysAgo(91)], now: now))
         #expect(!DownloadsAudit.isStale(dates: [nil, daysAgo(89)], now: now))
         #expect(!DownloadsAudit.isStale(dates: [nil, nil], now: now))
@@ -38,7 +40,8 @@ struct DownloadsAuditTests {
 
     @Test func findsMacOSInstallersOnly() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "MacDoctorTests-\(UUID().uuidString)")
+            "MacDoctorTests-\(UUID().uuidString)"
+        )
         defer { try? FileManager.default.removeItem(at: folder) }
         for name in [
             "Install macOS Sequoia.app", "Install OS X El Capitan.app", "Safari.app",
@@ -46,10 +49,15 @@ struct DownloadsAuditTests {
             "Install macOS Notes.txt",
         ] {
             try FileManager.default.createDirectory(
-                at: folder.appendingPathComponent(name), withIntermediateDirectories: true)
+                at: folder.appendingPathComponent(name),
+                withIntermediateDirectories: true
+            )
         }
         let found = DownloadsAudit.macOSInstallers(in: folder).map(\.lastPathComponent)
         #expect(found == ["Install OS X El Capitan.app", "Install macOS Sequoia.app"])
-        #expect(DownloadsAudit.macOSInstallers(in: folder.appendingPathComponent("nope")).isEmpty)
+        #expect(
+            DownloadsAudit.macOSInstallers(in: folder.appendingPathComponent("nope"))
+                .isEmpty
+        )
     }
 }
