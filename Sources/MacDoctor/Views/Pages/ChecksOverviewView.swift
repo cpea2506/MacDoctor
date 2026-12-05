@@ -88,8 +88,11 @@ struct ChecksOverviewView: View {
                 }
 
                 Divider()
-                Text("Up to \(formatBytes(overview.spaceTotal))")
-                    .font(.headline).monospacedDigit()
+                Text(
+                    "Up to \(formatBytes(overview.spaceTotal))"
+                        + (overview.isMeasuring ? " so far" : "")
+                )
+                .font(.headline).monospacedDigit()
             }
             .padding(WindowLayout.cardPadding)
             .background(

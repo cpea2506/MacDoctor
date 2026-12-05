@@ -12,6 +12,9 @@ struct DoctorChecksTests {
     @Test func outdatedListsNames() {
         #expect(DoctorChecks.outdated("").0 == .ok)
         #expect(DoctorChecks.outdated("git\nnode\n").1 == "2 outdated: git, node")
+        #expect(
+            DoctorChecks.outdated("==> Auto-updating Homebrew\n✔ Fetched\ngit\n").1
+                == "1 outdated: git")
     }
 
     @Test func uptimeCountsDays() {
