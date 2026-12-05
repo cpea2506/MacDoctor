@@ -44,6 +44,8 @@ struct MainWindowView: View {
             LeftoversView(store: model.leftovers)
         case .screen(.downloads):
             DownloadsView(store: model.downloads)
+        case .screen(.largeOld):
+            LargeOldView(store: model.largeOld)
         case .screen(.developerData):
             DeveloperDataView(store: model.developer)
         case .screen(.networkServices):

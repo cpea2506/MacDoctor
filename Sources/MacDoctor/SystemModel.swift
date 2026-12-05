@@ -10,6 +10,7 @@ final class SystemModel {
     let systemLeftovers = SystemLeftoversStore()
     let developer = DeveloperStore()
     let downloads = DownloadsStore()
+    let largeOld = LargeOldStore()
     let network = NetworkStore()
     let privacy = PrivacyStore()
     let health = HealthStore()

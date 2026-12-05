@@ -17,6 +17,10 @@ All notable changes are listed here. The format follows
   leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
   causes, with a link to the page that helps.
 - The sidebar groups pages under Space, Speed and Stale Data.
+- **Large & Old** lists files over 100 MB in your home folder that nothing has used, changed or
+  added for a year. It asks Spotlight, so no disk walk is needed, and skips the Library,
+  Downloads, hidden folders and the inside of packages. Nothing is selected for you, and
+  removal goes to the Trash.
 - **Slow Moments** on the Health page lists when the Mac struggled in the last two weeks and
   which processes were busiest. It stays on this Mac, and Settings has a switch and a Clear
   button.
