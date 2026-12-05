@@ -92,8 +92,8 @@ public enum SystemParsers {
         return items.sorted { $0.bytes > $1.bytes }
     }
 
-    /// The entries directly inside `folder` from `du -k -d1 <folder>`. du also prints the folder's own
-    /// total as the last line, which is dropped, so the list holds only what is inside.
+    /// The entries directly inside `folder`, from `du` output that has one line per entry. A line
+    /// for the folder itself, which `du -d1` adds as its last line, is dropped.
     public static func children(of folder: String, from text: String) -> [DiskItem] {
         let own = folder.hasSuffix("/") && folder.count > 1 ? String(folder.dropLast()) : folder
         return diskItems(from: text).filter { $0.path != own }
