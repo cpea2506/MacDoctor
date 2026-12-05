@@ -34,6 +34,7 @@ All notable changes are listed here. The format follows
 - The History page and its Put Back button. The Trash already holds what can be put back.
 - Slow Moments on the Health page and its Settings switch. The log of slowdowns added little.
 - The Homebrew Updates check.
+- Never Suggest in the context menus and its list in Settings.
 - The Disk Space check. The storage card on the Disk page already shows the same levels, and now
   says what to do when the disk is filling.
 

@@ -42,12 +42,7 @@ final class DownloadsStore {
         }
 
         rows = items.sorted { $0.bytes > $1.bytes }
-        hideIgnored()
         scannedAt = Date()
-    }
-
-    func hideIgnored() {
-        rows.removeAll { IgnoreStore.shared.contains($0.path) }
     }
 
     nonisolated private static func findStaleDownloads() -> [StaleDownload] {

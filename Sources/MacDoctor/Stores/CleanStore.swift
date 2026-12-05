@@ -63,12 +63,7 @@ final class CleanStore {
         }
 
         targets = found.sorted { $0.bytes > $1.bytes }
-        hideIgnored()
         scannedAt = Date()
-    }
-
-    func hideIgnored() {
-        targets.removeAll { IgnoreStore.shared.contains($0.path.path) }
     }
 
     /// Collects running apps' identifiers and names because their caches are in use.

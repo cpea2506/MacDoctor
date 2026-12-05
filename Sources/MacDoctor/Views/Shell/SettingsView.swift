@@ -53,21 +53,6 @@ struct SettingsView: View {
                     Text(loginError).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            if !IgnoreStore.shared.list.paths.isEmpty {
-                Section("Never suggested") {
-                    ForEach(IgnoreStore.shared.list.paths, id: \.self) { path in
-                        HStack {
-                            Text(path).lineLimit(1).truncationMode(.middle)
-                            Spacer()
-                            Button("Remove") { IgnoreStore.shared.remove(path) }
-                                .accessibilityLabel("Remove \(path)")
-                        }
-                    }
-                    Text("A removed item shows up again after the next scan.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
             Section("Monitoring") {
                 Picker("Refresh every", selection: $store.refreshInterval) {
                     ForEach([1.0, 2.0, 3.0, 5.0], id: \.self) {

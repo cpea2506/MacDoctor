@@ -27,12 +27,7 @@ final class LargeOldStore {
         let paths = output.split(separator: "\n").map(String.init)
         let found = await Task.detached { Self.filter(paths, home: home) }.value
         rows = Array(found.sorted { $0.bytes > $1.bytes }.prefix(500))
-        hideIgnored()
         scannedAt = Date()
-    }
-
-    func hideIgnored() {
-        rows.removeAll { IgnoreStore.shared.contains($0.path) }
     }
 
     nonisolated private static func filter(_ paths: [String], home: String) -> [LargeFile] {

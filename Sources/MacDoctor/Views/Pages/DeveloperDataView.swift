@@ -118,7 +118,6 @@ struct DeveloperDataView: View {
         .contextMenu(forSelectionType: DeveloperItem.ID.self) { ids in
             if let path = ids.first {
                 ShowInFinderButton(path: path)
-                NeverSuggestButton(paths: Array(ids), hide: store.hideIgnored)
             }
         } primaryAction: { ids in
             if let path = ids.first { revealInFinder(path) }

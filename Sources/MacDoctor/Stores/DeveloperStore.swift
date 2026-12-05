@@ -96,7 +96,6 @@ final class DeveloperStore {
         }
 
         rows = items.sorted { $0.bytes > $1.bytes }
-        hideIgnored()
         scannedAt = Date()
     }
 
@@ -283,10 +282,6 @@ final class DeveloperStore {
 
         let freed = max(0, before - dockerBuildCache - dockerDanglingImages)
         toolsMessage = "Deleted \(kind.subject). Docker now holds up to \(formatBytes(freed)) less."
-    }
-
-    func hideIgnored() {
-        rows.removeAll { IgnoreStore.shared.contains($0.path) }
     }
 
     nonisolated private static func gatherDeveloperData() -> DeveloperGather {
