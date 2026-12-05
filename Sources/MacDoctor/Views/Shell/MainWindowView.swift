@@ -64,9 +64,11 @@ struct MainWindowView: View {
     }
 
     var body: some View {
-        NavigationSplitView {
+        // The sidebar is always visible: fixed visibility and no toggle in the toolbar.
+        NavigationSplitView(columnVisibility: .constant(.all)) {
             SidebarView(model: model, selection: $selection)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 250)
+                .toolbar(removing: .sidebarToggle)
                 .navigationTitle("MacDoctor")
         } detail: {
             VStack(spacing: 0) {
