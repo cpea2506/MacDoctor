@@ -145,7 +145,8 @@ struct CheckDetailView: View {
 
 #Preview("Check") {
     let store = ChecksStore()
-    let check = DoctorChecks.all[0]
+    // A slow check is not run again within five minutes, so the page keeps the sample result.
+    let check = DoctorChecks.all.first { $0.isSlow } ?? DoctorChecks.all[0]
     store.results = [
         CheckResult(
             id: check.id, title: check.title, icon: check.icon, section: check.section,

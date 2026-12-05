@@ -212,5 +212,8 @@ struct PermissionListView: View {
             status: .notFound, appPath: nil),
     ]
 
+    // A load in progress makes the page skip its own read of this Mac.
+    store.isLoading = true
+
     return PermissionListView(store: store, service: "kTCCServiceAccessibility")
 }

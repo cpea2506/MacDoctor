@@ -8,7 +8,7 @@ import Observation
 final class HistoryStore {
     static let shared = HistoryStore()
 
-    private(set) var log = ActionLog.load()
+    var log = ActionLog.load()
     var message: String?
 
     private var isEnabled: Bool {

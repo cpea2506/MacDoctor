@@ -303,6 +303,7 @@ struct ChecksOverviewView: View {
     model.largeOld.scannedAt = Date()
     model.health.snapshot.pressure = .warning
     model.health.snapshot.diskFreeFraction = 0.28
+    model.health.lastUpdated = Date()
     model.checks.results = DoctorChecks.all.prefix(4).enumerated().map { index, check in
         CheckResult(
             id: check.id, title: check.title, icon: check.icon, section: check.section,

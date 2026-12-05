@@ -1,3 +1,4 @@
+import Foundation
 import MacDoctorCore
 import Observation
 
@@ -92,9 +93,13 @@ final class OverviewStore {
                     .filter { $0.rssKB > 0 }))
     }
 
-    /// Takes one reading, since nothing samples health while the menu bar item is off and no
-    /// live page is open.
+    /// Takes a reading when there is none or it is a minute old, since nothing samples health
+    /// while the menu bar item is off and no live page is open.
     func refreshHealth() async {
+        guard !hasHealthSample || Date().timeIntervalSince(health.lastUpdated) > 60 else {
+            return
+        }
+
         await health.refreshHealth()
     }
 

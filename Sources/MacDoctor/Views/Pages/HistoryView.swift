@@ -88,5 +88,16 @@ struct HistoryView: View {
 }
 
 #Preview("History") {
-    HistoryView(store: HistoryStore.shared)
+    let store = HistoryStore()
+    store.log = ActionLog()
+    store.log.record(
+        ActionEntry(
+            date: Date() - 3_600, page: "Downloads", kind: .trash, count: 2,
+            bytes: 2_600_000_000, names: ["Installer.dmg", "archive.zip"]))
+    store.log.record(
+        ActionEntry(
+            date: Date() - 90_000, page: "Clean", kind: .delete, count: 3, bytes: 2_200_000_000,
+            names: ["org.example.Editor", "Example", "Helper"]))
+
+    return HistoryView(store: store)
 }
