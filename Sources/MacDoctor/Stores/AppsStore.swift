@@ -12,6 +12,9 @@ final class AppsStore {
     var message: String?
 
     func scan() async {
+        guard !isScanning else {
+            return
+        }
         isScanning = true
         defer { isScanning = false }
         rows = await AppScanner.scan()

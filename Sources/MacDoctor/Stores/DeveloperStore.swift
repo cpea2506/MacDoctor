@@ -28,6 +28,9 @@ final class DeveloperStore {
     ]
 
     func scan() async {
+        guard !isScanning else {
+            return
+        }
         isScanning = true
         defer { isScanning = false }
 

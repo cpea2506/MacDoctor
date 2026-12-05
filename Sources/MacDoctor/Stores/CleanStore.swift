@@ -22,6 +22,9 @@ final class CleanStore {
     ]
 
     func scan() async {
+        guard !isScanning else {
+            return
+        }
         isScanning = true
         defer { isScanning = false }
 
@@ -120,7 +123,6 @@ final class CleanStore {
             return
         }
         isScanning = true
-        defer { isScanning = false }
         message = nil
 
         let before = DiskStore.availableBytes()
@@ -141,6 +143,7 @@ final class CleanStore {
         let after = DiskStore.availableBytes()
         freedMB = Int(max(0, after - before) / 1_048_576)
         failedCount = failed
+        isScanning = false
         await scan()
     }
 

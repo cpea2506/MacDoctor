@@ -13,6 +13,9 @@ final class LeftoversStore {
     var message: String?
 
     func scan() async {
+        guard !isScanning else {
+            return
+        }
         isScanning = true
         message = nil
         defer { isScanning = false }
