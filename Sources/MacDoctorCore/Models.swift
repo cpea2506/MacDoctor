@@ -181,15 +181,21 @@ public struct DiskReport: Sendable {
     public init() {}
 }
 
+/// Something the Clean page can delete for good: a log folder, an app's cache and so on.
 public struct CleanTarget: Identifiable, Sendable {
-    public let id: UUID
+    public var id: String { path.path }
     public let path: URL
     public let bytes: Int64
+    /// "Logs", "App caches", "Xcode" or "System caches": what the filter and the Kind column show.
+    public let kind: String
+    /// True for system-wide caches, which only an administrator can delete.
+    public let needsAdmin: Bool
 
-    public init(id: UUID = UUID(), path: URL, bytes: Int64) {
-        self.id = id
+    public init(path: URL, bytes: Int64, kind: String, needsAdmin: Bool = false) {
         self.path = path
         self.bytes = bytes
+        self.kind = kind
+        self.needsAdmin = needsAdmin
     }
 
     public var sizeText: String {
