@@ -45,7 +45,7 @@ MacDoctor deletes things from people's machines, so these are not optional.
 - Judge a command by its exit status, never by searching its output for a word.
 - Anything that needs root goes through the macOS password prompt
   (`AdminScript`). Never ask for or store a password.
-- Do not add network code or telemetry.
+- Keep the update check the only network request MacDoctor makes, and add no telemetry.
 
 ## Style
 

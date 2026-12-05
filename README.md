@@ -67,10 +67,13 @@ The project signs ad hoc, so it builds as is. See
 ## What it runs
 
 MacDoctor is not sandboxed: it runs system tools (`df`, `du`, `vm_stat`,
-`sqlite3`, `networksetup`, `tccutil` and similar) and scans your disk. It
-has no network code and sends nothing anywhere. The two Homebrew
-checks run `brew`, which may use the network on its own. Actions that need
-administrator rights go through the standard macOS password prompt.
+`sqlite3`, `networksetup`, `tccutil` and similar) and scans your disk. Actions
+that need administrator rights go through the standard macOS password prompt.
+
+It sends nothing about your Mac anywhere. Its only network request is the
+update check: one request to GitHub for the latest release, once a day, which
+you can turn off in Settings. The two Homebrew checks run `brew`, which may use
+the network on its own.
 
 ## Contributing
 

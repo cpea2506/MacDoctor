@@ -8,6 +8,10 @@ All notable changes are listed here. The format follows
 
 ### Added
 
+- **Update check.** MacDoctor asks GitHub once a day for the latest release and shows a banner
+  when a newer one exists, with Download (opens the release page) and Later. Settings has a
+  switch and a Check Now button, and the app menu has Check for Updates…. Turning the switch
+  off stops the daily request.
 - An app icon.
 
 ### Changed
