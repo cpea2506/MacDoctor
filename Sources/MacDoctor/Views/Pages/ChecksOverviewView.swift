@@ -57,12 +57,14 @@ struct ChecksOverviewView: View {
                 scan: store.isChecking ? nil : { Task { await store.runAll() } })
         )
         .task {
+            async let sampled: Void = overview.refreshHealth()
             async let measured: Void = overview.measureSpace()
 
             if store.results.isEmpty {
                 await store.runAll()
             }
 
+            await sampled
             await measured
         }
         .toolbar {
