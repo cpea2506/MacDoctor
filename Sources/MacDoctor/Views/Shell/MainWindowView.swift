@@ -78,6 +78,16 @@ struct MainWindowView: View {
                         .padding(.horizontal, WindowLayout.pageInset)
                         .padding(.vertical, WindowLayout.gap)
                 }
+                if let release = model.update.announced {
+                    UpdateBanner(
+                        release: release,
+                        currentVersion: model.update.currentVersion,
+                        download: { model.update.download(release) },
+                        dismiss: { model.update.dismiss(release) }
+                    )
+                    .padding(.horizontal, WindowLayout.pageInset)
+                    .padding(.vertical, WindowLayout.gap)
+                }
                 if selection == .screen(.disk), let storage = model.disk.storage {
                     StorageBanner(storage: storage)
                         .padding(.horizontal, WindowLayout.pageInset)
@@ -98,6 +108,24 @@ struct MainWindowView: View {
                 model.disk.refreshStorage()
                 try? await Task.sleep(for: .seconds(30))
             }
+        }
+        .alert(
+            model.update.answer?.title ?? "",
+            isPresented: Binding(
+                get: { model.update.answer != nil },
+                set: { if !$0 { model.update.answer = nil } }
+            ),
+            presenting: model.update.answer
+        ) { answer in
+            if let release = answer.release {
+                Button("Download") { model.update.download(release) }
+                Button("Later", role: .cancel) {}
+            }
+            else {
+                Button("OK") {}
+            }
+        } message: { answer in
+            Text(answer.message)
         }
         .background(
             HealthMonitor(model: model, isHealthSelected: selection == .screen(.health))

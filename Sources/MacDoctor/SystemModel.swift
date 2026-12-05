@@ -13,4 +13,5 @@ final class SystemModel {
     let network = NetworkStore()
     let privacy = PrivacyStore()
     let health = HealthStore()
+    let update = UpdateStore()
 }
