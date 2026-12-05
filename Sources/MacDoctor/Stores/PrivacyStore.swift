@@ -22,6 +22,15 @@ final class PrivacyStore {
         PermissionServices.sorted(Array(Set(permissions.map(\.entry.service))))
     }
 
+    /// Missing apps whose entries `tccutil` can reset. Entries it cannot address, such as ones named
+    /// by a file path, can only be removed in System Settings.
+    func removable(for service: String) -> [PermissionRow] {
+        permissions.filter {
+            $0.entry.service == service && $0.status == .notFound
+                && StubBundle.isSafeTCCClient($0.entry.client)
+        }
+    }
+
     func notFoundCount(for service: String) -> Int {
         permissions.filter { $0.entry.service == service && $0.status == .notFound }.count
     }
@@ -96,11 +105,9 @@ final class PrivacyStore {
     /// identifier macOS no longer knows, so each one gets a stand-in app registered for a moment,
     /// and is unregistered and deleted straight after. Nothing for installed apps is touched.
     func removeStale(service: String) async {
-        let targets = permissions.filter {
-            $0.entry.service == service && $0.status == .notFound
-                && StubBundle.isSafeBundleID($0.entry.client)
-        }
+        let targets = removable(for: service)
         guard !targets.isEmpty else {
+            message = "macOS only lets System Settings remove these. Use Open in System Settings."
             return
         }
         isRemoving = true
@@ -142,7 +149,7 @@ final class PrivacyStore {
     {
         var resets: [(service: String, bundleID: String, stub: String)] = []
         for row in rows {
-            let stub = folder.appendingPathComponent("\(row.entry.client).app")
+            let stub = folder.appendingPathComponent("\(UUID().uuidString).app")
             if (try? Self.writeStandIn(at: stub, bundleID: row.entry.client)) != nil {
                 resets.append((row.entry.service, row.entry.client, stub.path))
             }
@@ -161,7 +168,7 @@ final class PrivacyStore {
 
     /// Registers a stand-in app for `bundleID`, resets its permission, and removes the stand-in.
     private func resetWithStandIn(bundleID: String, tccName: String, in folder: URL) async {
-        let stub = folder.appendingPathComponent("\(bundleID).app")
+        let stub = folder.appendingPathComponent("\(UUID().uuidString).app")
         defer { try? FileManager.default.removeItem(at: stub) }
         do {
             try Self.writeStandIn(at: stub, bundleID: bundleID)

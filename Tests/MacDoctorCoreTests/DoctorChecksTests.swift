@@ -43,12 +43,13 @@ struct DoctorChecksTests {
         let output =
             "--- com.apple.system_extension.network_extension\n"
             + "enabled\tactive\tteamID\tbundleID (version)\tname\t[state]\n"
-            + "*\t*\t6GX8KVTR9H\tcom.twingate.tunnel (1/2)\tTwingate\t[activated enabled]\n"
-            + "\t\tW5364U7YZB\tio.tailscale.ext (1/2)\tTailscale Network Extension\t[terminated waiting to uninstall on reboot]\n"
-        #expect(DoctorChecks.extensionsWaitingForRestart(output) == ["Tailscale Network Extension"])
+            + "*\t*\tAAAAAAAAAA\tcom.example.tunnel (1/2)\tExample Tunnel\t[activated enabled]\n"
+            + "\t\tBBBBBBBBBB\tio.example.vpn.ext (1/2)\tExample VPN Network Extension\t[terminated waiting to uninstall on reboot]\n"
+        #expect(
+            DoctorChecks.extensionsWaitingForRestart(output) == ["Example VPN Network Extension"])
         #expect(
             DoctorChecks.pendingRemovals(output) == (
-                .warn, "Tailscale Network Extension waits for a restart"
+                .warn, "Example VPN Network Extension waits for a restart"
             ))
         #expect(DoctorChecks.pendingRemovals("") == (.ok, "Nothing waits for a restart"))
         let two = output + output

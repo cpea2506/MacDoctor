@@ -10,8 +10,8 @@ struct NetworkServicesTests {
         (2) Thunderbolt 1
         (Hardware Port: Thunderbolt 1, Device: en1)
 
-        (3) Tailscale
-        (Hardware Port: io.tailscale.ipn.macsys, Device: )
+        (3) Example VPN
+        (Hardware Port: io.example.vpn.macsys, Device: )
 
         (*) Old VPN
         (Hardware Port: com.example.oldvpn, Device: )
@@ -19,7 +19,7 @@ struct NetworkServicesTests {
 
     @Test func parsesNamesPortsAndDevices() {
         let services = NetworkServices.parse(output)
-        #expect(services.map(\.name) == ["Wi-Fi", "Thunderbolt 1", "Tailscale", "Old VPN"])
+        #expect(services.map(\.name) == ["Wi-Fi", "Thunderbolt 1", "Example VPN", "Old VPN"])
         #expect(services[0].device == "en0")
         #expect(services[2].device == "")
         #expect(!services[0].isDisabled)
@@ -30,7 +30,7 @@ struct NetworkServicesTests {
         let services = NetworkServices.parse(output)
         #expect(services[0].ownerBundleID == nil)
         #expect(services[1].ownerBundleID == nil)
-        #expect(services[2].ownerBundleID == "io.tailscale.ipn.macsys")
+        #expect(services[2].ownerBundleID == "io.example.vpn.macsys")
         #expect(services[3].ownerBundleID == "com.example.oldvpn")
     }
 

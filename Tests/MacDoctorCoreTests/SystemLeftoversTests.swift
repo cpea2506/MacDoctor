@@ -3,24 +3,24 @@ import Testing
 
 struct SystemLeftoversTests {
     @Test func vendorPrefixIsTheFirstTwoLabels() {
-        #expect(SystemLeftoverRules.vendorPrefix("com.softraid.driver.SoftRAID") == "com.softraid")
-        #expect(SystemLeftoverRules.vendorPrefix("com.google.Keystone") == "com.google")
+        #expect(SystemLeftoverRules.vendorPrefix("com.example.driver.Disk") == "com.example")
+        #expect(SystemLeftoverRules.vendorPrefix("com.acme.updater") == "com.acme")
         #expect(SystemLeftoverRules.vendorPrefix("kext") == nil)
         #expect(SystemLeftoverRules.vendorPrefix("a.b") == nil)
     }
 
     @Test func sharingAVendorWithAnInstalledOrRunningAppMeansInUse() {
-        let installed: Set<String> = ["com.google.Chrome"]
+        let installed: Set<String> = ["com.acme.browser"]
         #expect(
             SystemLeftoverRules.isInUse(
-                bundleID: "com.google.Keystone.Agent", installed: installed, running: []))
+                bundleID: "com.acme.updater.Agent", installed: installed, running: []))
         #expect(
             SystemLeftoverRules.isInUse(
-                bundleID: "com.softraid.driver.SoftRAID", installed: installed,
-                running: ["com.softraid.softraid"]))
+                bundleID: "com.example.driver.Disk", installed: installed,
+                running: ["com.example.disk"]))
         #expect(
             !SystemLeftoverRules.isInUse(
-                bundleID: "com.softraid.driver.SoftRAID", installed: installed, running: []))
+                bundleID: "com.example.driver.Disk", installed: installed, running: []))
         // A name with no vendor cannot be judged, so it is treated as in use.
         #expect(SystemLeftoverRules.isInUse(bundleID: "mystery", installed: [], running: []))
     }

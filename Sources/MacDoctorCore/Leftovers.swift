@@ -34,14 +34,14 @@ public enum LeftoverScanner {
     private static let ignoredPrefixes = ["com.apple.", "group.", "org.swift.", "sh.brew."]
 
     /// True when `id` is an installed app or one of its helpers and extensions, whose identifiers
-    /// start with the app's own ("site.kaylees.Wipr2.WiprBlockerNetwork" for "site.kaylees.Wipr2").
+    /// start with the app's own ("org.example.Notes.Helper" for "org.example.Notes").
     public static func belongsToInstalled(_ id: String, installed: Set<String>) -> Bool {
         installed.contains { id == $0 || id.hasPrefix($0 + ".") }
     }
 
     /// The bundle identifier an item is named after, or nil when the name is not one. A name must look
     /// like reverse-DNS with at least three parts ("org.example.App"), so ordinary folder names such
-    /// as "Google" or "Code Cache" never match. Apple's own identifiers are skipped.
+    /// as "Vendor" or "Code Cache" never match. Apple's own identifiers are skipped.
     public static func bundleID(fromItemName name: String, stripping suffix: String) -> String? {
         var id = name
         if !suffix.isEmpty {
