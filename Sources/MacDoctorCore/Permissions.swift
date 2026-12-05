@@ -24,7 +24,7 @@ public struct PermissionEntry: Identifiable, Sendable, Equatable {
     }
 
     /// A readable name for an entry that has no app to ask: the last part of its identifier,
-    /// skipping a trailing hash ("CrossOverHelper.4DB4563826BAD0EB2F6…" shows as "CrossOverHelper").
+    /// skipping a trailing hash ("Helper.4DB4563826BAD0EB2F6…" shows as "Helper").
     public var displayName: String {
         if clientType != 0 {
             return (client as NSString).lastPathComponent
@@ -204,18 +204,33 @@ public enum StubBundle {
         return plain(first) && id.allSatisfy { plain($0) || ".-_".contains($0) }
     }
 
+    /// Whether a TCC client name may be passed to `tccutil` and written into a stand-in bundle.
+    /// Some apps register names with spaces and colons, such as "unity.Studio Name.Game", so those
+    /// are allowed. Every name is quoted in commands and escaped in the plist, and the stand-in
+    /// folder is named by number, so the name never reaches a path.
+    public static func isSafeTCCClient(_ id: String) -> Bool {
+        guard let first = id.first, id.count <= 200, !id.contains("..") else {
+            return false
+        }
+        func plain(_ character: Character) -> Bool {
+            character.isASCII && (character.isLetter || character.isNumber)
+        }
+        return plain(first) && id.allSatisfy { plain($0) || " .-_:+,()".contains($0) }
+    }
+
     public static func infoPlist(bundleID: String) -> String {
-        """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0"><dict>
-        <key>CFBundleIdentifier</key><string>\(bundleID)</string>
-        <key>CFBundleName</key><string>MacDoctorStub</string>
-        <key>CFBundleExecutable</key><string>stub</string>
-        <key>CFBundlePackageType</key><string>APPL</string>
-        <key>LSUIElement</key><true/>
-        </dict></plist>
-        """
+        let id = xmlEscaped(bundleID)
+        return """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+            <plist version="1.0"><dict>
+            <key>CFBundleIdentifier</key><string>\(id)</string>
+            <key>CFBundleName</key><string>MacDoctorStub</string>
+            <key>CFBundleExecutable</key><string>stub</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>LSUIElement</key><true/>
+            </dict></plist>
+            """
     }
 
     /// One shell command that resets the permission of each app with `tccutil`, for entries that
@@ -224,7 +239,7 @@ public enum StubBundle {
     public static func adminResetCommand(
         resets: [(service: String, bundleID: String, stub: String)], lsregister: String
     ) -> String? {
-        let steps = resets.filter { isSafeBundleID($0.bundleID) }.map { reset -> String in
+        let steps = resets.filter { isSafeTCCClient($0.bundleID) }.map { reset -> String in
             let name = AdminScript.quote(tccutilService(for: reset.service))
             let id = AdminScript.quote(reset.bundleID)
             let stub = AdminScript.quote(reset.stub)
@@ -233,6 +248,13 @@ public enum StubBundle {
                 + "\(register) -u \(stub)"
         }
         return steps.isEmpty ? nil : steps.joined(separator: "; ")
+    }
+
+    private static func xmlEscaped(_ text: String) -> String {
+        text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(
+            of: "<", with: "&lt;"
+        )
+        .replacingOccurrences(of: ">", with: "&gt;")
     }
 
     /// The name `tccutil` takes: the TCC service without its `kTCCService` prefix.

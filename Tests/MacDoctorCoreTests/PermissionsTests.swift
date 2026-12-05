@@ -96,11 +96,11 @@ struct PermissionsTests {
     }
 
     @Test func entriesWithoutAnAppGetAReadableName() {
-        #expect(entry("com.jivecode.vitals").displayName == "vitals")
-        #expect(entry("com.alienator88.Pearcleaner").displayName == "Pearcleaner")
+        #expect(entry("org.example.Monitor").displayName == "Monitor")
+        #expect(entry("com.example.Cleaner").displayName == "Cleaner")
         #expect(
-            entry("com.codeweavers.CrossOverHelper.4DB4563826BAD0EB2F6AB0C1").displayName
-                == "CrossOverHelper")
+            entry("com.example.Helper.4DB4563826BAD0EB2F6AB0C1").displayName
+                == "Helper")
         #expect(
             entry("/usr/libexec/sshd-keygen-wrapper", type: 1).displayName == "sshd-keygen-wrapper")
     }
@@ -139,5 +139,24 @@ struct PermissionAdminCommandTests {
                 resets: [("kTCCServiceAccessibility", "x; rm -rf ~", "/tmp/x.app")],
                 lsregister: lsregister) == nil)
         #expect(StubBundle.adminResetCommand(resets: [], lsregister: lsregister) == nil)
+    }
+}
+
+struct TCCClientTests {
+    @Test func acceptsNamesWithSpacesAndColonsThatUnityGamesRegister() {
+        #expect(StubBundle.isSafeTCCClient("unity.Example Studio.Sample Game"))
+        #expect(StubBundle.isSafeTCCClient("unity.Example Studio.Game: Subtitle"))
+        #expect(StubBundle.isSafeTCCClient("com.example.App-2_x"))
+    }
+
+    @Test func stillRefusesAnythingThatCouldEscapeAQuoteOrAPath() {
+        for bad in ["", " leading", "a/b", "a;b", "a$(x)", "a`x`", "a\"b", "a'b", "a..b", "a\nb"] {
+            #expect(!StubBundle.isSafeTCCClient(bad), "\(bad)")
+        }
+    }
+
+    @Test func escapesTheIdentifierInTheStandInPlist() {
+        let plist = StubBundle.infoPlist(bundleID: "unity.A & B")
+        #expect(plist.contains("<string>unity.A &amp; B</string>"))
     }
 }

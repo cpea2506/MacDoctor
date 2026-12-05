@@ -16,16 +16,16 @@ struct CleanRulesTests {
 
     @Test func offersOnlyCachesOfAppsThatAreNotRunning() throws {
         let root = try makeFolder([
-            "com.apple.Safari", "com.spotify.client", "com.slack.app", "com.slack.app.ShipIt",
-            "Firefox", ".hidden", "Homebrew", "CloudKit", "GeoServices",
+            "com.apple.Safari", "com.example.player", "com.example.chat", "com.example.chat.ShipIt",
+            "Browser", ".hidden", "Homebrew", "CloudKit", "GeoServices",
         ])
         defer { try? FileManager.default.removeItem(at: root) }
         let found = CleanRules.cacheFolders(
             in: root, skipping: [root.appendingPathComponent("Homebrew").path],
-            runningNames: ["com.slack.app", "firefox"])
-        // Apple's, hidden, skipped and running apps' folders are left out. "com.slack.app.ShipIt"
+            runningNames: ["com.example.chat", "browser"])
+        // Apple's, hidden, skipped and running apps' folders are left out. "com.example.chat.ShipIt"
         // belongs to the running Slack too.
-        #expect(Set(found.map(\.lastPathComponent)) == ["com.spotify.client"])
+        #expect(Set(found.map(\.lastPathComponent)) == ["com.example.player"])
     }
 
     @Test func onlyDirectChildrenOfSystemCachesAreDeletedAsRoot() {

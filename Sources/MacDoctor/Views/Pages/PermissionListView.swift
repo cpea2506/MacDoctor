@@ -25,7 +25,7 @@ struct PermissionListView: View {
         RemovalWording(
             .remove,
             subject: RemovalWording.subject(
-                count: store.notFoundCount(for: service), singular: "entry", plural: "entries"))
+                count: store.removable(for: service).count, singular: "entry", plural: "entries"))
     }
 
     private var title: String {
@@ -65,7 +65,7 @@ struct PermissionListView: View {
                     { revealInFinder(path) }
                 },
                 destructiveTitle: wording.button,
-                destructive: store.notFoundCount(for: service) == 0 || store.isRemoving
+                destructive: store.removable(for: service).isEmpty || store.isRemoving
                     || !query.isEmpty
                     ? nil : { confirmRemoval = true })
         )
@@ -162,13 +162,18 @@ struct PermissionListView: View {
     private var bar: some View {
         let all = store.permissions.filter { $0.entry.service == service }
         let missing = all.filter { $0.status == .notFound }.count
+        let removableCount = store.removable(for: service).count
+        let settingsOnly = missing - removableCount
         let needsPassword = all.contains { $0.status == .notFound && $0.entry.isSystemWide }
         return HStack(spacing: 16) {
             BarSummary(
                 title: "\(all.count) entries · \(missing) not found",
                 hint: "Remove resets every entry whose app is no longer installed."
                     + (needsPassword
-                        ? " This list is system-wide, so it asks for your password." : ""),
+                        ? " This list is system-wide, so it asks for your password." : "")
+                    + (settingsOnly > 0
+                        ? " \(counted(settingsOnly, "entry")) can only be removed in System Settings."
+                        : ""),
                 result: store.message)
             Spacer()
             Button("Open in System Settings") { store.openPrivacySettings(for: service) }
@@ -177,7 +182,7 @@ struct PermissionListView: View {
             }
             Button(wording.button) { confirmRemoval = true }
                 .removalStyle(.remove)
-                .disabled(missing == 0 || store.isRemoving || !query.isEmpty)
+                .disabled(removableCount == 0 || store.isRemoving || !query.isEmpty)
                 .help(
                     "Remove resets every missing entry, not only the ones shown. Clear the search first."
                 )

@@ -29,7 +29,7 @@ public struct SystemLeftover: Identifiable, Sendable {
 }
 
 public enum SystemLeftoverRules {
-    /// The first two labels of a bundle identifier: "com.softraid" for "com.softraid.driver.SoftRAID".
+    /// The first two labels of a bundle identifier: "com.example" for "com.example.driver.Disk".
     public static func vendorPrefix(_ id: String) -> String? {
         let labels = id.split(separator: ".")
         return labels.count >= 3 ? labels.prefix(2).joined(separator: ".") : nil
