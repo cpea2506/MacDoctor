@@ -9,7 +9,6 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("showInMenuBar") private var showInMenuBar = true
     @AppStorage("nudges") private var nudges = false
-    @AppStorage("logSlowMoments") private var logSlowMoments = true
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
@@ -76,9 +75,6 @@ struct SettingsView: View {
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                Toggle("Remember when my Mac was slow", isOn: $logSlowMoments)
-                Button("Clear Slow Moments") { store.clearSlowMoments() }
-                    .disabled(store.slowMoments.moments.isEmpty)
             }
         }
         .formStyle(.grouped)

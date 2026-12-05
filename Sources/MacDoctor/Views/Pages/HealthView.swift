@@ -15,7 +15,6 @@ struct HealthView: View {
     @State private var sort: TopMetric = .cpu
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selection: ProcessSample.ID?
-    @State private var showingMoments = false
 
     private var selectedProcess: ProcessSample? {
         rows.first { $0.id == selection }
@@ -58,13 +57,6 @@ struct HealthView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
-            }
-            ToolbarItem {
-                Button("Slow Moments", systemImage: "clock.arrow.circlepath") {
-                    showingMoments = true
-                }
-                .help("Times this Mac struggled")
-                .popover(isPresented: $showingMoments) { SlowMomentsList(store: store) }
             }
             ScanActivityItem(isActive: false)
         }
