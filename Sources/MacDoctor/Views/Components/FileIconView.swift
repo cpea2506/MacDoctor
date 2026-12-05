@@ -27,11 +27,14 @@ private final class IconCache {
         if let image = images[path] {
             return image
         }
+
         if images.count > 400 {
             images.removeAll()
         }
+
         let image = NSWorkspace.shared.icon(forFile: path)
         images[path] = image
+
         return image
     }
 }

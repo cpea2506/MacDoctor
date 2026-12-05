@@ -49,13 +49,11 @@ struct AppsView: View {
         VStack(spacing: 0) {
             if store.rows.isEmpty {
                 ScanningView(
-                    icon: "square.grid.2x2",
-                    title: "Scanning apps…",
+                    icon: "square.grid.2x2", title: "Scanning apps…",
                     message:
                         "Lists every installed and built-in app with size, source, chip support and last use."
                 )
-            }
-            else {
+            } else {
                 Table(items, selection: $selection, sortOrder: $sortOrder) {
                     TableColumn("App", value: \.name) { app in
                         HStack(spacing: 6) {
@@ -65,49 +63,33 @@ struct AppsView: View {
                     }
                     TableColumn("Version", value: \.version) {
                         Text($0.version).foregroundStyle(.secondary)
-                    }
-                    .width(80)
-                    TableColumn("Source", value: \.sourceName) {
-                        Text($0.source.rawValue)
-                    }
-                    .width(
-                        80
-                    )
+                    }.width(80)
+                    TableColumn("Source", value: \.sourceName) { Text($0.source.rawValue) }.width(
+                        80)
                     TableColumn("Chip", value: \.archName) { app in
                         if app.arch == .intel {
                             StatusLabel(
-                                app.arch.rawValue,
-                                symbol: "exclamationmark.triangle.fill",
-                                tint: .orange
-                            )
-                        }
-                        else {
+                                app.arch.rawValue, symbol: "exclamationmark.triangle.fill",
+                                tint: .orange)
+                        } else {
                             Text(app.arch.rawValue)
                         }
                     }
                     .width(100)
                     TableColumn("Last Used", value: \.lastUsedSort) { app in
                         let when =
-                            app.lastUsed?.formatted(.relative(presentation: .named))
-                            ?? "Never"
+                            app.lastUsed?.formatted(.relative(presentation: .named)) ?? "Never"
+
                         if app.isUnused() {
-                            StatusLabel(
-                                when,
-                                symbol: "clock.badge.exclamationmark",
-                                tint: .orange
-                            )
-                        }
-                        else {
+                            StatusLabel(when, symbol: "clock.badge.exclamationmark", tint: .orange)
+                        } else {
                             Text(when).foregroundStyle(.secondary)
                         }
                     }
                     .width(110)
                     TableColumn("Size", value: \.bytes) { app in
-                        Text(formatBytes(app.bytes)).monospacedDigit()
-                            .frame(
-                                maxWidth: .infinity,
-                                alignment: .trailing
-                            )
+                        Text(formatBytes(app.bytes)).monospacedDigit().frame(
+                            maxWidth: .infinity, alignment: .trailing)
                     }
                     .width(90)
                 }
@@ -128,8 +110,7 @@ struct AppsView: View {
                         title: "\(store.rows.count) apps · \(totalSize)",
                         hint:
                             "Select an app to move it to the Trash. Built-in apps cannot be removed.",
-                        result: store.message
-                    )
+                        result: store.message)
                     Spacer()
                     Text("\(store.rows.filter { $0.isUnused() }.count) unused 90d+")
                     Text("\(store.rows.filter { $0.arch == .intel }.count) Intel-only")
@@ -155,8 +136,7 @@ struct AppsView: View {
                 destructiveTitle: selected.map { wording($0).button },
                 destructive: selected.flatMap { app in
                     store.canRemove(app) ? { review(app) } : nil
-                }
-            )
+                })
         )
         .onChange(of: selection) { store.message = nil }
         .sheet(item: $plan) { plan in

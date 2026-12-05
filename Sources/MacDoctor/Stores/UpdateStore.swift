@@ -39,6 +39,7 @@ final class UpdateStore {
         if case .available(let release) = state, release.version != dismissedVersion {
             return release
         }
+
         return nil
     }
 
@@ -50,6 +51,7 @@ final class UpdateStore {
         guard enabled, Date().timeIntervalSince1970 - last > 86_400 else {
             return
         }
+
         await check(userInitiated: false)
     }
 
@@ -58,6 +60,7 @@ final class UpdateStore {
         guard state != .checking else {
             return
         }
+
         state = .checking
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "lastUpdateCheck")
 
@@ -65,6 +68,7 @@ final class UpdateStore {
         guard userInitiated else {
             return
         }
+
         switch state {
         case .available(let release):
             answer = Answer(
@@ -108,6 +112,7 @@ final class UpdateStore {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+
             switch status {
             case 200:
                 if let release = AppUpdate.release(fromJSON: data),
@@ -115,6 +120,7 @@ final class UpdateStore {
                 {
                     return .available(release)
                 }
+
                 return .upToDate
             case 404:
                 return .upToDate
@@ -123,8 +129,7 @@ final class UpdateStore {
             default:
                 return .failed("GitHub answered with status \(status).")
             }
-        }
-        catch {
+        } catch {
             return .failed(error.localizedDescription)
         }
     }

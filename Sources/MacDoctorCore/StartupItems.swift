@@ -15,13 +15,8 @@ public struct StartupItem: Identifiable, Sendable {
     public let program: String
     public let status: StartupStatus
 
-    public init(
-        label: String,
-        scope: String,
-        path: String,
-        program: String,
-        status: StartupStatus
-    ) {
+    public init(label: String, scope: String, path: String, program: String, status: StartupStatus)
+    {
         self.label = label
         self.scope = scope
         self.path = path
@@ -31,42 +26,32 @@ public struct StartupItem: Identifiable, Sendable {
 
     /// Pure: turns a launchd plist into an item. `exists` answers whether a program path is executable.
     public static func parse(
-        _ plist: [String: Any],
-        path: String,
-        scope: String,
-        exists: (String) -> Bool
+        _ plist: [String: Any], path: String, scope: String, exists: (String) -> Bool
     ) -> StartupItem {
         let program =
-            plist["Program"] as? String ?? (plist["ProgramArguments"] as? [String])?.first
-            ?? ""
+            plist["Program"] as? String ?? (plist["ProgramArguments"] as? [String])?.first ?? ""
         let status: StartupStatus
+
         if plist["Disabled"] as? Bool == true {
             status = .disabled
-        }
-        else if program.hasPrefix("/") && !exists(program) {
+        } else if program.hasPrefix("/") && !exists(program) {
             status = .missing
-        }
-        else {
+        } else {
             status = .active
         }
+
         let label =
             plist["Label"] as? String
             ?? ((path as NSString).lastPathComponent as NSString).deletingPathExtension
-        return StartupItem(
-            label: label,
-            scope: scope,
-            path: path,
-            program: program,
-            status: status
-        )
+
+        return StartupItem(label: label, scope: scope, path: path, program: program, status: status)
     }
 
     /// Login items are simply removed; an agent or daemon plist goes to the Trash.
     public var removalWording: RemovalWording {
         RemovalWording(
             scope == "Login Item" ? .remove : .trash,
-            subject: RemovalWording.subject(name: label, count: 1)
-        )
+            subject: RemovalWording.subject(name: label, count: 1))
     }
 
     /// System-wide agents and daemons live in /Library and need an administrator password to remove.
@@ -78,12 +63,10 @@ public struct StartupItem: Identifiable, Sendable {
     /// through `AdminScript.run`. `domain` is the launchd domain ("system" for daemons,
     /// "gui/<uid>" for global agents).
     public static func adminRemovalCommand(
-        path: String,
-        trashPath: String,
-        domain: String,
-        owner: String
+        path: String, trashPath: String, domain: String, owner: String
     ) -> String {
         let quote = AdminScript.quote
+
         return "/bin/launchctl bootout \(domain) \(quote(path)); "
             + "/bin/mv \(quote(path)) \(quote(trashPath)); "
             + "/usr/sbin/chown \(owner) \(quote(trashPath))"
@@ -91,11 +74,9 @@ public struct StartupItem: Identifiable, Sendable {
 
     /// AppleScript that deletes one login item. Quotes and backslashes in the name are escaped.
     public static func removeLoginItemScript(name: String) -> String {
-        let escaped = name.replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(
-                of: "\"",
-                with: "\\\""
-            )
+        let escaped = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(
+            of: "\"", with: "\\\"")
+
         return "tell application \"System Events\" to delete login item \"\(escaped)\""
     }
 
@@ -106,12 +87,9 @@ public struct StartupItem: Identifiable, Sendable {
             .filter { !$0.isEmpty }
             .map {
                 StartupItem(
-                    label: $0,
-                    scope: "Login Item",
-                    path: "login-item:\($0)",
+                    label: $0, scope: "Login Item", path: "login-item:\($0)",
                     program: "System Settings",
-                    status: .active
-                )
+                    status: .active)
             }
     }
 
@@ -122,28 +100,20 @@ public struct StartupItem: Identifiable, Sendable {
             ("/Library/LaunchAgents", "Global Agent"),
             ("/Library/LaunchDaemons", "Daemon"),
         ]
-        return
-            places.flatMap { dir, scope -> [StartupItem] in
-                ((try? fileManager.contentsOfDirectory(atPath: dir)) ?? [])
-                    .filter { $0.hasSuffix(".plist") }
-                    .compactMap { name in
-                        let path = "\(dir)/\(name)"
-                        guard
-                            let plist = NSDictionary(contentsOfFile: path)
-                                as? [String: Any]
-                        else {
-                            return nil
-                        }
-                        return parse(
-                            plist,
-                            path: path,
-                            scope: scope,
-                            exists: fileManager.isExecutableFile
-                        )
+
+        return places.flatMap { dir, scope -> [StartupItem] in
+            ((try? fileManager.contentsOfDirectory(atPath: dir)) ?? [])
+                .filter { $0.hasSuffix(".plist") }
+                .compactMap { name in
+                    let path = "\(dir)/\(name)"
+                    guard let plist = NSDictionary(contentsOfFile: path) as? [String: Any] else {
+                        return nil
                     }
-            }
-            .sorted {
-                $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending
-            }
+
+                    return parse(
+                        plist, path: path, scope: scope, exists: fileManager.isExecutableFile)
+                }
+        }
+        .sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
     }
 }

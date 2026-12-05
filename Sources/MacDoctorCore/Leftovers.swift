@@ -31,9 +31,7 @@ public enum LeftoverScanner {
 
     /// Names that are not an app's own: shared group containers, Apple, and command-line tools
     /// (Homebrew, SwiftPM) that keep files here without being an app.
-    private static let ignoredPrefixes = [
-        "com.apple.", "group.", "org.swift.", "sh.brew.",
-    ]
+    private static let ignoredPrefixes = ["com.apple.", "group.", "org.swift.", "sh.brew."]
 
     /// True when `id` is an installed app or one of its helpers and extensions, whose identifiers
     /// start with the app's own ("org.example.Notes.Helper" for "org.example.Notes").
@@ -44,17 +42,17 @@ public enum LeftoverScanner {
     /// The bundle identifier an item is named after, or nil when the name is not one. A name must look
     /// like reverse-DNS with at least three parts ("org.example.App"), so ordinary folder names such
     /// as "Vendor" or "Code Cache" never match. Apple's own identifiers are skipped.
-    public static func bundleID(
-        fromItemName name: String,
-        stripping suffix: String
-    ) -> String? {
+    public static func bundleID(fromItemName name: String, stripping suffix: String) -> String? {
         var id = name
+
         if !suffix.isEmpty {
             guard id.hasSuffix(suffix) else {
                 return nil
             }
+
             id = String(id.dropLast(suffix.count))
         }
+
         let parts = id.split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count >= 3, !ignoredPrefixes.contains(where: id.hasPrefix),
             StubBundle.isSafeBundleID(id),
@@ -63,6 +61,7 @@ public enum LeftoverScanner {
         else {
             return nil
         }
+
         return parts.allSatisfy({ !$0.isEmpty }) ? id : nil
     }
 }

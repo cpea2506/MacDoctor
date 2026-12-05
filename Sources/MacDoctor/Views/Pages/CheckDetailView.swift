@@ -22,19 +22,16 @@ struct CheckDetailView: View {
                         if result.status == .warn || result.status == .critical {
                             remedySection
                         }
+
                         evidenceSection(result)
                     }
                     .padding(WindowLayout.pageInset)
                     .frame(maxWidth: 720, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 }
-            }
-            else {
+            } else {
                 ScanningView(
-                    icon: check.icon,
-                    title: check.title,
-                    message: check.about
-                )
+                    icon: check.icon, title: check.title, message: check.about)
             }
         }
         .navigationTitle(check.title)
@@ -42,13 +39,13 @@ struct CheckDetailView: View {
             \.pageActions,
             PageActions(
                 scanTitle: "Run Check",
-                scan: isRunning ? nil : { Task { await store.run(check) } }
-            )
+                scan: isRunning ? nil : { Task { await store.run(check) } })
         )
         // Quick checks refresh on open. A slow one runs again only when its answer is five minutes
         // old, so a fix made in the meantime shows up without waiting for every visit.
         .task(id: check.id) {
             let age = result.map { Date().timeIntervalSince($0.ranAt) } ?? .infinity
+
             if !check.isSlow || age > 300 {
                 await store.run(check)
             }
@@ -73,22 +70,16 @@ struct CheckDetailView: View {
                     .textCase(.uppercase)
                     .foregroundStyle(result.status.color)
                 Text(result.summary).font(.title3.bold())
-                Text(
-                    "Checked at \(result.ranAt.formatted(date: .omitted, time: .standard))"
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                Text("Checked at \(result.ranAt.formatted(date: .omitted, time: .standard))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Spacer()
         }
         .padding(WindowLayout.cardPadding)
         .background(
             result.status.color.opacity(0.10),
-            in: RoundedRectangle(
-                cornerRadius: WindowLayout.cardRadius,
-                style: .continuous
-            )
-        )
+            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
     }
 
     private var remedySection: some View {
@@ -107,10 +98,7 @@ struct CheckDetailView: View {
                     .controlSize(.small)
                 }
                 .padding(12)
-                .background(
-                    .quaternary.opacity(0.5),
-                    in: RoundedRectangle(cornerRadius: 10)
-                )
+                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
             }
         }
     }
@@ -126,17 +114,13 @@ struct CheckDetailView: View {
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
-                    .background(
-                        .quaternary.opacity(0.4),
-                        in: RoundedRectangle(cornerRadius: 10)
-                    )
+                    .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
             }
         }
     }
 
     private func section<Content: View>(
-        _ title: String,
-        @ViewBuilder content: () -> Content
+        _ title: String, @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.headline)

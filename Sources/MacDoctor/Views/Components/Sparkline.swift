@@ -9,23 +9,14 @@ struct Sparkline: View {
 
     var body: some View {
         Chart(Array(values.enumerated()), id: \.offset) { sample in
-            AreaMark(
-                x: .value("Sample", sample.offset),
-                y: .value("Value", sample.element)
-            )
-            .foregroundStyle(
-                .linearGradient(
-                    colors: [tint.opacity(0.35), tint.opacity(0.02)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            LineMark(
-                x: .value("Sample", sample.offset),
-                y: .value("Value", sample.element)
-            )
-            .foregroundStyle(tint)
-            .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+            AreaMark(x: .value("Sample", sample.offset), y: .value("Value", sample.element))
+                .foregroundStyle(
+                    .linearGradient(
+                        colors: [tint.opacity(0.35), tint.opacity(0.02)],
+                        startPoint: .top, endPoint: .bottom))
+            LineMark(x: .value("Sample", sample.offset), y: .value("Value", sample.element))
+                .foregroundStyle(tint)
+                .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)

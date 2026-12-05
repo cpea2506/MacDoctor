@@ -13,11 +13,7 @@ struct UninstallSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selected: Set<String>
 
-    init(
-        plan: UninstallPlan,
-        wording: RemovalWording,
-        confirm: @escaping (Set<String>) -> Void
-    ) {
+    init(plan: UninstallPlan, wording: RemovalWording, confirm: @escaping (Set<String>) -> Void) {
         self.plan = plan
         self.wording = wording
         self.confirm = confirm
@@ -50,12 +46,10 @@ struct UninstallSheet: View {
             }
 
             HStack {
-                Text(
-                    "\(selected.count) of \(plan.items.count) · \(formatBytes(chosenBytes))"
-                )
-                .font(.callout)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
+                Text("\(selected.count) of \(plan.items.count) · \(formatBytes(chosenBytes))")
+                    .font(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
@@ -73,6 +67,7 @@ struct UninstallSheet: View {
 
     private func row(for item: FootprintItem) -> some View {
         let isApp = item.kind == "App"
+
         return Toggle(isOn: binding(for: item)) {
             HStack(spacing: 8) {
                 FileIconView(path: item.path, size: 16)
@@ -101,11 +96,9 @@ struct UninstallSheet: View {
             set: { isOn in
                 if isOn {
                     selected.insert(item.path)
-                }
-                else {
+                } else {
                     selected.remove(item.path)
                 }
-            }
-        )
+            })
     }
 }

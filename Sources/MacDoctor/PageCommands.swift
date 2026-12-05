@@ -13,11 +13,9 @@ struct PageCommands: Commands {
                 .keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(actions?.showInFinder == nil)
             Divider()
-            Button(actions?.destructiveTitle ?? "Move to Trash…") {
-                actions?.destructive?()
-            }
-            .keyboardShortcut(.delete, modifiers: .command)
-            .disabled(actions?.destructive == nil)
+            Button(actions?.destructiveTitle ?? "Move to Trash…") { actions?.destructive?() }
+                .keyboardShortcut(.delete, modifiers: .command)
+                .disabled(actions?.destructive == nil)
         }
     }
 }

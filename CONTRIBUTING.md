@@ -51,6 +51,10 @@ MacDoctor deletes things from people's machines, so these are not optional.
 
 - Run `swift format -i -r Sources Tests` before committing. The configuration
   is in `.swift-format`; CI runs `swift format lint --strict`.
+- Give code vertical room, which swift-format does not add. Leave a blank line before a
+  `return` that follows other statements, between a `let` or `var` and the `if`, `for`,
+  `while` or `switch` after it, after a multi-line block, and after a run of `guard`s. Keep
+  consecutive `guard`s and consecutive declarations together.
 - Follow Apple's Human Interface Guidelines: system text styles, adaptive
   colours, Liquid Glass only for controls floating over content, and meaning
   never carried by colour alone. Give controls accessibility labels.

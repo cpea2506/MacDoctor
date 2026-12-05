@@ -38,15 +38,13 @@ struct StartupView: View {
     private func requestRemoval(_ item: StartupItem) {
         if item.removalWording.kind == .remove {
             pendingRemoval = item
-        }
-        else {
+        } else {
             Task { await store.remove(item) }
         }
     }
 
     private var shown: [StartupItem] {
-        store.items.filter(filter.includes)
-            .matching(query) { [$0.label, $0.path, $0.program] }
+        store.items.filter(filter.includes).matching(query) { [$0.label, $0.path, $0.program] }
     }
 
     private var selected: StartupItem? {
@@ -56,12 +54,11 @@ struct StartupView: View {
     /// The one place to act: says what is selected and offers a clearly labelled Remove button.
     private var actionBar: some View {
         let broken = store.items.filter { $0.status == .missing }.count
+
         return HStack(spacing: 16) {
             BarSummary(
-                title: "\(store.items.count) items · \(broken) with a missing program",
-                hint: hint,
-                result: store.message
-            )
+                title: "\(store.items.count) items · \(broken) with a missing program", hint: hint,
+                result: store.message)
             Spacer()
             Button {
                 if let item = selected { requestRemoval(item) }
@@ -81,6 +78,7 @@ struct StartupView: View {
         guard let selected else {
             return "Select an item to remove it."
         }
+
         return selected.needsAdmin
             ? "System-wide: removing asks for your administrator password."
             : "Removing moves its plist to the Trash."
@@ -91,29 +89,24 @@ struct StartupView: View {
             if store.scannedAt == nil {
                 ProgressView("Reading startup items…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            else {
+            } else {
                 Table(shown, selection: $selection) {
                     TableColumn("Item") { item in
                         VStack(alignment: .leading) {
                             Text(item.label).lineLimit(1)
-                            Text(item.program).font(.caption).foregroundStyle(.secondary)
-                                .lineLimit(
-                                    1
-                                )
-                                .truncationMode(.middle)
+                            Text(item.program).font(.caption).foregroundStyle(.secondary).lineLimit(
+                                1
+                            )
+                            .truncationMode(.middle)
                         }
                     }
                     TableColumn("Scope") { Text($0.scope) }.width(100)
                     TableColumn("Status") { item in
                         if item.status == .missing {
                             StatusLabel(
-                                item.status.rawValue,
-                                symbol: "exclamationmark.triangle",
-                                tint: .orange
-                            )
-                        }
-                        else {
+                                item.status.rawValue, symbol: "exclamationmark.triangle",
+                                tint: .orange)
+                        } else {
                             Text(item.status.rawValue).foregroundStyle(.secondary)
                         }
                     }
@@ -128,8 +121,7 @@ struct StartupView: View {
                 .contextMenu(forSelectionType: StartupItem.ID.self) { ids in
                     if let item = store.items.first(where: { $0.id == ids.first }) {
                         ShowInFinderButton(
-                            path: item.scope == "Login Item" ? nil : item.path
-                        )
+                            path: item.scope == "Login Item" ? nil : item.path)
                         Button(item.removalWording.button, role: .destructive) {
                             pendingRemoval = item
                         }
@@ -146,14 +138,12 @@ struct StartupView: View {
         .focusedSceneValue(
             \.pageActions,
             PageActions(
-                scanTitle: "Rescan Startup Items",
-                scan: { Task { await store.scan() } },
+                scanTitle: "Rescan Startup Items", scan: { Task { await store.scan() } },
                 showInFinder: selected.flatMap { item in
                     item.scope == "Login Item" ? nil : { revealInFinder(item.path) }
                 },
                 destructiveTitle: selected.map { $0.removalWording.button },
-                destructive: selected.map { item in { requestRemoval(item) } }
-            )
+                destructive: selected.map { item in { requestRemoval(item) } })
         )
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -170,9 +160,7 @@ struct StartupView: View {
         .removalDialog(
             pendingRemoval?.removalWording ?? RemovalWording(.remove, subject: "item"),
             isPresented: Binding(
-                get: { pendingRemoval != nil },
-                set: { if !$0 { pendingRemoval = nil } }
-            ),
+                get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
             details: "It will no longer open when you log in."
         ) {
             if let item = pendingRemoval {

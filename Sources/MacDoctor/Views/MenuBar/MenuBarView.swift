@@ -35,6 +35,7 @@ struct MenuBarView: View {
     private var heavyProcesses: [ProcessSample] {
         let health = model.health.snapshot
         var seen: Set<Int> = []
+
         return (health.topCPU.prefix(2) + health.topMem.prefix(2))
             .filter { seen.insert($0.id).inserted }
             .sorted { $0.cpu > $1.cpu }
@@ -108,15 +109,10 @@ struct MenuBarView: View {
     private func numbers(_ health: HealthSnapshot) -> some View {
         HStack {
             stat("Memory", health.pressure.label)
-            stat(
-                "CPU load",
-                health.loadAverage.split(separator: " ").first.map(String.init) ?? "—"
-            )
+            stat("CPU load", health.loadAverage.split(separator: " ").first.map(String.init) ?? "—")
             stat("Swap", "\(health.swapUsedMB) MB")
             stat(
-                "Disk free",
-                health.diskFreeFraction.map { "\(Int(($0 * 100).rounded()))%" } ?? "—"
-            )
+                "Disk free", health.diskFreeFraction.map { "\(Int(($0 * 100).rounded()))%" } ?? "—")
         }
     }
 
@@ -131,27 +127,19 @@ struct MenuBarView: View {
     private func fixes(_ health: HealthSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Button("Relaunch Finder") {
-                    Task { await model.health.relaunch("Finder") }
-                }
-                .help("Fixes a laggy or stuck desktop. Finder restarts by itself.")
+                Button("Relaunch Finder") { Task { await model.health.relaunch("Finder") } }
+                    .help("Fixes a laggy or stuck desktop. Finder restarts by itself.")
                 Button("Relaunch Dock") { Task { await model.health.relaunch("Dock") } }
-                    .help(
-                        "Fixes a stuck Dock or Mission Control. The Dock restarts by itself."
-                    )
+                    .help("Fixes a stuck Dock or Mission Control. The Dock restarts by itself.")
             }
             HStack {
                 Button("Flush DNS…") { Task { await model.health.flushDNS() } }
-                    .help(
-                        "Clears the DNS cache when sites will not load. Asks for your password."
-                    )
+                    .help("Clears the DNS cache when sites will not load. Asks for your password.")
                 if health.pressure != .normal {
-                    Button("Free memory…") {
-                        Task { await model.health.freeInactiveMemory() }
-                    }
-                    .help(
-                        "Empties the file cache. It often helps only briefly. Asks for your password."
-                    )
+                    Button("Free memory…") { Task { await model.health.freeInactiveMemory() } }
+                        .help(
+                            "Empties the file cache. It often helps only briefly. Asks for your password."
+                        )
                 }
             }
             if let message = model.health.actionMessage {
@@ -169,11 +157,7 @@ struct MenuBarView: View {
             }
             Button("Activity Monitor") {
                 NSWorkspace.shared.open(
-                    URL(
-                        fileURLWithPath:
-                            "/System/Applications/Utilities/Activity Monitor.app"
-                    )
-                )
+                    URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"))
             }
             Spacer()
             SettingsLink { Image(systemName: "gearshape") }
@@ -183,10 +167,7 @@ struct MenuBarView: View {
         .controlSize(.small)
     }
 
-    private func section<Content: View>(
-        _ title: String,
-        @ViewBuilder content: () -> Content
-    )
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content)
         -> some View
     {
         VStack(alignment: .leading, spacing: 8) {

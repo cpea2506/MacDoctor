@@ -30,9 +30,7 @@ struct SidebarIcon: View {
             .background(
                 LinearGradient(
                     colors: [tint.mix(with: .white, by: 0.18), tint],
-                    startPoint: .top,
-                    endPoint: .bottom
-                ),
+                    startPoint: .top, endPoint: .bottom),
                 in: RoundedRectangle(cornerRadius: 5.5, style: .continuous)
             )
             .accessibilityHidden(true)

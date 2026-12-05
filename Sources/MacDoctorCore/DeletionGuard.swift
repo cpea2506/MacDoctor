@@ -16,38 +16,32 @@ public enum DeletionGuard {
     private static let protectedTrees = ["/System/", "/usr/", "/bin/", "/sbin/", "/dev/"]
 
     private static let protectedHomeFolders = [
-        "Library", "Desktop", "Documents", "Downloads", "Movies", "Music", "Pictures",
-        "Public",
+        "Library", "Desktop", "Documents", "Downloads", "Movies", "Music", "Pictures", "Public",
     ]
 
     /// Why `path` must not be removed, or nil when it may be.
-    public static func rejection(
-        for path: String,
-        home: String = NSHomeDirectory()
-    ) -> String? {
+    public static func rejection(for path: String, home: String = NSHomeDirectory()) -> String? {
         guard !path.isEmpty, path.hasPrefix("/") else {
             return "The path is not absolute."
         }
-        guard
-            !path.unicodeScalars.contains(where: {
-                CharacterSet.controlCharacters.contains($0)
-            })
+        guard !path.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) })
         else {
             return "The path contains control characters."
         }
         guard !path.split(separator: "/").contains("..") else {
             return "The path contains \"..\"."
         }
+
         // A path and its home folder can both be given through a symlink, so compare them in
         // both spellings.
-        let homes = [
-            standardized(home), URL(fileURLWithPath: home).resolvingSymlinksInPath().path,
-        ]
+        let homes = [standardized(home), URL(fileURLWithPath: home).resolvingSymlinksInPath().path]
+
         for candidate in [standardized(path), effectivePath(path)] {
             if homes.contains(where: { isProtected(candidate, home: $0) }) {
                 return "\(candidate) is protected."
             }
         }
+
         return nil
     }
 
@@ -55,6 +49,7 @@ public enum DeletionGuard {
     /// is kept as named, because moving a symlink to the Trash moves the link, not its target.
     public static func effectivePath(_ path: String) -> String {
         let url = URL(fileURLWithPath: path).standardized
+
         return url.deletingLastPathComponent().resolvingSymlinksInPath()
             .appendingPathComponent(url.lastPathComponent).path
     }
@@ -67,9 +62,11 @@ public enum DeletionGuard {
         if protectedFolders.contains(path) || path == home {
             return true
         }
+
         if protectedTrees.contains(where: { path.hasPrefix($0) }) {
             return true
         }
+
         return protectedHomeFolders.contains { path == home + "/" + $0 }
     }
 }

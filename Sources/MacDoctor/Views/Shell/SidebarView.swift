@@ -30,10 +30,7 @@ struct SidebarView: View {
                         Label {
                             Text(PermissionServices.name(for: service))
                         } icon: {
-                            SidebarIcon(
-                                systemName: "lock.shield.fill",
-                                tint: TileColor.blue
-                            )
+                            SidebarIcon(systemName: "lock.shield.fill", tint: TileColor.blue)
                         }
                         .badge(model.privacy.notFoundCount(for: service))
                         .tag(SidebarItem.permission(service))
@@ -42,25 +39,21 @@ struct SidebarView: View {
                         Label {
                             Text("Needs Full Disk Access")
                         } icon: {
-                            SidebarIcon(
-                                systemName: "lock.shield.fill",
-                                tint: TileColor.orange
-                            )
+                            SidebarIcon(systemName: "lock.shield.fill", tint: TileColor.orange)
                         }
                         .tag(SidebarItem.permission(""))
                     }
                 }
             }
+
             Section("Doctors") {
                 sidebarRow(.doctors)
             }
             ForEach(["Security", "Software", "Hardware"], id: \.self) { group in
                 Section(group) {
-                    ForEach(DoctorChecks.all.filter { $0.section == group }, id: \.id) {
-                        check in
+                    ForEach(DoctorChecks.all.filter { $0.section == group }, id: \.id) { check in
                         CheckSidebarRow(
-                            check: check,
-                            result: model.checks.results.first { $0.id == check.id }
+                            check: check, result: model.checks.results.first { $0.id == check.id }
                         )
                         .tag(SidebarItem.check(check.id))
                     }

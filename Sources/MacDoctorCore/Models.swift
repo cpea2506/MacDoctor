@@ -91,29 +91,33 @@ public struct HealthSnapshot: Sendable {
         if pressure == .critical || pageInsPerSec > 200 {
             return .critical
         }
+
         return pressure == .warning ? .warn : .ok
     }
 
     /// Causes of slowness other than memory: heat and Low Power Mode. Empty when there are none.
     public var slowdownNotes: [String] {
         var notes: [String] = []
+
         if let message = thermal.message {
             notes.append(message)
         }
+
         if lowPowerMode {
             notes.append("Low Power Mode is on, which slows your Mac to save energy")
         }
+
         return notes
     }
 
     public var verdictText: String {
         let biggest = suggestion.map { "Closing \($0) would help most." } ?? ""
+
         switch verdict {
         case .ok:
             return "Memory is healthy. Low free RAM is normal, macOS uses it as cache."
         case .warn:
-            return
-                "Memory is under pressure: macOS is compressing and swapping. \(biggest)"
+            return "Memory is under pressure: macOS is compressing and swapping. \(biggest)"
         case .critical:
             return "Memory is critically short and the disk is paging hard. \(biggest)"
         }
@@ -162,8 +166,7 @@ public struct DiskItem: Identifiable, Sendable {
     /// True for a folder whose size is still being worked out, so `bytes` is not final.
     public var isMeasuring: Bool
 
-    public init(id: UUID = UUID(), bytes: Int64, path: String, isMeasuring: Bool = false)
-    {
+    public init(id: UUID = UUID(), bytes: Int64, path: String, isMeasuring: Bool = false) {
         self.id = id
         self.bytes = bytes
         self.path = path

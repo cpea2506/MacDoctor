@@ -13,9 +13,7 @@ struct PermissionListView: View {
 
     private var rows: [PermissionRow] {
         store.permissions
-            .filter {
-                $0.entry.service == service && (!onlyNotFound || $0.status == .notFound)
-            }
+            .filter { $0.entry.service == service && (!onlyNotFound || $0.status == .notFound) }
             .matching(query) { [$0.entry.displayName, $0.entry.client] }
             .sorted {
                 ($0.status == .notFound ? 0 : 1, $1.entry.lastModified)
@@ -27,11 +25,7 @@ struct PermissionListView: View {
         RemovalWording(
             .remove,
             subject: RemovalWording.subject(
-                count: store.removable(for: service).count,
-                singular: "entry",
-                plural: "entries"
-            )
-        )
+                count: store.removable(for: service).count, singular: "entry", plural: "entries"))
     }
 
     private var title: String {
@@ -51,8 +45,7 @@ struct PermissionListView: View {
                     Button("Open Privacy Settings") { store.requestFullDiskAccess() }
                         .buttonStyle(.glassProminent)
                 }
-            }
-            else {
+            } else {
                 VStack(spacing: 0) {
                     table
                     bar
@@ -67,22 +60,18 @@ struct PermissionListView: View {
         .focusedSceneValue(
             \.pageActions,
             PageActions(
-                scanTitle: "Reload Permissions",
-                scan: { Task { await store.load() } },
-                showInFinder: rows.first { $0.id == selection }.flatMap(finderPath)
-                    .map { path in
-                        { revealInFinder(path) }
-                    },
+                scanTitle: "Reload Permissions", scan: { Task { await store.load() } },
+                showInFinder: rows.first { $0.id == selection }.flatMap(finderPath).map { path in
+                    { revealInFinder(path) }
+                },
                 destructiveTitle: wording.button,
                 destructive: store.removable(for: service).isEmpty || store.isRemoving
                     || !query.isEmpty
-                    ? nil : { confirmRemoval = true }
-            )
+                    ? nil : { confirmRemoval = true })
         )
         .task { await store.load() }
         .removalDialog(
-            wording,
-            isPresented: $confirmRemoval,
+            wording, isPresented: $confirmRemoval,
             details:
                 "From \(title). Installed apps keep their access. System-wide entries ask for your administrator password."
         ) {
@@ -109,13 +98,13 @@ struct PermissionListView: View {
                 HStack(spacing: 6) {
                     if let path = row.appPath {
                         FileIconView(path: path, size: 16)
-                    }
-                    else {
+                    } else {
                         Image(systemName: "questionmark.app.dashed")
                             .frame(width: 16, height: 16)
                             .foregroundStyle(.secondary)
                             .accessibilityHidden(true)
                     }
+
                     Text(name(of: row)).lineLimit(1)
                 }
             }
@@ -128,13 +117,8 @@ struct PermissionListView: View {
             TableColumn("Access") { Text($0.entry.accessLabel) }.width(70)
             TableColumn("Status") { row in
                 if row.status == .notFound {
-                    StatusLabel(
-                        row.status.label,
-                        symbol: "questionmark.circle",
-                        tint: .orange
-                    )
-                }
-                else {
+                    StatusLabel(row.status.label, symbol: "questionmark.circle", tint: .orange)
+                } else {
                     Text(row.status.label).foregroundStyle(.secondary)
                 }
             }
@@ -149,19 +133,16 @@ struct PermissionListView: View {
         .contextMenu(forSelectionType: PermissionRow.ID.self) { ids in
             if let row = rows.first(where: { $0.id == ids.first }) {
                 ShowInFinderButton(
-                    path: finderPath(row)
-                )
+                    path: finderPath(row))
             }
         }
         .overlay {
             if store.isLoading && store.permissions.isEmpty {
                 ProgressView()
-            }
-            else if rows.isEmpty {
+            } else if rows.isEmpty {
                 ContentUnavailableView(
                     onlyNotFound ? "Nothing stale" : "No entries",
-                    systemImage: "checkmark.seal"
-                )
+                    systemImage: "checkmark.seal")
             }
         }
     }
@@ -169,6 +150,7 @@ struct PermissionListView: View {
     /// The app, or the tool for a path-type entry. An app that cannot be found has no file to show.
     private func finderPath(_ row: PermissionRow) -> String? {
         let path = row.appPath ?? (row.entry.clientType == 1 ? row.entry.client : nil)
+
         return path.flatMap { FileManager.default.fileExists(atPath: $0) ? $0 : nil }
     }
 
@@ -176,6 +158,7 @@ struct PermissionListView: View {
         if let path = row.appPath {
             return URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
         }
+
         return row.entry.displayName
     }
 
@@ -184,9 +167,8 @@ struct PermissionListView: View {
         let missing = all.filter { $0.status == .notFound }.count
         let removableCount = store.removable(for: service).count
         let settingsOnly = missing - removableCount
-        let needsPassword = all.contains {
-            $0.status == .notFound && $0.entry.isSystemWide
-        }
+        let needsPassword = all.contains { $0.status == .notFound && $0.entry.isSystemWide }
+
         return HStack(spacing: 16) {
             BarSummary(
                 title: "\(all.count) entries · \(missing) not found",
@@ -196,13 +178,13 @@ struct PermissionListView: View {
                     + (settingsOnly > 0
                         ? " \(counted(settingsOnly, "entry")) can only be removed in System Settings."
                         : ""),
-                result: store.message
-            )
+                result: store.message)
             Spacer()
             Button("Open in System Settings") { store.openPrivacySettings(for: service) }
             if store.isRemoving {
                 ProgressView().controlSize(.small)
             }
+
             Button(wording.button) { confirmRemoval = true }
                 .removalStyle(.remove)
                 .disabled(removableCount == 0 || store.isRemoving || !query.isEmpty)
