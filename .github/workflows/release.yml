@@ -52,7 +52,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" dist/* \
-            --title "MacDoctor $TAG" \
-            --generate-notes \
-            --notes "Not notarized: on first launch choose Open Anyway in System Settings → Privacy & Security. See the README for details and the checksum."
+          # The notes are this version's section of the changelog.
+          awk -v v="${TAG#v}" '/^## \[/ { show = index($0, "[" v "]") > 0 } show' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::CHANGELOG.md has no section for ${TAG#v}"
+            exit 1
+          fi
+          {
+            echo
+            echo "---"
+            echo "Not notarized: on first launch choose Open Anyway in System Settings → Privacy & Security. See the README for details and the checksum."
+          } >> notes.md
+          gh release create "$TAG" dist/* --title "MacDoctor $TAG" --notes-file notes.md

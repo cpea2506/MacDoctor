@@ -72,7 +72,8 @@ MacDoctor deletes things from people's machines, so these are not optional.
 1. Move the **Unreleased** notes in `CHANGELOG.md` under a new version.
 2. Tag and push: `git tag v1.0.0 && git push origin v1.0.0`.
 3. The Release workflow builds the app and publishes the zip and its checksum
-   on the GitHub Releases page.
+   on the GitHub Releases page, with that version's section of `CHANGELOG.md` as
+   the release notes. It fails if the changelog has no section for the tag.
 
 ## Reporting problems
 
