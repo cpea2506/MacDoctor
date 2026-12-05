@@ -74,7 +74,9 @@ public struct DoctorCheck: Sendable {
             return result(.skipped, "\(tool) is not installed")
         }
         let limit: TimeInterval = isSlow ? 120 : 20
-        let run = await CommandRunner.runChecked(path, args, timeout: limit)
+        let run = await CommandRunner.runChecked(
+            path, args, timeout: limit,
+            environment: tool == "brew" ? HomebrewEnvironment.variables() : [:])
         if run.timedOut {
             return result(.skipped, "Timed out after \(Int(limit)) seconds", run.output)
         }

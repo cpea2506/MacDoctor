@@ -45,21 +45,29 @@ public enum CommandRunner {
         }
     }
 
-    public static func run(_ path: String, _ arguments: [String], timeout: TimeInterval = 60)
-        async -> String
-    {
-        await runChecked(path, arguments, timeout: timeout).output
+    public static func run(
+        _ path: String, _ arguments: [String], timeout: TimeInterval = 60,
+        environment: [String: String] = [:]
+    ) async -> String {
+        await runChecked(path, arguments, timeout: timeout, environment: environment).output
     }
 
     /// Like `run`, but says whether the limit was hit, so a caller never mistakes the partial
     /// output of a stopped command for a real answer.
-    public static func runChecked(_ path: String, _ arguments: [String], timeout: TimeInterval = 60)
-        async -> CommandResult
-    {
+    /// `environment` is added to the variables the app already has, replacing any with the same name.
+    public static func runChecked(
+        _ path: String, _ arguments: [String], timeout: TimeInterval = 60,
+        environment: [String: String] = [:]
+    ) async -> CommandResult {
         await Task.detached(priority: .utility) {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: path)
             process.arguments = arguments
+            if !environment.isEmpty {
+                process.environment = ProcessInfo.processInfo.environment.merging(environment) {
+                    $1
+                }
+            }
 
             let pipe = Pipe()
             process.standardOutput = pipe
