@@ -54,6 +54,13 @@ private struct AppearanceThumbnail: View {
     }
 }
 
+/// A button that keeps its look while pressed, so a thumbnail does not dim under the pointer.
+private struct SteadyButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+    }
+}
+
 /// The three looks as small pictures of the app, so the choice is seen before it is made.
 struct AppearancePicker: View {
     @Binding var selection: Appearance
@@ -97,7 +104,7 @@ struct AppearancePicker: View {
                             .font(.callout)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(SteadyButtonStyle())
                 .accessibilityLabel(appearance.rawValue)
                 .accessibilityAddTraits(selection == appearance ? .isSelected : [])
             }
