@@ -142,5 +142,6 @@ struct StorageInfoTests {
         #expect(info.usedFraction == 0.75)
         #expect(info.freeFraction == 0.25)
         #expect(StorageInfo(totalBytes: 0, freeBytes: 0).usedFraction == 0)
+        #expect(StorageInfo(totalBytes: 100, freeBytes: 40, purgeableBytes: 10).freeBytes == 40)
     }
 }
