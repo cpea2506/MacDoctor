@@ -11,6 +11,8 @@ final class StartupStore {
     /// The memory and CPU of each running item, so heavy ones stand out.
     var usage: [StartupItem.ID: ProcessSample] = [:]
     var message: String?
+    /// Items macOS lists for apps and helpers, read on request because it needs the password.
+    private var backgroundItems: [StartupItem] = []
 
     func scan() async {
         let agents = await Task.detached { StartupItem.scan() }.value
@@ -21,15 +23,48 @@ final class StartupStore {
         // A failed call (no permission yet) lists nothing, decided by the exit status.
         let loginItems =
             reply.exitStatus == 0 ? StartupItem.loginItems(fromOsascript: reply.output) : []
-        items = loginItems + agents
+        let known = Set(agents.map(\.program))
+        items = loginItems + agents + backgroundItems.filter { !known.contains($0.program) }
 
         let ps = await CommandRunner.run("/bin/ps", ["-Ao", "pid,uid,%cpu,rss,comm"])
         usage = StartupItem.usage(of: items, in: SystemParsers.processes(from: ps))
         scannedAt = Date()
     }
 
+    /// Reads the background items macOS keeps, which only root can list, through one password
+    /// prompt. The list is read-only because System Settings owns these switches.
+    func readBackgroundItems() async {
+        let file = FileManager.default.temporaryDirectory
+            .appendingPathComponent("macdoctor-btm-\(UUID().uuidString).txt")
+        defer { try? FileManager.default.removeItem(at: file) }
+
+        let path = AdminScript.quote(file.path)
+        let outcome = await AdminScript.run(
+            "/usr/bin/sfltool dumpbtm > \(path) && /bin/chmod 644 \(path)",
+            prompt: "MacDoctor wants to read the background items macOS keeps.")
+
+        switch outcome {
+        case .success:
+            let text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+            backgroundItems = StartupItem.backgroundItems(fromDumpBTM: text)
+            message =
+                backgroundItems.isEmpty
+                ? "macOS listed no background items from other developers."
+                : "Added \(counted(backgroundItems.count, "background item"))."
+            await scan()
+        case .cancelled:
+            message = "Cancelled."
+        case .failed(let reason):
+            message = "Could not read background items: \(reason)"
+        }
+    }
+
     /// Moves plists to the Trash after unloading them so removal is undoable.
     func remove(_ item: StartupItem) async {
+        guard item.isRemovable else {
+            return
+        }
+
         if item.scope == "Login Item" {
             _ = await CommandRunner.run(
                 "/usr/bin/osascript", ["-e", StartupItem.removeLoginItemScript(name: item.label)])

@@ -76,3 +76,46 @@ struct AppScannerAndStartupItemsTests {
         #expect(item("Daemon").removalWording.button == "Move “Helper” to Trash…")
     }
 }
+
+struct BackgroundItemsTests {
+    private let dump = """
+        Records for UID 501 : ABCD
+         #1:
+                       UUID: 1111
+                       Name: Example Sync
+             Developer Name: Example Corp
+                       Type: legacy agent (0x8)
+                Disposition: [enabled, allowed, visible, notified] (0xb)
+                 Identifier: org.example.sync
+            Executable Path: /opt/example/sync
+         #2:
+                       UUID: 2222
+                       Name: Example Sync
+             Developer Name: Example Corp
+                Disposition: [enabled, allowed, visible, notified] (0xb)
+            Executable Path: /opt/example/sync
+         #3:
+                       Name: Apple Thing
+             Developer Name: Apple Inc.
+                Disposition: [enabled, allowed, visible, notified] (0xb)
+         #4:
+                       Name: Quiet Helper
+                Disposition: [disabled, allowed, visible, notified] (0xa)
+         #5:
+                       Developer Name: No Name
+                Disposition: [enabled] (0x1)
+        """
+
+    @Test func listsEnabledItemsFromOtherDevelopersOnce() {
+        let items = StartupItem.backgroundItems(fromDumpBTM: dump)
+        #expect(items.map(\.label) == ["Example Sync"])
+        #expect(items.first?.scope == "Background Item")
+        #expect(items.first?.program == "/opt/example/sync")
+        #expect(items.first?.isRemovable == false)
+    }
+
+    @Test func ignoresTextThatIsNotADump() {
+        #expect(StartupItem.backgroundItems(fromDumpBTM: "").isEmpty)
+        #expect(StartupItem.backgroundItems(fromDumpBTM: "sfltool: must be run as root").isEmpty)
+    }
+}

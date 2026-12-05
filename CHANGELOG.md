@@ -17,6 +17,9 @@ All notable changes are listed here. The format follows
   leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
   causes, with a link to the page that helps.
 - The sidebar groups pages under Space, Speed and Stale Data.
+- **Background items** on the Startup page. Read Background Items asks for your password once
+  and adds what macOS keeps for other developers' apps and helpers. They are read-only, since
+  System Settings owns their switches.
 - **Large & Old** lists files over 100 MB in your home folder that nothing has used, changed or
   added for a year. It asks Spotlight, so no disk walk is needed, and skips the Library,
   Downloads, hidden folders and the inside of packages. Nothing is selected for you, and
