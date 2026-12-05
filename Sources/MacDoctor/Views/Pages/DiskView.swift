@@ -5,7 +5,7 @@ import SwiftUI
 private enum DiskFilter: String, CaseIterable, Identifiable {
     case files = "Files"
     case folders = "Folders"
-    case deep = "Deep"
+    case hotspots = "Hotspots"
 
     var id: String {
         rawValue
@@ -26,7 +26,7 @@ struct DiskView: View {
     @State private var sortOrder = [KeyPathComparator(\DiskItem.bytes, order: .reverse)]
 
     private var isScanning: Bool {
-        filter == .deep ? store.isDeepScanning : store.isScanning
+        filter == .hotspots ? store.isFindingHotspots : store.isScanning
     }
 
     private var tableItems: [DiskItem] {
@@ -35,8 +35,8 @@ struct DiskView: View {
             return store.report?.bigFiles ?? []
         case .folders:
             return store.report?.homeFolders ?? []
-        case .deep:
-            return store.deepFolders
+        case .hotspots:
+            return store.hotspots
         }
     }
 
@@ -68,7 +68,8 @@ struct DiskView: View {
     }
 
     private var showsTable: Bool {
-        !trail.isEmpty || (filter == .deep ? store.deepScannedAt != nil : store.report != nil)
+        !trail.isEmpty
+            || (filter == .hotspots ? store.hotspotsScannedAt != nil : store.report != nil)
     }
 
     var body: some View {
@@ -178,7 +179,7 @@ struct DiskView: View {
     }
 
     @ViewBuilder private var placeholder: some View {
-        if filter == .deep {
+        if filter == .hotspots {
             ScanningView(
                 icon: "sparkle.magnifyingglass", title: "Analyzing folders…",
                 message:
@@ -333,10 +334,10 @@ struct DiskView: View {
             label = "files over 1 GB"
         case .folders:
             label = "home folders"
-        case .deep:
-            label = "deep folders"
+        case .hotspots:
+            label = "hotspots"
         }
-        let scanned = filter == .deep ? store.deepScannedAt : store.scannedAt
+        let scanned = filter == .hotspots ? store.hotspotsScannedAt : store.scannedAt
         return HStack(spacing: 16) {
             BarSummary(
                 title: selected.map { ($0.path as NSString).lastPathComponent }
