@@ -67,6 +67,7 @@ struct LeftoversView: View {
                 .contextMenu(forSelectionType: LeftoverItem.ID.self) { ids in
                     if let path = ids.first {
                         Button("Show in Finder") { revealInFinder(path) }
+                        NeverSuggestButton(paths: Array(ids), hide: store.hideIgnored)
                     }
                 } primaryAction: { ids in
                     if let path = ids.first { revealInFinder(path) }

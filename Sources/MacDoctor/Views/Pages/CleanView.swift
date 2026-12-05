@@ -117,6 +117,7 @@ struct CleanView: View {
             Button("Show in Finder") {
                 reveal(ids)
             }
+            NeverSuggestButton(paths: Array(ids), hide: store.hideIgnored)
         } primaryAction: { ids in
             reveal(ids)
         }

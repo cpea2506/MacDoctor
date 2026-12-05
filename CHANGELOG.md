@@ -17,6 +17,9 @@ All notable changes are listed here. The format follows
   leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
   causes, with a link to the page that helps.
 - The sidebar groups pages under Space, Speed and Stale Data.
+- **Never Suggest** in the context menu of Clean, Downloads, Large & Old, Developer Data and
+  Leftovers hides an item, or a folder and everything in it, from every scan. Settings lists
+  what is hidden and brings it back.
 - **History** lists what MacDoctor moved to the Trash or deleted in the last 60 days. Put Back
   restores Trash items while they are still there and their old place is free. It stays on this
   Mac, and Settings has a switch and a Clear button.
