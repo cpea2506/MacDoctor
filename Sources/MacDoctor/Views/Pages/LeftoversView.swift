@@ -87,7 +87,7 @@ struct LeftoversView: View {
                 scanTitle: "Scan for Leftovers",
                 scan: store.isScanning ? nil : { Task { await store.scan() } },
                 showInFinder: selection.first.map { path in { revealInFinder(path) } },
-                destructiveTitle: selection.isEmpty ? "Move to Trash…" : wording.button,
+                destructiveTitle: selection.isEmpty ? "Move to Trash" : wording.button,
                 destructive: selection.isEmpty ? nil : { trashSelection() })
         )
         .toolbar {
@@ -116,7 +116,7 @@ struct LeftoversView: View {
                 hint: "Select items, or press ⌘A for all of them, then move them to the Trash.",
                 result: store.message)
             Spacer()
-            Button(selection.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
+            Button(selection.isEmpty ? "Move to Trash" : wording.button) { trashSelection() }
                 .removalStyle(.trash)
                 .disabled(selection.isEmpty)
         }

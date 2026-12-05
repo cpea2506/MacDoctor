@@ -17,7 +17,7 @@ struct MenuBarHeavyProcessRow: View {
                 if let note = ProcessNotes.note(for: sample.name) {
                     Text(note)
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

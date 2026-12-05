@@ -96,7 +96,7 @@ struct CheckDetailView: View {
                     .controlSize(.small)
                 }
                 .padding(12)
-                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
             }
 
             if check.id == "snapshots" {
@@ -128,7 +128,7 @@ struct CheckDetailView: View {
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
-                    .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+                    .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
             }
         }
     }

@@ -35,11 +35,11 @@ public struct RemovalWording: Sendable {
         return "\(count) \(noun)" + (size.map { " (\($0))" } ?? "")
     }
 
-    /// The red button. The ellipsis is always there, because a confirmation follows.
+    /// The red button, with an ellipsis only where a confirmation follows.
     public var button: String {
         switch kind {
         case .trash:
-            return "Move \(subject) to Trash…"
+            return "Move \(subject) to Trash"
         case .delete:
             return "Delete \(subject)…"
         case .remove:

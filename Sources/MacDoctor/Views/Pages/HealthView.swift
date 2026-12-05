@@ -190,7 +190,12 @@ struct HealthView: View {
                 }
             }
             TableColumn("% CPU") { sample in
-                Text(sample.cpu, format: .number.precision(.fractionLength(1)))
+                Label {
+                    Text(sample.cpu, format: .number.precision(.fractionLength(1)))
+                } icon: {
+                    Image(systemName: "flame").opacity(sample.cpu >= 40 ? 1 : 0)
+                        .accessibilityHidden(sample.cpu < 40)
+                }
                     .monospacedDigit()
                     .foregroundStyle(cpuColor(sample.cpu))
                     .frame(maxWidth: .infinity, alignment: .trailing)

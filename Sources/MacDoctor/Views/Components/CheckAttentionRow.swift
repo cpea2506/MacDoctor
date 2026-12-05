@@ -16,7 +16,7 @@ struct CheckAttentionRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(result.title).font(.headline)
                     Text(result.summary).foregroundStyle(.secondary)
-                    Text(remedy).font(.caption).foregroundStyle(.tertiary).lineLimit(2)
+                    Text(remedy).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.tertiary)

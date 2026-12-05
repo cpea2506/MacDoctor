@@ -147,9 +147,9 @@ struct ToolsView: View {
                     .monospacedDigit()
             }
 
-            Button("Delete…") { pending = reclaim }
-                .buttonStyle(.borderedProminent)
-                .tint(.red)
+            Button("Delete…", role: .destructive) { pending = reclaim }
+                .buttonStyle(.bordered)
+                .accessibilityLabel("Delete \(title(for: reclaim))")
         }
         .padding(.vertical, 10)
     }

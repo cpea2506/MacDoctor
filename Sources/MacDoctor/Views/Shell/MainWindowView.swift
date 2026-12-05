@@ -3,6 +3,7 @@ import SwiftUI
 
 struct MainWindowView: View {
     let model: SystemModel
+    @State private var columns = NavigationSplitViewVisibility.all
     @State private var selection: SidebarItem? = MainWindowView.launchSelection
 
     /// The page the window opens on.
@@ -71,10 +72,9 @@ struct MainWindowView: View {
     }
 
     var body: some View {
-        NavigationSplitView(columnVisibility: .constant(.all)) {
+        NavigationSplitView(columnVisibility: $columns) {
             SidebarView(model: model, selection: $selection)
                 .navigationSplitViewColumnWidth(250)
-                .toolbar(removing: .sidebarToggle)
                 .navigationTitle("MacDoctor")
         } detail: {
             VStack(spacing: 0) {

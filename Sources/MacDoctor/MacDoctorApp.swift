@@ -47,8 +47,6 @@ struct MacDoctorApp: App {
                     Task { await model.update.check(userInitiated: true) }
                 }
             }
-            // The sidebar always stays open, so there is nothing to show or hide.
-            CommandGroup(replacing: .sidebar) {}
         }
         .windowToolbarStyle(.unified)
         .windowResizability(.contentMinSize)
@@ -59,7 +57,7 @@ struct MacDoctorApp: App {
                 .appAppearance()
         } label: {
             Image(systemName: model.health.snapshot.verdict.menuBarSymbol)
-                .accessibilityLabel("MacDoctor")
+                .accessibilityLabel("MacDoctor, \(model.health.snapshot.verdict.menuBarTitle)")
         }
         .menuBarExtraStyle(.window)
 

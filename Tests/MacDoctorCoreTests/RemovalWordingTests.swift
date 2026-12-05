@@ -11,15 +11,16 @@ struct RemovalWordingTests {
             RemovalWording.subject(count: 56, singular: "entry", plural: "entries") == "56 entries")
     }
 
-    @Test func everyButtonEndsWithAnEllipsis() {
-        for kind in [RemovalKind.trash, .delete, .remove] {
+    @Test func onlyConfirmedButtonsEndWithAnEllipsis() {
+        for kind in [RemovalKind.delete, .remove] {
             #expect(RemovalWording(kind, subject: "3 items").button.hasSuffix("…"))
         }
+        #expect(!RemovalWording(.trash, subject: "3 items").button.hasSuffix("…"))
     }
 
     @Test func trashWording() {
         let wording = RemovalWording(.trash, subject: "“Slack”")
-        #expect(wording.button == "Move “Slack” to Trash…")
+        #expect(wording.button == "Move “Slack” to Trash")
         #expect(wording.dialogTitle == "Move “Slack” to the Trash?")
         #expect(wording.confirm == "Move to Trash")
         #expect(wording.done == "Moved “Slack” to the Trash.")

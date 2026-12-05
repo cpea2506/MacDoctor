@@ -49,7 +49,7 @@ struct LargeOldView: View {
                 scanTitle: "Rescan Large & Old",
                 scan: store.isScanning ? nil : { Task { await store.scan() } },
                 showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
-                destructiveTitle: selected.isEmpty ? "Move to Trash…" : wording.button,
+                destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
                 destructive: selected.isEmpty ? nil : { trashSelection() })
         )
         .toolbar {
@@ -107,7 +107,7 @@ struct LargeOldView: View {
                     "Select what you no longer need. Lists files over 100 MB untouched for a year, as Spotlight sees them.",
                 result: store.message)
             Spacer()
-            Button(selected.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
+            Button(selected.isEmpty ? "Move to Trash" : wording.button) { trashSelection() }
                 .removalStyle(.trash)
                 .disabled(selected.isEmpty)
         }

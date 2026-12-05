@@ -51,7 +51,7 @@ struct SystemLeftoversView: View {
                 scan: store.isScanning
                     ? nil : { Task { await store.scan() } },
                 showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
-                destructiveTitle: selected.isEmpty ? "Move to Trash…" : wording.button,
+                destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
                 destructive: selected.isEmpty ? nil : { removeSelection() })
         )
         .toolbar {
@@ -104,7 +104,7 @@ struct SystemLeftoversView: View {
                     "Select an item, then move it to the Trash. Only items with no installed or running app are listed.",
                 result: store.message)
             Spacer()
-            Button(selected.isEmpty ? "Move to Trash…" : wording.button) { removeSelection() }
+            Button(selected.isEmpty ? "Move to Trash" : wording.button) { removeSelection() }
                 .removalStyle(.trash)
                 .disabled(selected.isEmpty)
         }

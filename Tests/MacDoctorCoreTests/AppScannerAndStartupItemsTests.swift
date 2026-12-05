@@ -72,8 +72,8 @@ struct AppScannerAndStartupItemsTests {
             StartupItem(label: "Helper", scope: scope, path: "/p", program: "", status: .active)
         }
         #expect(item("Login Item").removalWording.button == "Remove “Helper”…")
-        #expect(item("User Agent").removalWording.button == "Move “Helper” to Trash…")
-        #expect(item("Daemon").removalWording.button == "Move “Helper” to Trash…")
+        #expect(item("User Agent").removalWording.button == "Move “Helper” to Trash")
+        #expect(item("Daemon").removalWording.button == "Move “Helper” to Trash")
     }
 }
 

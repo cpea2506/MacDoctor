@@ -50,7 +50,7 @@ struct DownloadsView: View {
                 scanTitle: "Rescan Downloads",
                 scan: store.isScanning ? nil : { Task { await store.scan() } },
                 showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
-                destructiveTitle: selected.isEmpty ? "Move to Trash…" : wording.button,
+                destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
                 destructive: selected.isEmpty ? nil : { trashSelection() })
         )
         .toolbar {
@@ -120,7 +120,7 @@ struct DownloadsView: View {
                     "Select what you no longer need. Shows files untouched for \(DownloadsAudit.staleAfterDays) days and macOS installers.",
                 result: store.message)
             Spacer()
-            Button(selected.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
+            Button(selected.isEmpty ? "Move to Trash" : wording.button) { trashSelection() }
                 .removalStyle(.trash)
                 .disabled(selected.isEmpty)
         }

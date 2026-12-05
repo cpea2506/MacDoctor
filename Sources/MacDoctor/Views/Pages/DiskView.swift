@@ -426,7 +426,7 @@ struct DiskView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Button(trashable.isEmpty ? "Move to Trash…" : wording(trashable).button) {
+            Button(trashable.isEmpty ? "Move to Trash" : wording(trashable).button) {
                 moveToTrash(trashable)
             }
             .removalStyle(.trash)

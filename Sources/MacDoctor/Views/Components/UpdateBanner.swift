@@ -28,12 +28,8 @@ struct UpdateBanner: View {
             Button("Download", action: download)
         }
         .padding(WindowLayout.cardPadding)
-        .glassEffect(
-            .regular.tint(.blue.opacity(0.25)),
-            in: RoundedRectangle(
-                cornerRadius: WindowLayout.cardRadius,
-                style: .continuous
-            )
-        )
+        .background(
+            .blue.opacity(0.15),
+            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
     }
 }

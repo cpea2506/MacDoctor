@@ -159,7 +159,7 @@ struct AppsView: View {
 
     /// The button that opens the review sheet, disabled for built-in apps because they are safe.
     private var removeButton: some View {
-        Button(selected.map { wording($0).button } ?? "Move to Trash…") {
+        Button(selected.map { wording($0).button } ?? "Move to Trash") {
             if let app = selected { review(app) }
         }
         .removalStyle(.trash)

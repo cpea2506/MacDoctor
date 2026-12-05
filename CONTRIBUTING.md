@@ -51,9 +51,9 @@ MacDoctor deletes things from people's machines, so these are not optional.
 
 - Run `swift format -i -r Sources Tests` before committing. The configuration
   is in `.swift-format`; CI runs `swift format lint --strict`.
-- Follow Apple's Human Interface Guidelines: system text styles, adaptive
-  colours, Liquid Glass only for controls floating over content, and meaning
-  never carried by colour alone. Give controls accessibility labels.
+- Use system text styles and adaptive colours, Liquid Glass only for controls
+  floating over content, and never carry meaning by colour alone. Give
+  controls accessibility labels.
 - Use the shared spacing in `WindowLayout` and the shared bar and table
   modifiers instead of new numbers.
 - Comments say why, never what or how, and are one or two lines. A comment on a method starts

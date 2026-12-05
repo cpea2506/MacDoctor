@@ -10,6 +10,7 @@ struct SettingsView: View {
     @AppStorage("showInMenuBar") private var showInMenuBar = true
     @AppStorage("nudges") private var nudges = false
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var loginError: String?
 
     var body: some View {
         Form {
@@ -18,17 +19,19 @@ struct SettingsView: View {
             }
             Section("Updates") {
                 Toggle("Check for updates automatically", isOn: $checkForUpdates)
-                HStack {
-                    updateStatus
-                    Spacer()
-                    if case .available(let release) = update.state {
-                        Button("Download") { update.download(release) }
-                    }
+                LabeledContent {
+                    HStack {
+                        if case .available(let release) = update.state {
+                            Button("Download") { update.download(release) }
+                        }
 
-                    Button("Check Now") {
-                        Task { await update.check(userInitiated: false) }
+                        Button("Check Now") {
+                            Task { await update.check(userInitiated: false) }
+                        }
+                        .disabled(update.state == .checking)
                     }
-                    .disabled(update.state == .checking)
+                } label: {
+                    updateStatus
                 }
             }
             Section("Menu bar") {
@@ -43,8 +46,12 @@ struct SettingsView: View {
                             }
                         } catch {
                             launchAtLogin = SMAppService.mainApp.status == .enabled
+                            loginError = error.localizedDescription
                         }
                     }
+                if let loginError {
+                    Text(loginError).font(.caption).foregroundStyle(.secondary)
+                }
             }
             if !IgnoreStore.shared.list.paths.isEmpty {
                 Section("Never suggested") {
@@ -53,6 +60,7 @@ struct SettingsView: View {
                             Text(path).lineLimit(1).truncationMode(.middle)
                             Spacer()
                             Button("Remove") { IgnoreStore.shared.remove(path) }
+                                .accessibilityLabel("Remove \(path)")
                         }
                     }
                     Text("A removed item shows up again after the next scan.")
@@ -62,7 +70,7 @@ struct SettingsView: View {
             }
             Section("Monitoring") {
                 Picker("Refresh every", selection: $store.refreshInterval) {
-                    ForEach([1.0, 2.0, 3.0, 5.0], id: \.self) { Text("\(Int($0)) seconds").tag($0) }
+                    ForEach([1.0, 2.0, 3.0, 5.0], id: \.self) { Text(Duration.seconds($0), format: .units(allowed: [.seconds], width: .wide)).tag($0) }
                 }
                 Toggle("Tell me when my Mac is struggling", isOn: $nudges)
                     .onChange(of: nudges) { _, enabled in

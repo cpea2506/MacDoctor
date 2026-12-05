@@ -160,9 +160,10 @@ struct MenuBarView: View {
                     URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"))
             }
             Spacer()
-            SettingsLink { Image(systemName: "gearshape") }
+            SettingsLink { Label("Settings", systemImage: "gearshape").labelStyle(.iconOnly) }
                 .help("Settings")
             Button("Quit") { NSApp.terminate(nil) }
+                .keyboardShortcut("q")
         }
         .controlSize(.small)
     }

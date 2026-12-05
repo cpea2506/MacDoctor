@@ -56,7 +56,7 @@ struct DeveloperDataView: View {
                 scan: store.isScanning
                     ? nil : { Task { await store.scan() } },
                 showInFinder: selection.first.map { path in { revealInFinder(path) } },
-                destructiveTitle: removable.isEmpty ? "Move to Trash…" : wording.button,
+                destructiveTitle: removable.isEmpty ? "Move to Trash" : wording.button,
                 destructive: removable.isEmpty ? nil : { trashSelection() })
         )
         .toolbar {
@@ -135,7 +135,7 @@ struct DeveloperDataView: View {
                     "Select items to trash. iPhone backups are only listed: remove them in Finder under Manage Backups.",
                 result: store.message)
             Spacer()
-            Button(removable.isEmpty ? "Move to Trash…" : wording.button) { trashSelection() }
+            Button(removable.isEmpty ? "Move to Trash" : wording.button) { trashSelection() }
                 .removalStyle(.trash)
                 .disabled(removable.isEmpty)
         }
