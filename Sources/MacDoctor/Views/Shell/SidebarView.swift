@@ -8,21 +8,13 @@ struct SidebarView: View {
 
     var body: some View {
         List(selection: $selection) {
-            Section("Monitor") {
-                sidebarRow(.health)
-                sidebarRow(.disk)
-                sidebarRow(.clean)
+            Section {
+                sidebarRow(.overview)
             }
-            Section("Inventory") {
-                sidebarRow(.apps)
-                sidebarRow(.leftovers)
-                sidebarRow(.startup)
-            }
-            Section("Stale Data") {
-                sidebarRow(.downloads)
-                sidebarRow(.developerData)
-                sidebarRow(.networkServices)
-                sidebarRow(.systemLeftovers)
+            ForEach(SidebarGroup.allCases, id: \.self) { group in
+                Section(group.title) {
+                    ForEach(group.screens) { sidebarRow($0) }
+                }
             }
             if !model.privacy.services.isEmpty || model.privacy.accessDenied {
                 Section("Privacy") {
@@ -46,9 +38,6 @@ struct SidebarView: View {
                 }
             }
 
-            Section("Doctors") {
-                sidebarRow(.doctors)
-            }
             ForEach(["Security", "Software", "Hardware"], id: \.self) { group in
                 Section(group) {
                     ForEach(DoctorChecks.all.filter { $0.section == group }, id: \.id) { check in

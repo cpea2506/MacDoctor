@@ -11,7 +11,7 @@ enum MainScreen: String, CaseIterable, Identifiable {
     case developerData = "Developer Data"
     case networkServices = "Network Services"
     case systemLeftovers = "System Leftovers"
-    case doctors = "Overview"
+    case overview = "Overview"
 
     var id: String {
         rawValue
@@ -39,8 +39,31 @@ enum MainScreen: String, CaseIterable, Identifiable {
             return "network"
         case .systemLeftovers:
             return "gearshape.2"
-        case .doctors:
+        case .overview:
             return "stethoscope"
+        }
+    }
+}
+
+/// The goals the sidebar groups its pages under, so a page is found by what the user wants.
+enum SidebarGroup: CaseIterable {
+    case space
+    case speed
+    case staleData
+
+    var title: String {
+        switch self {
+        case .space: "Space"
+        case .speed: "Speed"
+        case .staleData: "Stale Data"
+        }
+    }
+
+    var screens: [MainScreen] {
+        switch self {
+        case .space: [.disk, .clean, .downloads, .developerData]
+        case .speed: [.health, .startup, .apps]
+        case .staleData: [.leftovers, .systemLeftovers, .networkServices]
         }
     }
 }
