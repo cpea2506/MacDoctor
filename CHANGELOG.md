@@ -14,6 +14,8 @@ All notable changes are listed here. The format follows
   unavailable simulators and unused runtimes. Each row says what is removed, asks first, cannot
   be undone, and reports the space that came back as measured afterwards. A section says why it
   is empty, for example that Docker is not running.
+- Cargo's unpacked crate sources and git checkouts on the Developer Data page. Cargo creates them
+  again from its download cache and git clones when a build needs them.
 
 ### Changed
 

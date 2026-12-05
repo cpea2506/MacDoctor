@@ -73,13 +73,14 @@ struct DeveloperDataTests {
         let home = FileManager.default.temporaryDirectory
             .appendingPathComponent("caches-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: home) }
-        for path in [".npm/_cacache", "Library/Caches/pip", ".cargo/registry/src"] {
+        for path in [
+            ".npm/_cacache", "Library/Caches/pip", ".cargo/registry/src", ".cargo/git/checkouts",
+        ] {
             try FileManager.default.createDirectory(
                 at: home.appendingPathComponent(path), withIntermediateDirectories: true)
         }
 
         let found = DeveloperData.packageCacheFolders(home: home)
-        // The cargo registry source folder holds unpacked sources, not the download cache.
-        #expect(Set(found.map(\.tool)) == ["npm", "pip"])
+        #expect(Set(found.map(\.tool)) == ["npm", "pip", "Cargo sources", "Cargo git checkouts"])
     }
 }

@@ -48,6 +48,8 @@ public enum DeveloperData {
         ("Library/Caches/org.swift.swiftpm", "SwiftPM"),
         ("Library/Caches/go-build", "Go build"),
         (".cargo/registry/cache", "Cargo"),
+        (".cargo/registry/src", "Cargo sources"),
+        (".cargo/git/checkouts", "Cargo git checkouts"),
         (".gradle/caches", "Gradle"),
         (".cache/uv", "uv"),
     ]
