@@ -55,6 +55,8 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
+- Switching Appearance back to System left parts of the window on the old look until it was
+  changed again.
 - The Disk page no longer offers to trash a Photos, Music, TV or iMovie library, or a dot-folder
   such as `~/.ssh` and `~/.local`, directly under your home folder.
 - The top bar had a different height on pages without a filter or search, and jumped when a scan

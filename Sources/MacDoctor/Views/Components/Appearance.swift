@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// The look the app uses, either following macOS or always light or dark.
@@ -8,11 +9,12 @@ enum Appearance: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var colorScheme: ColorScheme? {
+    /// Nil makes every window follow macOS again.
+    var nsAppearance: NSAppearance? {
         switch self {
         case .system: nil
-        case .light: .light
-        case .dark: .dark
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
         }
     }
 }
@@ -108,7 +110,11 @@ private struct AppAppearance: ViewModifier {
     @AppStorage("appearance") private var appearance = Appearance.system
 
     func body(content: Content) -> some View {
-        content.preferredColorScheme(appearance.colorScheme)
+        // The app-wide setting is used because going back to the system look through
+        // `preferredColorScheme(nil)` leaves some views on the old look until they are redrawn.
+        content.onChange(of: appearance, initial: true) {
+            NSApp.appearance = appearance.nsAppearance
+        }
     }
 }
 
