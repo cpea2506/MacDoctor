@@ -17,6 +17,8 @@ All notable changes are listed here. The format follows
   leftovers and developer data as an upper bound, and "Why it feels slow" ranks the likely
   causes, with a link to the page that helps.
 - The sidebar groups pages under Space, Speed and Stale Data.
+- The Overview lists Large & Old files in its space card. They are your own files, so they are
+  not part of the "Up to" total.
 - **Simulator runtimes** in the Tools menu on Developer Data. Each unused runtime is listed with
   its size, and the newest one of each platform and any used in the last 90 days are left out.
   Deleting one confirms first and reports the space that came back, as measured afterwards.

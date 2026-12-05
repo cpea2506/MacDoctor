@@ -22,6 +22,6 @@ final class SystemModel {
         overview = OverviewStore(
             clean: clean, downloads: downloads, leftovers: leftovers, developer: developer,
             trash: trash, startup: startup,
-            health: health)
+            largeOld: largeOld, health: health)
     }
 }

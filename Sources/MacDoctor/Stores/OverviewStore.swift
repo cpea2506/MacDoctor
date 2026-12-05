@@ -12,6 +12,8 @@ final class OverviewStore {
         let title: String
         let bytes: Int64
         let isMeasuring: Bool
+        /// Whether the row adds to the total. Files the user made are shown but never promised.
+        var isCounted = true
 
         var id: String { title }
     }
@@ -23,13 +25,15 @@ final class OverviewStore {
     private let health: HealthStore
     let trash: TrashStore
     private let startup: StartupStore
+    private let largeOld: LargeOldStore
 
     init(
         clean: CleanStore, downloads: DownloadsStore, leftovers: LeftoversStore,
         developer: DeveloperStore, trash: TrashStore, startup: StartupStore,
-        health: HealthStore
+        largeOld: LargeOldStore, health: HealthStore
     ) {
         self.startup = startup
+        self.largeOld = largeOld
         self.trash = trash
         self.clean = clean
         self.downloads = downloads
@@ -59,12 +63,16 @@ final class OverviewStore {
             SpaceRow(
                 screen: nil, title: "Trash", bytes: trash.bytes,
                 isMeasuring: trash.isWorking || trash.scannedAt == nil),
+            SpaceRow(
+                screen: .largeOld, title: "Large and old files, your choice",
+                bytes: largeOld.rows.reduce(0) { $0 + $1.bytes },
+                isMeasuring: largeOld.isScanning || largeOld.scannedAt == nil, isCounted: false),
         ]
     }
 
     /// The sum is an upper bound, since cloned and sparse files can free less than their size.
     var spaceTotal: Int64 {
-        spaceRows.reduce(0) { $0 + $1.bytes }
+        spaceRows.filter(\.isCounted).reduce(0) { $0 + $1.bytes }
     }
 
     var isMeasuring: Bool {
@@ -104,6 +112,10 @@ final class OverviewStore {
 
         if force || trash.scannedAt == nil {
             await trash.scan()
+        }
+
+        if force || largeOld.scannedAt == nil {
+            await largeOld.scan()
         }
     }
 }
