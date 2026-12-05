@@ -94,24 +94,30 @@ final class DiskStore {
         hotspotsScannedAt = Date()
     }
 
-    /// Moves the item to the Trash so the user can undo it.
-    func moveToTrash(_ item: DiskItem) async -> Bool {
-        guard DiskGuard.canTrash(item.path) else {
+    /// Moves the items to the Trash so the user can undo it, leaving out any the guard protects.
+    func moveToTrash(_ items: [DiskItem]) async -> Bool {
+        let chosen = items.filter { DiskGuard.canTrash($0.path) }
+        guard !chosen.isEmpty else {
             return false
         }
 
-        let name = (item.path as NSString).lastPathComponent
-        let wording = RemovalWording(.trash, subject: RemovalWording.subject(name: name, count: 1))
+        let bytes = chosen.reduce(0) { $0 + $1.bytes }
+        let wording = RemovalWording(
+            .trash,
+            subject: RemovalWording.subject(
+                name: (chosen[0].path as NSString).lastPathComponent, count: chosen.count,
+                size: chosen.count > 1 ? formatBytes(bytes) : nil))
 
-        if let error = await Trash.recycle([item.path], page: "Disk", bytes: item.bytes) {
+        if let error = await Trash.recycle(chosen.map(\.path), page: "Disk", bytes: bytes) {
             message = wording.failure(error)
 
             return false
         }
 
-        report?.bigFiles.removeAll { $0.id == item.id }
-        report?.homeFolders.removeAll { $0.id == item.id }
-        hotspots.removeAll { $0.id == item.id }
+        let ids = Set(chosen.map(\.id))
+        report?.bigFiles.removeAll { ids.contains($0.id) }
+        report?.homeFolders.removeAll { ids.contains($0.id) }
+        hotspots.removeAll { ids.contains($0.id) }
         message = wording.done
         refreshStorage()
 

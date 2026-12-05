@@ -15,7 +15,7 @@ private enum DiskFilter: String, CaseIterable, Identifiable {
 struct DiskView: View {
     let store: DiskStore
     @State private var filter: DiskFilter = .hotspots
-    @State private var selection: DiskItem.ID?
+    @State private var selection: Set<DiskItem.ID> = []
     @State private var query = ""
     /// The folders opened by double-clicking, outermost first, where empty means the scan list.
     @State private var trail: [String] = []
@@ -45,25 +45,34 @@ struct DiskView: View {
             .sorted(using: sortOrder)
     }
 
-    private var selected: DiskItem? {
-        displayedItems.first { $0.id == selection }
+    private var selected: [DiskItem] {
+        displayedItems.filter { selection.contains($0.id) }
     }
 
-    private func wording(_ item: DiskItem) -> RemovalWording {
-        let name = (item.path as NSString).lastPathComponent
+    /// The selection the guard allows, since a top-level folder stays even when it is selected.
+    private var trashable: [DiskItem] {
+        selected.filter(canTrash)
+    }
 
-        return RemovalWording(.trash, subject: RemovalWording.subject(name: name, count: 1))
+    private func wording(_ items: [DiskItem]) -> RemovalWording {
+        RemovalWording(
+            .trash,
+            subject: RemovalWording.subject(
+                name: items.first.map { ($0.path as NSString).lastPathComponent },
+                count: items.count,
+                size: items.count > 1 ? formatBytes(items.reduce(0) { $0 + $1.bytes }) : nil))
     }
 
     private func canTrash(_ item: DiskItem) -> Bool {
         DiskGuard.canTrash(item.path)
     }
 
-    private func moveToTrash(_ item: DiskItem) {
+    private func moveToTrash(_ items: [DiskItem]) {
         Task {
-            if await store.moveToTrash(item) {
-                children.removeAll { $0.id == item.id }
-                selection = nil
+            if await store.moveToTrash(items) {
+                let ids = Set(items.map(\.id))
+                children.removeAll { ids.contains($0.id) }
+                selection.subtract(ids)
             }
         }
     }
@@ -95,18 +104,16 @@ struct DiskView: View {
         .task { await store.ensureScanned() }
         .searchable(text: $query, prompt: "Search files and folders")
         .onChange(of: query) {
-            if !displayedItems.contains(where: { $0.id == selection }) { selection = nil }
+            selection.formIntersection(displayedItems.map(\.id))
         }
         .focusedSceneValue(
             \.pageActions,
             PageActions(
                 scanTitle: "Rescan Disk",
                 scan: isScanning ? nil : { Task { await scan() } },
-                showInFinder: selection.map { id in { reveal([id]) } },
-                destructiveTitle: selected.map { wording($0).button },
-                destructive: selected.flatMap { item in
-                    canTrash(item) ? { moveToTrash(item) } : nil
-                })
+                showInFinder: selection.isEmpty ? nil : { reveal(selection) },
+                destructiveTitle: trashable.isEmpty ? nil : wording(trashable).button,
+                destructive: trashable.isEmpty ? nil : { moveToTrash(trashable) })
         )
         .onChange(of: selection) { store.message = nil }
         .onChange(of: filter) { resetTrail() }
@@ -166,16 +173,20 @@ struct DiskView: View {
         .pageTable()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contextMenu(forSelectionType: DiskItem.ID.self) { ids in
-            if let item = displayedItems.first(where: { $0.id == ids.first }), isFolder(item.path) {
+            if ids.count == 1, let item = displayedItems.first(where: { $0.id == ids.first }),
+                isFolder(item.path)
+            {
                 Button("Open Folder") { open(ids) }
             }
 
             Button("Show in Finder") {
                 reveal(ids)
             }
-            if let item = displayedItems.first(where: { $0.id == ids.first }), canTrash(item) {
+            let items = displayedItems.filter { ids.contains($0.id) && canTrash($0) }
+
+            if !items.isEmpty {
                 Divider()
-                Button(wording(item).button) { moveToTrash(item) }
+                Button(wording(items).button) { moveToTrash(items) }
             }
         } primaryAction: { ids in
             open(ids)
@@ -364,6 +375,26 @@ struct DiskView: View {
         .accessibilityLabel("Path")
     }
 
+    private var selectionTitle: String? {
+        switch selected.count {
+        case 0: nil
+        case 1: (selected[0].path as NSString).lastPathComponent
+        default: "\(selected.count) selected"
+        }
+    }
+
+    private var selectionHint: String? {
+        switch selected.count {
+        case 0:
+            nil
+        case 1:
+            "\(selected[0].sizeText) · "
+                + (selected[0].path as NSString).abbreviatingWithTildeInPath
+        default:
+            formatBytes(selected.reduce(0) { $0 + $1.bytes })
+        }
+    }
+
     private var footer: some View {
         let label: String
 
@@ -380,15 +411,13 @@ struct DiskView: View {
 
         return HStack(spacing: 16) {
             BarSummary(
-                title: selected.map { ($0.path as NSString).lastPathComponent }
+                title: selectionTitle
                     ?? (trail.isEmpty
                         ? "\(tableItems.count) \(label)" : "\(children.count) items inside"),
-                hint: selected.map {
-                    "\($0.sizeText) · \(($0.path as NSString).abbreviatingWithTildeInPath)"
-                }
+                hint: selectionHint
                     ?? (filter == .files
-                        ? "Select a file to move it to the Trash. Double-click to show it in Finder."
-                        : "Select an item to move it to the Trash. Double-click a folder to open it."),
+                        ? "Select files to move them to the Trash. Double-click to show one in Finder."
+                        : "Select items to move them to the Trash. Double-click a folder to open it."),
                 result: store.message)
             Spacer()
             if let scanned {
@@ -397,12 +426,12 @@ struct DiskView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Button(selected.map { wording($0).button } ?? "Move to Trash…") {
-                if let item = selected { moveToTrash(item) }
+            Button(trashable.isEmpty ? "Move to Trash…" : wording(trashable).button) {
+                moveToTrash(trashable)
             }
             .removalStyle(.trash)
-            .disabled(selected.map { !canTrash($0) } ?? true)
-            .help("Select a file or folder to move it to the Trash. Top-level folders stay.")
+            .disabled(trashable.isEmpty)
+            .help("Select files or folders to move them to the Trash. Top-level folders stay.")
         }
         .glassBar()
     }
