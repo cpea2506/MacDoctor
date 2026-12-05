@@ -9,7 +9,7 @@ All notable changes are listed here. The format follows
 ### Added
 
 - Health page and menu bar item that explain slowness, with one-click fixes.
-- Disk page: storage card, biggest files and folders, deep analysis, a folder
+- Disk page: storage card, biggest files and folders, hotspots (where space piles up), a folder
   browser with Back and Forward, and Move to Trash.
 - Clean page for logs and app caches.
 - Inventory of apps, leftovers of removed apps, and startup items.

@@ -12,25 +12,25 @@ final class DiskStore {
     var isScanning = false
     /// Space on the startup disk. Refreshed every half minute and on re-focus: a cheap volume read.
     var storage: StorageInfo?
-    /// Folders found by the deep analysis, largest first.
-    var deepFolders: [DiskItem] = []
-    var deepScannedAt: Date?
-    var isDeepScanning = false
+    /// Hotspots: the places where space piles up, each listed once, largest first.
+    var hotspots: [DiskItem] = []
+    var hotspotsScannedAt: Date?
+    var isFindingHotspots = false
     var message: String?
     /// Folder contents already read, so going back and forth does not run `du` again.
     /// Dropped whenever a scan runs, since sizes may have changed.
     private(set) var folderCache: [String: [DiskItem]] = [:]
 
-    /// Reads the volume, the home folders and the big files, then the deep analysis. Starts
+    /// Reads the volume, the home folders and the big files, then the hotspots. Starts
     /// nothing if a scan is already running.
     func scanAll() async {
         await scan()
-        await deepAnalyze()
+        await findHotspots()
     }
 
     /// Scans once, the first time the Disk page opens.
     func ensureScanned() async {
-        if report == nil, !isScanning, !isDeepScanning {
+        if report == nil, !isScanning, !isFindingHotspots {
             await scanAll()
         }
     }
@@ -81,13 +81,13 @@ final class DiskStore {
         return items
     }
 
-    /// Deeper pass: nested folders under home and inside Library, where space actually hides.
-    func deepAnalyze() async {
-        guard !isDeepScanning else {
+    /// Finds the hotspots: nested folders under home and inside Library, where space actually hides.
+    func findHotspots() async {
+        guard !isFindingHotspots else {
             return
         }
-        isDeepScanning = true
-        defer { isDeepScanning = false }
+        isFindingHotspots = true
+        defer { isFindingHotspots = false }
 
         let home = NSHomeDirectory()
         let library = (home as NSString).appendingPathComponent("Library")
@@ -103,11 +103,11 @@ final class DiskStore {
         }
 
         folderCache = [:]
-        deepFolders = SystemParsers.collapsingNested(Array(byPath.values))
+        hotspots = SystemParsers.collapsingNested(Array(byPath.values))
             .sorted { $0.bytes > $1.bytes }
             .prefix(300)
             .map { $0 }
-        deepScannedAt = Date()
+        hotspotsScannedAt = Date()
     }
 
     /// Moves one item to the Trash, which can be undone, and drops it from every list.
@@ -124,7 +124,7 @@ final class DiskStore {
         }
         report?.bigFiles.removeAll { $0.id == item.id }
         report?.homeFolders.removeAll { $0.id == item.id }
-        deepFolders.removeAll { $0.id == item.id }
+        hotspots.removeAll { $0.id == item.id }
         folderCache = folderCache.mapValues { $0.filter { $0.id != item.id } }
         folderCache[item.path] = nil
         message = wording.done
