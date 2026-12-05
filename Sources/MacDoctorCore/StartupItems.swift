@@ -91,6 +91,30 @@ public struct StartupItem: Identifiable, Sendable {
             }
     }
 
+    /// Adds up the memory and CPU of the running processes that belong to each item. A login item
+    /// has no program of its own, so its app is found by name in the process path.
+    public static func usage(of items: [StartupItem], in samples: [ProcessSample])
+        -> [StartupItem.ID: ProcessSample]
+    {
+        var result: [StartupItem.ID: ProcessSample] = [:]
+
+        for item in items {
+            let matches = samples.filter { sample in
+                item.scope == "Login Item"
+                    ? sample.name.contains("/\(item.label).app/")
+                    : !item.program.isEmpty && sample.name == item.program
+            }
+
+            if let first = matches.first {
+                result[item.id] = ProcessSample(
+                    id: first.id, cpu: matches.reduce(0) { $0 + $1.cpu },
+                    rssKB: matches.reduce(0) { $0 + $1.rssKB }, name: item.label)
+            }
+        }
+
+        return result
+    }
+
     public static func scan() -> [StartupItem] {
         let fileManager = FileManager.default
         let places = [

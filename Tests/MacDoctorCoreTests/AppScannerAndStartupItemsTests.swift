@@ -2,6 +2,31 @@ import Foundation
 import MacDoctorCore
 import Testing
 
+struct StartupUsageTests {
+    private func item(_ label: String, scope: String, program: String = "") -> StartupItem {
+        StartupItem(
+            label: label, scope: scope, path: "\(scope):\(label)", program: program,
+            status: .active)
+    }
+
+    @Test func addsUpTheProcessesOfEachItem() {
+        let agent = item("org.example.sync", scope: "User Agent", program: "/opt/example/sync")
+        let login = item("Example", scope: "Login Item")
+        let idle = item("org.example.idle", scope: "User Agent", program: "/opt/example/idle")
+        let samples = [
+            ProcessSample(id: 1, cpu: 2, rssKB: 100, name: "/opt/example/sync"),
+            ProcessSample(id: 2, cpu: 3, rssKB: 50, name: "/opt/example/sync"),
+            ProcessSample(
+                id: 3, cpu: 1, rssKB: 900, name: "/Applications/Example.app/Contents/MacOS/Example"),
+        ]
+        let usage = StartupItem.usage(of: [agent, login, idle], in: samples)
+        #expect(usage[agent.id]?.rssKB == 150)
+        #expect(usage[agent.id]?.cpu == 5)
+        #expect(usage[login.id]?.rssKB == 900)
+        #expect(usage[idle.id] == nil)
+    }
+}
+
 struct AppScannerAndStartupItemsTests {
     @Test func architectureFromCPUTypes() {
         #expect(AppScanner.architecture(fromCPUTypes: [16_777_223, 16_777_228]) == .native)

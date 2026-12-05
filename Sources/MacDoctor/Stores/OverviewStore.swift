@@ -22,11 +22,14 @@ final class OverviewStore {
     private let developer: DeveloperStore
     private let health: HealthStore
     let trash: TrashStore
+    private let startup: StartupStore
 
     init(
         clean: CleanStore, downloads: DownloadsStore, leftovers: LeftoversStore,
-        developer: DeveloperStore, trash: TrashStore, health: HealthStore
+        developer: DeveloperStore, trash: TrashStore, startup: StartupStore,
+        health: HealthStore
     ) {
+        self.startup = startup
         self.trash = trash
         self.clean = clean
         self.downloads = downloads
@@ -74,7 +77,11 @@ final class OverviewStore {
     }
 
     var causes: [SlowCause] {
-        SlownessCauses.rank(SlownessInputs(health: health.snapshot))
+        SlownessCauses.rank(
+            SlownessInputs(
+                health: health.snapshot,
+                loginItemLoad: startup.items.compactMap { startup.usage[$0.id] }
+                    .filter { $0.rssKB > 0 }))
     }
 
     /// Scans one source after another so a page that opens at launch never starts every walk at once.

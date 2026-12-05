@@ -8,6 +8,8 @@ import Observation
 final class StartupStore {
     var items: [StartupItem] = []
     var scannedAt: Date?
+    /// The memory and CPU of each running item, so heavy ones stand out.
+    var usage: [StartupItem.ID: ProcessSample] = [:]
     var message: String?
 
     func scan() async {
@@ -20,6 +22,9 @@ final class StartupStore {
         let loginItems =
             reply.exitStatus == 0 ? StartupItem.loginItems(fromOsascript: reply.output) : []
         items = loginItems + agents
+
+        let ps = await CommandRunner.run("/bin/ps", ["-Ao", "pid,uid,%cpu,rss,comm"])
+        usage = StartupItem.usage(of: items, in: SystemParsers.processes(from: ps))
         scannedAt = Date()
     }
 

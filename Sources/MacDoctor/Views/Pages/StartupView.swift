@@ -100,6 +100,14 @@ struct StartupView: View {
                             .truncationMode(.middle)
                         }
                     }
+                    TableColumn("Memory") { item in
+                        if let sample = store.usage[item.id] {
+                            Text(sample.rssText).monospacedDigit()
+                        } else {
+                            Text("Not running").foregroundStyle(.secondary)
+                        }
+                    }
+                    .width(100)
                     TableColumn("Scope") { Text($0.scope) }.width(100)
                     TableColumn("Status") { item in
                         if item.status == .missing {
