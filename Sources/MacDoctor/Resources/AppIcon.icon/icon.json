@@ -1,7 +1,4 @@
 {
-  "features" : [
-    "refractivity"
-  ],
   "fill-specializations" : [
     {
       "value" : {
@@ -63,11 +60,6 @@
       ],
       "lighting" : "individual",
       "name" : "Rose",
-      "refractivity" : {
-        "depth" : 0,
-        "enabled" : true,
-        "strength" : 0.5
-      },
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.85
