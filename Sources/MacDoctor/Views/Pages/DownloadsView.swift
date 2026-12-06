@@ -64,42 +64,40 @@ struct DownloadsView: View {
         }
     }
 
+    @ViewBuilder
     private var table: some View {
-        Table(shown, selection: $selection) {
-            TableColumn("Name") { item in
-                HStack(spacing: 6) {
-                    FileIconView(path: item.path, size: 16)
-                    Text((item.path as NSString).lastPathComponent)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+        if shown.isEmpty {
+            EmptyRows(
+                query: query, title: "Nothing older than \(DownloadsAudit.staleAfterDays) days")
+        } else {
+            Table(shown, selection: $selection) {
+                TableColumn("Name") { item in
+                    HStack(spacing: 6) {
+                        FileIconView(path: item.path, size: 16)
+                        Text((item.path as NSString).lastPathComponent)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
                 }
+                TableColumn("Kind") { Text($0.kind.rawValue).foregroundStyle(.secondary) }.width(90)
+                TableColumn("Last Touched") { item in
+                    Text(item.lastTouched.formatted(.relative(presentation: .named)))
+                        .foregroundStyle(.secondary)
+                }
+                .width(120)
+                TableColumn("Size") { item in
+                    Text(formatBytes(item.bytes)).monospacedDigit()
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+                .width(90)
             }
-            TableColumn("Kind") { Text($0.kind.rawValue).foregroundStyle(.secondary) }.width(90)
-            TableColumn("Last Touched") { item in
-                Text(item.lastTouched.formatted(.relative(presentation: .named)))
-                    .foregroundStyle(.secondary)
+            .contextMenu(forSelectionType: DownloadItem.ID.self) { ids in
+                if let path = ids.first {
+                    ShowInFinderButton(path: path)
+                }
+            } primaryAction: { ids in
+                if let path = ids.first { revealInFinder(path) }
             }
-            .width(120)
-            TableColumn("Size") { item in
-                Text(formatBytes(item.bytes)).monospacedDigit()
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            }
-            .width(90)
-        }
-        .overlay {
-            if shown.isEmpty {
-                ContentUnavailableView(
-                    "Nothing older than \(DownloadsAudit.staleAfterDays) days",
-                    systemImage: "checkmark.seal"
-                )
-            }
-        }
-        .contextMenu(forSelectionType: DownloadItem.ID.self) { ids in
-            if let path = ids.first {
-                ShowInFinderButton(path: path)
-            }
-        } primaryAction: { ids in
-            if let path = ids.first { revealInFinder(path) }
         }
     }
 

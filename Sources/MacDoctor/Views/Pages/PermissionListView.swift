@@ -47,7 +47,14 @@ struct PermissionListView: View {
                 }
             } else {
                 VStack(spacing: 0) {
-                    table
+                    if store.isLoading && store.permissions.isEmpty {
+                        ProgressView()
+                    } else if rows.isEmpty {
+                        EmptyRows(
+                            query: query, title: onlyNotFound ? "Nothing stale" : "No entries")
+                    } else {
+                        table
+                    }
                     bar
                 }
             }
@@ -131,18 +138,6 @@ struct PermissionListView: View {
             if let row = rows.first(where: { $0.id == ids.first }) {
                 ShowInFinderButton(
                     path: finderPath(row))
-            }
-        }
-        .overlay {
-            if store.isLoading && store.permissions.isEmpty {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.background)
-            } else if rows.isEmpty {
-                ContentUnavailableView(
-                    onlyNotFound ? "Nothing stale" : "No entries",
-                    systemImage: "checkmark.seal"
-                )
             }
         }
     }

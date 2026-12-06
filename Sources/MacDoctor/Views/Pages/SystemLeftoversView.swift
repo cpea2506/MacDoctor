@@ -35,7 +35,11 @@ struct SystemLeftoversView: View {
             if store.scannedAt == nil {
                 ProgressView("Looking through system folders…")
             } else {
-                table
+                if rows.isEmpty {
+                    EmptyRows(query: query, title: "No system leftovers found")
+                } else {
+                    table
+                }
                 bar
             }
         }
@@ -71,11 +75,6 @@ struct SystemLeftoversView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .width(90)
-        }
-        .overlay {
-            if store.rows.isEmpty {
-                ContentUnavailableView("No system leftovers found", systemImage: "checkmark.seal")
-            }
         }
         .contextMenu(forSelectionType: SystemLeftover.ID.self) { ids in
             if let path = ids.first {

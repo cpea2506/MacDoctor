@@ -34,7 +34,11 @@ struct LargeOldView: View {
             if store.scannedAt == nil {
                 ProgressView("Asking Spotlight for big files…")
             } else {
-                table
+                if shown.isEmpty {
+                    EmptyRows(query: query, title: "No big file is older than a year")
+                } else {
+                    table
+                }
                 bar
             }
         }
@@ -70,14 +74,6 @@ struct LargeOldView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .width(90)
-        }
-        .overlay {
-            if shown.isEmpty {
-                ContentUnavailableView(
-                    "No big file is older than a year",
-                    systemImage: "checkmark.seal"
-                )
-            }
         }
         .contextMenu(forSelectionType: LargeFile.ID.self) { ids in
             if let path = ids.first {

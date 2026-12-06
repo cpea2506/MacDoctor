@@ -42,33 +42,32 @@ struct LeftoversView: View {
                         "Finds settings, caches and data in your Library that belong to apps that are no longer installed."
                 )
             } else {
-                Table(shown, selection: $selection) {
-                    TableColumn("Item") { item in
-                        HStack(spacing: 6) {
-                            FileIconView(path: item.path, size: 16)
-                            Text((item.path as NSString).lastPathComponent)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
+                if shown.isEmpty {
+                    EmptyRows(query: query, title: "No leftovers found")
+                } else {
+                    Table(shown, selection: $selection) {
+                        TableColumn("Item") { item in
+                            HStack(spacing: 6) {
+                                FileIconView(path: item.path, size: 16)
+                                Text((item.path as NSString).lastPathComponent)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                            }
                         }
+                        TableColumn("Kind") { Text($0.kind).foregroundStyle(.secondary) }.width(100)
+                        TableColumn("Size") { item in
+                            Text(formatBytes(item.bytes)).monospacedDigit()
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                        .width(90)
                     }
-                    TableColumn("Kind") { Text($0.kind).foregroundStyle(.secondary) }.width(100)
-                    TableColumn("Size") { item in
-                        Text(formatBytes(item.bytes)).monospacedDigit()
-                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    .contextMenu(forSelectionType: LeftoverItem.ID.self) { ids in
+                        if let path = ids.first {
+                            Button("Show in Finder") { revealInFinder(path) }
+                        }
+                    } primaryAction: { ids in
+                        if let path = ids.first { revealInFinder(path) }
                     }
-                    .width(90)
-                }
-                .overlay {
-                    if shown.isEmpty {
-                        ContentUnavailableView("No leftovers found", systemImage: "checkmark.seal")
-                    }
-                }
-                .contextMenu(forSelectionType: LeftoverItem.ID.self) { ids in
-                    if let path = ids.first {
-                        Button("Show in Finder") { revealInFinder(path) }
-                    }
-                } primaryAction: { ids in
-                    if let path = ids.first { revealInFinder(path) }
                 }
                 bar
             }

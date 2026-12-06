@@ -40,7 +40,11 @@ struct DeveloperDataView: View {
             if store.scannedAt == nil {
                 ProgressView("Looking for old developer data…")
             } else {
-                table
+                if shown.isEmpty {
+                    EmptyRows(query: query, title: "Nothing to review")
+                } else {
+                    table
+                }
                 bar
             }
         }
@@ -103,11 +107,6 @@ struct DeveloperDataView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .width(90)
-        }
-        .overlay {
-            if shown.isEmpty {
-                ContentUnavailableView("Nothing to review", systemImage: "checkmark.seal")
-            }
         }
         .contextMenu(forSelectionType: DeveloperItem.ID.self) { ids in
             if let path = ids.first {

@@ -109,48 +109,48 @@ struct StartupView: View {
             if store.scannedAt == nil {
                 ProgressView("Reading startup items…")
             } else {
-                Table(shown, selection: $selection) {
-                    TableColumn("Item") { item in
-                        VStack(alignment: .leading) {
-                            Text(item.label).lineLimit(1)
-                            Text(item.program).font(.caption).foregroundStyle(.secondary).lineLimit(
-                                1
-                            )
-                            .truncationMode(.middle)
+                if shown.isEmpty {
+                    EmptyRows(query: query, title: "Nothing here", systemImage: "power")
+                } else {
+                    Table(shown, selection: $selection) {
+                        TableColumn("Item") { item in
+                            VStack(alignment: .leading) {
+                                Text(item.label).lineLimit(1)
+                                Text(item.program).font(.caption).foregroundStyle(.secondary)
+                                    .lineLimit(
+                                        1
+                                    )
+                                    .truncationMode(.middle)
+                            }
                         }
-                    }
-                    TableColumn("Memory") { item in
-                        if let sample = store.usage[item.id] {
-                            Text(sample.rssText).monospacedDigit()
-                        } else {
-                            Text("Not running").foregroundStyle(.secondary)
+                        TableColumn("Memory") { item in
+                            if let sample = store.usage[item.id] {
+                                Text(sample.rssText).monospacedDigit()
+                            } else {
+                                Text("Not running").foregroundStyle(.secondary)
+                            }
                         }
-                    }
-                    .width(100)
-                    TableColumn("Scope") { Text($0.scope) }.width(100)
-                    TableColumn("Status") { item in
-                        if item.status == .missing {
-                            StatusLabel(
-                                item.status.rawValue, symbol: "exclamationmark.triangle",
-                                tint: .orange)
-                        } else {
-                            Text(item.status.rawValue).foregroundStyle(.secondary)
+                        .width(100)
+                        TableColumn("Scope") { Text($0.scope) }.width(100)
+                        TableColumn("Status") { item in
+                            if item.status == .missing {
+                                StatusLabel(
+                                    item.status.rawValue, symbol: "exclamationmark.triangle",
+                                    tint: .orange)
+                            } else {
+                                Text(item.status.rawValue).foregroundStyle(.secondary)
+                            }
                         }
+                        .width(120)
                     }
-                    .width(120)
-                }
-                .overlay {
-                    if shown.isEmpty {
-                        ContentUnavailableView("Nothing here", systemImage: "power")
-                    }
-                }
-                .contextMenu(forSelectionType: StartupItem.ID.self) { ids in
-                    if let item = store.items.first(where: { $0.id == ids.first }) {
-                        ShowInFinderButton(
-                            path: item.scope == "Login Item" ? nil : item.path)
-                        if item.isRemovable {
-                            Button(item.removalWording.button, role: .destructive) {
-                                pendingRemoval = item
+                    .contextMenu(forSelectionType: StartupItem.ID.self) { ids in
+                        if let item = store.items.first(where: { $0.id == ids.first }) {
+                            ShowInFinderButton(
+                                path: item.scope == "Login Item" ? nil : item.path)
+                            if item.isRemovable {
+                                Button(item.removalWording.button, role: .destructive) {
+                                    pendingRemoval = item
+                                }
                             }
                         }
                     }
