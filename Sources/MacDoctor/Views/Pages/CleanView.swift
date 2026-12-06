@@ -134,7 +134,6 @@ struct CleanView: View {
         revealInFinder(target.path.path)
     }
 
-    /// The one place to act, with a clearly labelled button to delete the selection.
     private var footer: some View {
         HStack(spacing: 16) {
             BarSummary(

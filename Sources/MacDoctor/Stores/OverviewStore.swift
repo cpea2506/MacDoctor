@@ -103,7 +103,7 @@ final class OverviewStore {
         await health.refreshHealth()
     }
 
-    /// Scans one source after another so a page that opens at launch never starts every walk at once.
+    /// Scans one source after another so a page opened at launch never starts every walk at once.
     func measureSpace(force: Bool = false) async {
         if force || clean.scannedAt == nil {
             await clean.scan()

@@ -26,7 +26,6 @@ struct EmptyRows: View {
     let title: String
     var systemImage = "checkmark.seal"
 
-    /// Fills the height a table would, so the bar below it stays pinned to the bottom.
     var body: some View {
         Group {
             if query.isEmpty {

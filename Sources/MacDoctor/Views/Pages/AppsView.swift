@@ -14,7 +14,6 @@ struct AppsView: View {
     @State private var filter: AppFilter = .all
     @State private var selection: AppInfo.ID?
     @State private var query = ""
-    /// The uninstall under review, shown as a sheet.
     @State private var plan: UninstallPlan?
     @State private var sortOrder = [KeyPathComparator(\AppInfo.bytes, order: .reverse)]
 

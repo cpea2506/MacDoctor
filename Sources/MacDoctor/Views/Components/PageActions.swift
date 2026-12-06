@@ -24,7 +24,6 @@ enum PageCommand {
 }
 
 extension View {
-    /// Offers the page's actions to the Page menu.
     func pageActions(
         scan: (() -> Void)? = nil,
         showInFinder: (() -> Void)? = nil,

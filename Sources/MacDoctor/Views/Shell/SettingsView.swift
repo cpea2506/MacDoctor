@@ -1,7 +1,6 @@
 import ServiceManagement
 import SwiftUI
 
-/// The standard Settings window (⌘,).
 struct SettingsView: View {
     @Bindable var store: HealthStore
     let update: UpdateStore

@@ -154,7 +154,6 @@ struct ToolsView: View {
         .padding(.vertical, 10)
     }
 
-    /// Draws one tool as a card, with its removals as rows or the reason there are none.
     private func card(
         _ title: String, icon: String, empty: String, _ removals: [Reclaim]
     ) -> some View {

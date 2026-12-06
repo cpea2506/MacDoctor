@@ -50,15 +50,15 @@ public struct SlownessInputs: Sendable {
     }
 }
 
-/// Ranks what may slow the Mac, in the order Apple's own advice checks them, so the user fixes the
-/// likeliest cause first and is not alarmed by normal background work.
+/// The ranking of what may slow the Mac, in the order Apple's own advice checks them, so the user
+/// fixes the likeliest cause first and is not alarmed by normal background work.
 public enum SlownessCauses {
     private static let heavyLoginItemKB = 400 * 1024
     private static let heavyLoginItemCPU = 25.0
     private static let busyCPU = 80.0
     private static let indexerCPU = 30.0
 
-    /// Names of system jobs that are busy for hours after an update or a photo import and then stop.
+    /// Names of system jobs that stay busy for hours after an update or a photo import, then stop.
     private static let normalJobs = [
         "mds", "mds_stores", "mdworker", "corespotlightd", "mediaanalysisd", "photoanalysisd",
         "backupd", "cloudd", "bird", "softwareupdated", "trustd",

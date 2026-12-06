@@ -58,7 +58,6 @@ struct StartupView: View {
         store.items.first { $0.id == selection }
     }
 
-    /// The one place to act, with a clearly labelled Remove button for the selection.
     private var actionBar: some View {
         let broken = store.items.filter { $0.status == .missing }.count
 

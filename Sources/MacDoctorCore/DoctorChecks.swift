@@ -165,7 +165,6 @@ public enum DoctorChecks {
             tool: "sysctl", args: ["-n", "kern.boottime"], parse: { uptime(from: $0) }),
     ]
 
-    /// Where macOS keeps the list of downloads.
     static let quarantineDatabase =
         NSHomeDirectory() + "/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2"
 
@@ -257,7 +256,7 @@ public enum DoctorChecks {
     /// at the most urgent level.
     public static let thinSnapshotsCommand = "/usr/bin/tmutil thinlocalsnapshots / 9999999999999 4"
 
-    /// Reads the date in each snapshot name such as `com.apple.TimeMachine.2026-12-01-123456.local`.
+    /// Reads the date in each snapshot name, as in `com.apple.TimeMachine.2026-12-01-123456.local`.
     public static func snapshotDates(_ text: String) -> [Date] {
         let format = Date.ISO8601FormatStyle().year().month().day()
 

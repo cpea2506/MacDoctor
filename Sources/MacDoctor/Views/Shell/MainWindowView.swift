@@ -6,7 +6,6 @@ struct MainWindowView: View {
     @State private var columns = NavigationSplitViewVisibility.all
     @State private var selection: SidebarItem? = MainWindowView.launchSelection
 
-    /// The page the window opens on.
     private static var launchSelection: SidebarItem {
         #if DEBUG
             if let page = ProcessInfo.processInfo.environment["MACDOCTOR_PAGE"]?.lowercased() {
