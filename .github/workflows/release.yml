@@ -35,7 +35,8 @@ jobs:
             -destination 'generic/platform=macOS' \
             -derivedDataPath build \
             MARKETING_VERSION="$VERSION" \
-            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            ENABLE_HARDENED_RUNTIME=NO
 
       - name: Package
         env:

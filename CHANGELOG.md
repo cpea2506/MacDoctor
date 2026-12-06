@@ -6,6 +6,14 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-06
+
+### Fixed
+
+- The downloaded app quit at launch with "Library not loaded: MacDoctorCore.framework". The release
+  build now leaves hardened runtime off, which an app signed ad hoc cannot use with its own
+  framework.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added
@@ -185,7 +193,8 @@ First release.
 - A Page menu with Show in Finder and one wording for every remove button, a Settings window
   (menu bar item, open at login, refresh interval, notifications), and VoiceOver labels.
 
-[Unreleased]: https://github.com/cpea2506/MacDoctor/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/cpea2506/MacDoctor/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/cpea2506/MacDoctor/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/cpea2506/MacDoctor/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/cpea2506/MacDoctor/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/cpea2506/MacDoctor/compare/v0.1.0...v0.2.0
