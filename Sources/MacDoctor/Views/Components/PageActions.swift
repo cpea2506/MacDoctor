@@ -2,7 +2,6 @@ import SwiftUI
 
 /// The menu state of a page, kept to values SwiftUI can compare.
 struct PageActions: Equatable {
-    var scanTitle = "Refresh"
     var canScan = false
     var canShowInFinder = false
     var destructiveTitle: String?
@@ -27,7 +26,6 @@ enum PageCommand {
 extension View {
     /// Offers the page's actions to the Page menu.
     func pageActions(
-        scanTitle: String = "Refresh",
         scan: (() -> Void)? = nil,
         showInFinder: (() -> Void)? = nil,
         destructiveTitle: String? = nil,
@@ -36,7 +34,7 @@ extension View {
         focusedSceneValue(
             \.pageActions,
             PageActions(
-                scanTitle: scanTitle, canScan: scan != nil, canShowInFinder: showInFinder != nil,
+                canScan: scan != nil, canShowInFinder: showInFinder != nil,
                 destructiveTitle: destructiveTitle, canDestructive: destructive != nil)
         )
         .onReceive(NotificationCenter.default.publisher(for: PageCommand.name)) { note in

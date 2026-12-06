@@ -38,7 +38,6 @@ struct CheckDetailView: View {
         }
         .navigationTitle(check.title)
         .pageActions(
-            scanTitle: "Run Check",
             scan: isRunning ? nil : { Task { await store.run(check) } }
         )
         // Quick checks refresh on open. A slow one runs again only when its answer is five minutes

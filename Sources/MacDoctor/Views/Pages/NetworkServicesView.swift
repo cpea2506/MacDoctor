@@ -37,7 +37,6 @@ struct NetworkServicesView: View {
         VStack(spacing: 0) {
             if !store.isLoaded {
                 ProgressView("Reading network services…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 table
                 bar
@@ -48,7 +47,6 @@ struct NetworkServicesView: View {
         .onChange(of: query) { selection.formIntersection(entries.map(\.id)) }
         .task { if !store.isLoaded { await store.load() } }
         .pageActions(
-            scanTitle: "Reload Services",
             scan: store.isLoading ? nil : { Task { await store.load() } },
             destructiveTitle: removable.isEmpty ? "Remove Services…" : wording.button,
             destructive: removable.isEmpty ? nil : { confirmRemoval = true }
@@ -84,7 +82,6 @@ struct NetworkServicesView: View {
             }
             .width(120)
         }
-        .pageTable()
         .contextMenu(forSelectionType: String.self) { _ in
             ShowInFinderButton(path: nil)
         }

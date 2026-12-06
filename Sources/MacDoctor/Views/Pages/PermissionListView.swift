@@ -58,7 +58,7 @@ struct PermissionListView: View {
             if !rows.contains(where: { $0.id == selection }) { selection = nil }
         }
         .pageActions(
-            scanTitle: "Reload Permissions", scan: { Task { await store.load() } },
+            scan: { Task { await store.load() } },
             showInFinder: rows.first { $0.id == selection }.flatMap(finderPath).map { path in
                 { revealInFinder(path) }
             },
@@ -127,7 +127,6 @@ struct PermissionListView: View {
             }
             .width(120)
         }
-        .pageTable()
         .contextMenu(forSelectionType: PermissionRow.ID.self) { ids in
             if let row = rows.first(where: { $0.id == ids.first }) {
                 ShowInFinderButton(
@@ -144,8 +143,6 @@ struct PermissionListView: View {
                     onlyNotFound ? "Nothing stale" : "No entries",
                     systemImage: "checkmark.seal"
                 )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.background)
             }
         }
     }

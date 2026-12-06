@@ -55,7 +55,6 @@ struct CleanView: View {
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .onChange(of: kind) { selection.formIntersection(shown.map(\.id)) }
         .pageActions(
-            scanTitle: "Scan for Caches",
             scan: store.isScanning ? nil : { Task { await store.scan() } },
             showInFinder: selection.first.map { id in { reveal([id]) } },
             destructiveTitle: selection.isEmpty ? "Delete…" : wording.button,
@@ -75,7 +74,6 @@ struct CleanView: View {
                     .fixedSize()
                 }
             }
-
         }
         .removalDialog(
             wording, isPresented: $showConfirm,
@@ -108,7 +106,6 @@ struct CleanView: View {
             }
             .width(100)
         }
-        .pageTable()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contextMenu(forSelectionType: CleanTarget.ID.self) { ids in
             Button("Show in Finder") {
@@ -125,7 +122,6 @@ struct CleanView: View {
                 icon: "trash", title: "Scanning…", message: "Measuring \(CleanView.scope)")
         } else {
             ContentUnavailableView("Nothing to clean", systemImage: "checkmark.seal")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 

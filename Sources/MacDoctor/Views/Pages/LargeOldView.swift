@@ -33,7 +33,6 @@ struct LargeOldView: View {
         VStack(spacing: 0) {
             if store.scannedAt == nil {
                 ProgressView("Asking Spotlight for big files…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 table
                 bar
@@ -44,10 +43,9 @@ struct LargeOldView: View {
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
         .pageActions(
-            scanTitle: "Rescan Large & Old",
             scan: store.isScanning ? nil : { Task { await store.scan() } },
             showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
-            destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
+            destructiveTitle: selected.isEmpty ? nil : wording.button,
             destructive: selected.isEmpty ? nil : { trashSelection() }
         )
     }
@@ -73,15 +71,12 @@ struct LargeOldView: View {
             }
             .width(90)
         }
-        .pageTable()
         .overlay {
             if shown.isEmpty {
                 ContentUnavailableView(
                     "No big file is older than a year",
                     systemImage: "checkmark.seal"
                 )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.background)
             }
         }
         .contextMenu(forSelectionType: LargeFile.ID.self) { ids in

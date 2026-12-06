@@ -108,7 +108,6 @@ struct StartupView: View {
         VStack(spacing: 0) {
             if store.scannedAt == nil {
                 ProgressView("Reading startup items…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Table(shown, selection: $selection) {
                     TableColumn("Item") { item in
@@ -140,12 +139,9 @@ struct StartupView: View {
                     }
                     .width(120)
                 }
-                .pageTable()
                 .overlay {
                     if shown.isEmpty {
                         ContentUnavailableView("Nothing here", systemImage: "power")
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(.background)
                     }
                 }
                 .contextMenu(forSelectionType: StartupItem.ID.self) { ids in
@@ -168,7 +164,7 @@ struct StartupView: View {
             if !shown.contains(where: { $0.id == selection }) { selection = nil }
         }
         .pageActions(
-            scanTitle: "Rescan Startup Items", scan: { Task { await store.scan() } },
+            scan: { Task { await store.scan() } },
             showInFinder: selected.flatMap { item in
                 item.scope == "Login Item" || !item.isRemovable
                     ? nil : { revealInFinder(item.path) }

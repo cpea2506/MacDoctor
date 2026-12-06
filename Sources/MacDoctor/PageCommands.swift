@@ -5,7 +5,7 @@ struct PageCommands: Commands {
 
     var body: some Commands {
         CommandMenu("Page") {
-            Button(actions?.scanTitle ?? "Refresh") { PageCommand.scan.send() }
+            Button("Refresh") { PageCommand.scan.send() }
                 .keyboardShortcut("r")
                 .disabled(actions?.canScan != true)
             Button("Show in Finder") { PageCommand.showInFinder.send() }

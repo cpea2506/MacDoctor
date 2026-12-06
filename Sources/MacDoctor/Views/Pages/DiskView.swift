@@ -107,7 +107,6 @@ struct DiskView: View {
             selection.formIntersection(displayedItems.map(\.id))
         }
         .pageActions(
-            scanTitle: "Rescan Disk",
             scan: isScanning ? nil : { Task { await scan() } },
             showInFinder: selection.isEmpty ? nil : { reveal(selection) },
             destructiveTitle: trashable.isEmpty ? nil : wording(trashable).button,
@@ -167,7 +166,6 @@ struct DiskView: View {
             }
             .width(100)
         }
-        .pageTable()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contextMenu(forSelectionType: DiskItem.ID.self) { ids in
             if ids.count == 1, let item = displayedItems.first(where: { $0.id == ids.first }),

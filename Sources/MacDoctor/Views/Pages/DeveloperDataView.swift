@@ -39,7 +39,6 @@ struct DeveloperDataView: View {
         VStack(spacing: 0) {
             if store.scannedAt == nil {
                 ProgressView("Looking for old developer data…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 table
                 bar
@@ -50,11 +49,10 @@ struct DeveloperDataView: View {
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
         .pageActions(
-            scanTitle: "Rescan Developer Data",
             scan: store.isScanning
                 ? nil : { Task { await store.scan() } },
             showInFinder: selection.first.map { path in { revealInFinder(path) } },
-            destructiveTitle: removable.isEmpty ? "Move to Trash" : wording.button,
+            destructiveTitle: removable.isEmpty ? nil : wording.button,
             destructive: removable.isEmpty ? nil : { trashSelection() }
         )
         .toolbar {
@@ -106,12 +104,9 @@ struct DeveloperDataView: View {
             }
             .width(90)
         }
-        .pageTable()
         .overlay {
             if shown.isEmpty {
                 ContentUnavailableView("Nothing to review", systemImage: "checkmark.seal")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.background)
             }
         }
         .contextMenu(forSelectionType: DeveloperItem.ID.self) { ids in

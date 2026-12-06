@@ -196,7 +196,6 @@ struct ToolsView: View {
         VStack(spacing: 0) {
             if store.toolsScannedAt == nil {
                 ProgressView("Asking Homebrew, Docker and Xcode…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
@@ -220,7 +219,6 @@ struct ToolsView: View {
         .navigationTitle("Tools")
         .task { if store.toolsScannedAt == nil { await store.scanTools() } }
         .pageActions(
-            scanTitle: "Rescan Tools",
             scan: store.isScanningTools ? nil : { Task { await store.scanTools() } }
         )
         .removalDialog(

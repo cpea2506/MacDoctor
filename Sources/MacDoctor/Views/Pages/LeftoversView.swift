@@ -58,12 +58,9 @@ struct LeftoversView: View {
                     }
                     .width(90)
                 }
-                .pageTable()
                 .overlay {
                     if shown.isEmpty {
                         ContentUnavailableView("No leftovers found", systemImage: "checkmark.seal")
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(.background)
                     }
                 }
                 .contextMenu(forSelectionType: LeftoverItem.ID.self) { ids in
@@ -81,10 +78,9 @@ struct LeftoversView: View {
         .searchable(text: $query, prompt: "Search leftovers")
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .pageActions(
-            scanTitle: "Scan for Leftovers",
             scan: store.isScanning ? nil : { Task { await store.scan() } },
             showInFinder: selection.first.map { path in { revealInFinder(path) } },
-            destructiveTitle: selection.isEmpty ? "Move to Trash" : wording.button,
+            destructiveTitle: selection.isEmpty ? nil : wording.button,
             destructive: selection.isEmpty ? nil : { trashSelection() }
         )
         .toolbar {
@@ -99,7 +95,6 @@ struct LeftoversView: View {
                     .fixedSize()
                 }
             }
-
         }
     }
 

@@ -93,7 +93,6 @@ struct AppsView: View {
                     }
                     .width(90)
                 }
-                .pageTable()
                 .contextMenu(forSelectionType: AppInfo.ID.self) { ids in
                     Button("Show in Finder") { ids.first.map(revealInFinder) }
                     if let app = store.rows.first(where: { $0.id == ids.first }),
@@ -128,7 +127,6 @@ struct AppsView: View {
             if !items.contains(where: { $0.id == selection }) { selection = nil }
         }
         .pageActions(
-            scanTitle: "Scan Apps",
             scan: store.isScanning ? nil : { Task { await store.scan() } },
             showInFinder: selected.map { app in { revealInFinder(app.path) } },
             destructiveTitle: selected.map { wording($0).button },

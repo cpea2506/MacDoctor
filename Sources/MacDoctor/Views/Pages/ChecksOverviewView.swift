@@ -51,7 +51,6 @@ struct ChecksOverviewView: View {
         }
         .navigationTitle("Overview")
         .pageActions(
-            scanTitle: "Run Checks",
             scan: store.isChecking ? nil : { Task { await store.runAll() } }
         )
         .task {

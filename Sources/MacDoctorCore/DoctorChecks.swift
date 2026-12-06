@@ -307,5 +307,4 @@ public enum DoctorChecks {
 
         return (days > 14 ? .warn : .ok, summary)
     }
-
 }

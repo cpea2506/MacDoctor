@@ -34,7 +34,6 @@ struct SystemLeftoversView: View {
         VStack(spacing: 0) {
             if store.scannedAt == nil {
                 ProgressView("Looking through system folders…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 table
                 bar
@@ -45,11 +44,10 @@ struct SystemLeftoversView: View {
         .onChange(of: query) { selection.formIntersection(rows.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
         .pageActions(
-            scanTitle: "Rescan System Folders",
             scan: store.isScanning
                 ? nil : { Task { await store.scan() } },
             showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
-            destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
+            destructiveTitle: selected.isEmpty ? nil : wording.button,
             destructive: selected.isEmpty ? nil : { removeSelection() }
         )
     }
@@ -74,12 +72,9 @@ struct SystemLeftoversView: View {
             }
             .width(90)
         }
-        .pageTable()
         .overlay {
             if store.rows.isEmpty {
                 ContentUnavailableView("No system leftovers found", systemImage: "checkmark.seal")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.background)
             }
         }
         .contextMenu(forSelectionType: SystemLeftover.ID.self) { ids in

@@ -40,7 +40,7 @@ struct HealthView: View {
         }
         .navigationTitle("Health")
         .pageActions(
-            scanTitle: "Refresh Now", scan: { Task { await store.refreshHealth() } },
+            scan: { Task { await store.refreshHealth() } },
             showInFinder: selectedProcess.flatMap(executablePath).map { path in
                 { revealInFinder(path) }
             }
@@ -212,7 +212,6 @@ struct HealthView: View {
             }
             .width(64)
         }
-        .pageTable()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contextMenu(forSelectionType: ProcessSample.ID.self) { ids in
             if let sample = rows.first(where: { $0.id == ids.first }) {

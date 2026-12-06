@@ -34,7 +34,6 @@ struct DownloadsView: View {
         VStack(spacing: 0) {
             if store.scannedAt == nil {
                 ProgressView("Looking through Downloads…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 table
                 bar
@@ -45,10 +44,9 @@ struct DownloadsView: View {
         .onChange(of: query) { selection.formIntersection(shown.map(\.id)) }
         .task { if store.scannedAt == nil { await store.scan() } }
         .pageActions(
-            scanTitle: "Rescan Downloads",
             scan: store.isScanning ? nil : { Task { await store.scan() } },
             showInFinder: selected.first.map { item in { revealInFinder(item.path) } },
-            destructiveTitle: selected.isEmpty ? "Move to Trash" : wording.button,
+            destructiveTitle: selected.isEmpty ? nil : wording.button,
             destructive: selected.isEmpty ? nil : { trashSelection() }
         )
         .toolbar {
@@ -88,15 +86,12 @@ struct DownloadsView: View {
             }
             .width(90)
         }
-        .pageTable()
         .overlay {
             if shown.isEmpty {
                 ContentUnavailableView(
                     "Nothing older than \(DownloadsAudit.staleAfterDays) days",
                     systemImage: "checkmark.seal"
                 )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.background)
             }
         }
         .contextMenu(forSelectionType: DownloadItem.ID.self) { ids in

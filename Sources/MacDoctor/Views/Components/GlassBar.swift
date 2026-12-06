@@ -10,21 +10,6 @@ extension View {
             .padding(.horizontal, WindowLayout.pageInset)
             .padding(.vertical, WindowLayout.gap)
     }
-
-    /// Uses the standard bar material, because glass is for controls floating over content.
-    func infoBar() -> some View {
-        padding(.horizontal, WindowLayout.pageInset)
-            .padding(.vertical, WindowLayout.gap)
-            .background(.bar)
-    }
-}
-
-extension View {
-    /// Aligns the table with the cards above it, because `Table` insets itself by about 10 pt.
-    func pageTable() -> some View {
-        tableStyle(.inset(alternatesRowBackgrounds: true))
-            .padding(.horizontal, WindowLayout.pageInset - 10)
-    }
 }
 
 extension View {
