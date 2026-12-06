@@ -3,6 +3,8 @@
 Find out why your Mac is slow, and review the stale data it has piled up
 before you remove anything. A free, open source SwiftUI app for macOS 26.
 
+<img width="1326" height="1107" alt="Screenshot 2026-12-06 at 21 55 57" src="https://github.com/user-attachments/assets/73053acb-3183-4aee-889f-8d5f963f3940" />
+
 MacDoctor shows what it will touch and asks before anything that cannot be
 undone. Things that can be undone go to the Trash.
 
