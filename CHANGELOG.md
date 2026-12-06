@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
 ### Added
 
 - **Tools** page under Space for what Homebrew, Docker and Xcode can remove. Homebrew lists the
@@ -16,6 +18,16 @@ All notable changes are listed here. The format follows
   is empty, for example that Docker is not running.
 - Cargo's unpacked crate sources and git checkouts on the Developer Data page. Cargo creates them
   again from its download cache and git clones when a build needs them.
+- **Maintenance** page under Speed with three rebuilds. Each says when it helps and what to expect.
+  Rebuild the Spotlight index, reset Quick Look thumbnails and remove the font cache. Only the
+  Spotlight rebuild asks for your password.
+- Buttons for fixes that were only commands to copy. Spotlight Index turns indexing on, and
+  Download History forgets the history. A new Startup Volume check reads the file system
+  structure without changing anything.
+- Relaunch Finder, Relaunch Dock, Flush DNS and Free memory in a Fixes menu on the Health page.
+- Mail attachments, iPhone and iPad update files and the Xcode documentation cache on the Clean
+  page.
+- A search that matches nothing says so instead of claiming the Mac is clean.
 
 ### Changed
 
@@ -29,7 +41,8 @@ All notable changes are listed here. The format follows
   Dark.
 - Background items stay on the Startup page after you read them, so the list shows on every
   visit and the button changes to Refresh Background Items.
-- An empty page shows its message on a plain background instead of over empty table rows.
+- An empty page shows its message instead of the table, not over empty table rows.
+- The Page menu names its first item Refresh on every page.
 
 ### Removed
 
@@ -172,7 +185,8 @@ First release.
 - A Page menu with Show in Finder and one wording for every remove button, a Settings window
   (menu bar item, open at login, refresh interval, notifications), and VoiceOver labels.
 
-[Unreleased]: https://github.com/cpea2506/MacDoctor/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/cpea2506/MacDoctor/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/cpea2506/MacDoctor/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/cpea2506/MacDoctor/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/cpea2506/MacDoctor/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/cpea2506/MacDoctor/releases/tag/v0.1.0
