@@ -41,6 +41,15 @@ public enum AdminScript {
         return .failed(reason)
     }
 
+    /// Runs a command as the user and reports it as `run` does, so callers share one result type.
+    public static func runAsUser(_ command: String, timeout: TimeInterval = 120) async -> Outcome {
+        let result = await CommandRunner.runChecked("/bin/sh", ["-c", command], timeout: timeout)
+
+        return result.timedOut
+            ? .failed("It took too long.")
+            : outcome(status: result.exitStatus, output: result.output)
+    }
+
     public static func run(_ command: String, prompt: String, timeout: TimeInterval = 120) async
         -> Outcome
     {

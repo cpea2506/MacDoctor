@@ -55,6 +55,8 @@ struct MainWindowView: View {
             SystemLeftoversView(store: model.systemLeftovers)
         case .screen(.startup):
             StartupView(store: model.startup)
+        case .screen(.maintenance):
+            MaintenanceView(store: model.maintenance)
         case .screen(.overview):
             ChecksOverviewView(
                 overview: model.overview, store: model.checks,

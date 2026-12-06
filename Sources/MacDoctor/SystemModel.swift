@@ -16,6 +16,7 @@ final class SystemModel {
     let health = HealthStore()
     let update = UpdateStore()
     let trash = TrashStore()
+    let maintenance = MaintenanceStore()
     let overview: OverviewStore
 
     init() {

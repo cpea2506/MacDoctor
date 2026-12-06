@@ -32,7 +32,12 @@ final class ChecksStore {
 
         let before = DiskStore.rawAvailableBytes()
 
-        switch await run(fix) {
+        let outcome =
+            fix.needsAdmin
+            ? await AdminScript.run(fix.command, prompt: fix.prompt)
+            : await AdminScript.runAsUser(fix.command)
+
+        switch outcome {
         case .success:
             fixMessages[check.id] = fix.done
 
@@ -47,18 +52,6 @@ final class ChecksStore {
         case .failed(let reason):
             fixMessages[check.id] = "That did not work: \(reason)"
         }
-    }
-
-    private func run(_ fix: CheckFix) async -> AdminScript.Outcome {
-        if fix.needsAdmin {
-            return await AdminScript.run(fix.command, prompt: fix.prompt)
-        }
-
-        let result = await CommandRunner.runChecked("/bin/sh", ["-c", fix.command])
-
-        return result.timedOut
-            ? .failed("It took too long.")
-            : AdminScript.outcome(status: result.exitStatus, output: result.output)
     }
 
     func runAll() async {
