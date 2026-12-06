@@ -44,6 +44,9 @@ final class CleanStore {
             CleanRules.cacheFolders(in: userCaches, skipping: packageCaches, runningNames: running),
             "App caches")
         add(xcodeCaches(in: home), "Xcode")
+        for entry in CleanRules.refetchedFiles(home: home, runningNames: running) {
+            add([entry.url], entry.kind)
+        }
         add(
             CleanRules.cacheFolders(
                 in: URL(fileURLWithPath: "/Library/Caches"), runningNames: running),
@@ -118,7 +121,10 @@ final class CleanStore {
         let derivedData = home.appendingPathComponent("Library/Developer/Xcode/DerivedData")
 
         return contents(of: derivedData)
-            + [home.appendingPathComponent("Library/Caches/com.apple.dt.Xcode")]
+            + [
+                home.appendingPathComponent("Library/Caches/com.apple.dt.Xcode"),
+                home.appendingPathComponent("Library/Developer/Xcode/DocumentationCache"),
+            ]
     }
 
     /// Batches system caches into one administrator prompt so the user is asked only once.

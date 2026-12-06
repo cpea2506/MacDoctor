@@ -31,6 +31,35 @@ public enum CleanRules {
         }
     }
 
+    /// Folders whose files an app opens or downloads again, so deleting them only costs a wait.
+    private static let refetched: [(folder: String, kind: String, owner: String?)] = [
+        (
+            "Library/Containers/com.apple.mail/Data/Library/Mail Downloads", "Mail attachments",
+            "com.apple.mail"
+        ),
+        ("Library/iTunes/iPhone Software Updates", "Device updates", nil),
+    ]
+
+    /// Lists what is inside each of those folders, one entry per item so the user picks what goes,
+    /// and leaves out a folder whose app is running because it may hold files open.
+    public static func refetchedFiles(
+        home: URL, runningNames: Set<String> = [], fileManager: FileManager = .default
+    ) -> [(url: URL, kind: String)] {
+        refetched.flatMap { entry -> [(url: URL, kind: String)] in
+            if let owner = entry.owner, runningNames.contains(owner) {
+                return []
+            }
+
+            let folder = home.appendingPathComponent(entry.folder)
+            let items =
+                (try? fileManager.contentsOfDirectory(
+                    at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]))
+                ?? []
+
+            return items.map { ($0, entry.kind) }
+        }
+    }
+
     private static let systemCaches = "/Library/Caches/"
 
     /// Allows only a direct child of /Library/Caches because nothing else is deleted as root.

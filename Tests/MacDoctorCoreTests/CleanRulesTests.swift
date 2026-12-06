@@ -48,4 +48,22 @@ struct CleanRulesTests {
         #expect(
             CleanRules.systemRemovalCommand(paths: ["/Library/Caches/ok", "/etc/passwd"]) == nil)
     }
+
+    @Test func offersMailAttachmentsAndDeviceUpdatesUnlessMailIsRunning() throws {
+        let home = try makeFolder([
+            "Library/Containers/com.apple.mail/Data/Library/Mail Downloads/ABC",
+            "Library/iTunes/iPhone Software Updates",
+        ])
+        defer { try? FileManager.default.removeItem(at: home) }
+        let update = home.appendingPathComponent(
+            "Library/iTunes/iPhone Software Updates/Example.ipsw")
+        FileManager.default.createFile(atPath: update.path, contents: Data())
+
+        let all = CleanRules.refetchedFiles(home: home)
+        #expect(Set(all.map(\.kind)) == ["Mail attachments", "Device updates"])
+
+        let whileMailRuns = CleanRules.refetchedFiles(home: home, runningNames: ["com.apple.mail"])
+        #expect(whileMailRuns.map(\.kind) == ["Device updates"])
+        #expect(CleanRules.refetchedFiles(home: home.appendingPathComponent("nowhere")).isEmpty)
+    }
 }
