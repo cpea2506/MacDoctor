@@ -56,6 +56,17 @@ struct HealthView: View {
                 .labelsHidden()
                 .fixedSize()
             }
+            ToolbarItem(placement: .primaryAction) {
+                Menu("Fixes", systemImage: "wrench.and.screwdriver") {
+                    Button("Relaunch Finder") { Task { await store.relaunch("Finder") } }
+                    Button("Relaunch Dock") { Task { await store.relaunch("Dock") } }
+                    Divider()
+                    Button("Flush DNS…") { Task { await store.flushDNS() } }
+                    if store.snapshot.pressure != .normal {
+                        Button("Free memory…") { Task { await store.freeInactiveMemory() } }
+                    }
+                }
+            }
         }
     }
 
@@ -237,6 +248,9 @@ struct HealthView: View {
     private var statusBar: some View {
         HStack(spacing: 16) {
             Text("Top 8 by \(sort.rawValue.lowercased())")
+            if let message = store.actionMessage {
+                Text(message)
+            }
             Spacer()
             Text("Updated \(store.lastUpdated.formatted(date: .omitted, time: .standard))")
             RefreshIntervalPicker(store: store)

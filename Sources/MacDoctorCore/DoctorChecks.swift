@@ -30,6 +30,34 @@ public struct CheckResult: Identifiable, Sendable {
     }
 }
 
+/// A fix MacDoctor runs for a check, behind the administrator prompt when it needs one.
+public struct CheckFix: Sendable {
+    /// Nil for a fix that removes nothing, so its button is not styled as a removal.
+    public let kind: RemovalKind?
+    public let button: String
+    public let dialogTitle: String
+    public let confirm: String
+    public let message: String
+    public let done: String
+    public let command: String
+    public let prompt: String
+    public let needsAdmin: Bool
+    public var measuresFreedSpace = false
+}
+
+extension CheckFix {
+    init(
+        removal wording: RemovalWording, details: String, command: String, prompt: String,
+        needsAdmin: Bool, measuresFreedSpace: Bool = false
+    ) {
+        self.init(
+            kind: wording.kind, button: wording.button, dialogTitle: wording.dialogTitle,
+            confirm: wording.confirm, message: wording.message(details), done: wording.done,
+            command: command, prompt: prompt, needsAdmin: needsAdmin,
+            measuresFreedSpace: measuresFreedSpace)
+    }
+}
+
 /// One read-only diagnostic that turns the output of `tool args` into a status and a one-line
 /// summary.
 public struct DoctorCheck: Sendable {
@@ -41,6 +69,7 @@ public struct DoctorCheck: Sendable {
     /// What to do when the check is not green, and the command that does it (if there is one).
     public let remedy: String
     public var remedyCommand: String?
+    public var fix: CheckFix?
     public let tool: String
     public let args: [String]
     public let parse: @Sendable (String) -> (CheckStatus, String)
@@ -123,6 +152,14 @@ public enum DoctorChecks {
                 "Back up now with Time Machine, then contact Apple Support. A failing drive can stop without warning.",
             tool: "diskutil", args: ["info", "/"], parse: smart),
         DoctorCheck(
+            id: "volume", title: "Startup Volume", icon: "externaldrive.badge.checkmark",
+            section: "Hardware",
+            about:
+                "Reads the startup volume's file system structure without changing anything. It reads the whole volume, so it takes a little while.",
+            remedy:
+                "Back up now, then run First Aid in Disk Utility from Recovery. A damaged volume can lose files.",
+            tool: "diskutil", args: ["verifyVolume", "/"], parse: volume, isSlow: true),
+        DoctorCheck(
             id: "pending-removal", title: "Pending Removals", icon: "restart.circle",
             section: "Software",
             about:
@@ -137,6 +174,12 @@ public enum DoctorChecks {
             remedy:
                 "Remove the old snapshots. Time Machine keeps its backups, and only the local copies on this disk go.",
             remedyCommand: "sudo \(thinSnapshotsCommand)",
+            fix: CheckFix(
+                removal: RemovalWording(.delete, subject: "old local snapshots"),
+                details: "Time Machine backups are not touched. macOS asks for your password.",
+                command: thinSnapshotsCommand,
+                prompt: "MacDoctor wants to delete old local snapshots.",
+                needsAdmin: true, measuresFreedSpace: true),
             tool: "tmutil", args: ["listlocalsnapshots", "/"], parse: { snapshots($0) }),
         DoctorCheck(
             id: "spotlight", title: "Spotlight Index", icon: "magnifyingglass",
@@ -146,6 +189,13 @@ public enum DoctorChecks {
             remedy:
                 "Turn indexing on. macOS rebuilds the index in the background, which uses the processor and disk for a while.",
             remedyCommand: "sudo mdutil -i on /",
+            fix: CheckFix(
+                kind: nil, button: "Turn on indexing…", dialogTitle: "Turn on Spotlight indexing?",
+                confirm: "Turn On",
+                message:
+                    "macOS rebuilds the index in the background, which uses the processor and disk for a while. macOS asks for your password.",
+                done: "Indexing is on.", command: "/usr/bin/mdutil -i on /",
+                prompt: "MacDoctor wants to turn on Spotlight indexing.", needsAdmin: true),
             tool: "mdutil", args: ["-s", "/"], parse: spotlight),
         DoctorCheck(
             id: "quarantine", title: "Download History", icon: "arrow.down.circle",
@@ -156,6 +206,11 @@ public enum DoctorChecks {
                 "Forget the history. Files and their quarantine flags are not touched. Quit browsers and mail apps first.",
             remedyCommand:
                 "sqlite3 ~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2 \"DELETE FROM LSQuarantineEvent; VACUUM;\"",
+            fix: CheckFix(
+                removal: RemovalWording(.remove, subject: "the download history"),
+                details:
+                    "Files and their quarantine flags are not touched. Quit browsers and mail apps first.",
+                command: forgetDownloadsCommand, prompt: "", needsAdmin: false),
             tool: "du", args: ["-k", quarantineDatabase], parse: downloadHistory),
         DoctorCheck(
             id: "uptime", title: "Uptime", icon: "clock", section: "Hardware",
@@ -164,6 +219,11 @@ public enum DoctorChecks {
             remedy: "Restart when it suits you. It applies updates and frees leaked memory.",
             tool: "sysctl", args: ["-n", "kern.boottime"], parse: { uptime(from: $0) }),
     ]
+
+    /// The command that empties the download history, run as the user because the database is theirs.
+    static let forgetDownloadsCommand =
+        "/usr/bin/sqlite3 \(AdminScript.quote(quarantineDatabase)) "
+        + AdminScript.quote("DELETE FROM LSQuarantineEvent; VACUUM;")
 
     static let quarantineDatabase =
         NSHomeDirectory() + "/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2"
@@ -189,6 +249,18 @@ public enum DoctorChecks {
         let summary = "\(formatBytes(Int64(kilobytes) * 1024)) of download history"
 
         return kilobytes > 50 * 1024 ? (.warn, summary) : (.ok, summary)
+    }
+
+    public static func volume(_ text: String) -> (CheckStatus, String) {
+        if text.contains("appears to be OK") {
+            return (.ok, "No problems found")
+        }
+
+        if text.contains("corrupt") || text.contains("verify or repair failed") {
+            return (.critical, "Problems found")
+        }
+
+        return (.skipped, "Could not verify")
     }
 
     public static func sip(_ text: String) -> (CheckStatus, String) {

@@ -2,8 +2,7 @@ import Foundation
 import MacDoctorCore
 import Observation
 
-/// Results of the system checks, in `DoctorChecks.all` order, and the one fix that needs the
-/// administrator password.
+/// Results of the system checks, in `DoctorChecks.all` order, and the fixes some of them offer.
 @Observable
 @MainActor
 final class ChecksStore {
@@ -11,7 +10,7 @@ final class ChecksStore {
     var ranAt: Date?
     var isChecking = false
     var running: Set<String> = []
-    var thinMessage: String?
+    var fixMessages: [String: String] = [:]
 
     func run(_ check: DoctorCheck) async {
         running.insert(check.id)
@@ -22,29 +21,44 @@ final class ChecksStore {
             .sorted { order.firstIndex(of: $0.id)! < order.firstIndex(of: $1.id)! }
     }
 
-    /// Thins the local snapshots through one password prompt and reports the space that came back,
-    /// measured rather than promised.
-    func thinSnapshots() async {
-        thinMessage = nil
+    /// Runs the check's fix as the user or behind one password prompt, then measures what came
+    /// back rather than promising it.
+    func fix(_ check: DoctorCheck) async {
+        guard let fix = check.fix else {
+            return
+        }
+
+        fixMessages[check.id] = nil
 
         let before = DiskStore.rawAvailableBytes()
 
-        switch await AdminScript.run(
-            DoctorChecks.thinSnapshotsCommand,
-            prompt: "MacDoctor wants to delete old local snapshots.")
-        {
+        switch await run(fix) {
         case .success:
-            let freed = max(0, DiskStore.rawAvailableBytes() - before)
-            thinMessage = "Deleted old local snapshots. Free space grew by \(formatBytes(freed))."
+            fixMessages[check.id] = fix.done
 
-            if let check = DoctorChecks.all.first(where: { $0.id == "snapshots" }) {
-                await run(check)
+            if fix.measuresFreedSpace {
+                let freed = max(0, DiskStore.rawAvailableBytes() - before)
+                fixMessages[check.id] = "\(fix.done) Free space grew by \(formatBytes(freed))."
             }
+
+            await run(check)
         case .cancelled:
-            thinMessage = "Cancelled."
+            fixMessages[check.id] = "Cancelled."
         case .failed(let reason):
-            thinMessage = RemovalWording(.delete, subject: "old local snapshots").failure(reason)
+            fixMessages[check.id] = "That did not work: \(reason)"
         }
+    }
+
+    private func run(_ fix: CheckFix) async -> AdminScript.Outcome {
+        if fix.needsAdmin {
+            return await AdminScript.run(fix.command, prompt: fix.prompt)
+        }
+
+        let result = await CommandRunner.runChecked("/bin/sh", ["-c", fix.command])
+
+        return result.timedOut
+            ? .failed("It took too long.")
+            : AdminScript.outcome(status: result.exitStatus, output: result.output)
     }
 
     func runAll() async {

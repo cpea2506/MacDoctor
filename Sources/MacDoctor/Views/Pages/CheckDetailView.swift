@@ -7,7 +7,7 @@ struct CheckDetailView: View {
     let check: DoctorCheck
 
     private var result: CheckResult? { store.results.first { $0.id == check.id } }
-    @State private var confirmThinning = false
+    @State private var confirmFix = false
 
     private var isRunning: Bool { store.running.contains(check.id) || store.isChecking }
 
@@ -94,21 +94,31 @@ struct CheckDetailView: View {
                     in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
             }
 
-            if check.id == "snapshots" {
-                let wording = RemovalWording(.delete, subject: "old local snapshots")
+            if let fix = check.fix {
+                fixButton(fix)
 
-                Button(wording.button) { confirmThinning = true }
-                    .removalStyle(.delete)
-                    .removalDialog(
-                        wording, isPresented: $confirmThinning,
-                        details:
-                            "Time Machine backups are not touched. macOS asks for your password.",
-                        action: { Task { await store.thinSnapshots() } })
-
-                if let message = store.thinMessage {
+                if let message = store.fixMessages[check.id] {
                     Text(message).font(.callout).foregroundStyle(.secondary)
                 }
             }
+        }
+    }
+
+    @ViewBuilder private func fixButton(_ fix: CheckFix) -> some View {
+        let button = Button(fix.button) { confirmFix = true }
+
+        Group {
+            if let kind = fix.kind {
+                button.removalStyle(kind)
+            } else {
+                button.buttonStyle(.glassProminent).controlSize(.large)
+            }
+        }
+        .confirmationDialog(fix.dialogTitle, isPresented: $confirmFix, titleVisibility: .visible) {
+            Button(fix.confirm) { Task { await store.fix(check) } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(fix.message)
         }
     }
 

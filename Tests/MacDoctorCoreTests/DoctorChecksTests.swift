@@ -64,4 +64,25 @@ struct DoctorChecksTests {
         #expect(DoctorChecks.downloadHistory("102400\t/x/Q").0 == .warn)
         #expect(DoctorChecks.downloadHistory("du: /x/Q: No such file or directory").0 == .skipped)
     }
+
+    @Test func volumeVerificationIsReadFromDiskutilText() {
+        let ok = "The volume /dev/rdisk3s1 appears to be OK\nFile system check exit code is 0"
+        #expect(DoctorChecks.volume(ok) == (.ok, "No problems found"))
+        #expect(DoctorChecks.volume("The volume was found to be corrupt").0 == .critical)
+        #expect(DoctorChecks.volume("").0 == .skipped)
+    }
+
+    @Test func fixesRunTheCommandsTheyDescribe() throws {
+        func fix(_ id: String) throws -> CheckFix {
+            try #require(DoctorChecks.all.first { $0.id == id }?.fix)
+        }
+
+        #expect(try fix("snapshots").command == DoctorChecks.thinSnapshotsCommand)
+        #expect(try fix("snapshots").needsAdmin)
+        #expect(try fix("spotlight").command == "/usr/bin/mdutil -i on /")
+        #expect(try fix("spotlight").kind == nil)
+        #expect(try !fix("quarantine").needsAdmin)
+        #expect(try fix("quarantine").command.hasPrefix("/usr/bin/sqlite3 '"))
+        #expect(try fix("quarantine").command.contains("DELETE FROM LSQuarantineEvent"))
+    }
 }
