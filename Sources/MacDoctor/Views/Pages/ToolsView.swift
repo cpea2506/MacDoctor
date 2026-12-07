@@ -155,14 +155,19 @@ struct ToolsView: View {
     }
 
     private func card(
-        _ title: String, icon: String, empty: String, _ removals: [Reclaim]
+        _ title: String, icon: String, tool: DeveloperStore.Tool, empty: String,
+        _ removals: [Reclaim]
     ) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Label(title, systemImage: icon)
                 .font(.headline)
                 .padding(.bottom, 6)
 
-            if removals.isEmpty {
+            if store.toolsScannedAt == nil, store.loadingTools.contains(tool) {
+                ProgressView()
+                    .controlSize(.small)
+                    .padding(.vertical, 6)
+            } else if removals.isEmpty {
                 Label(empty, systemImage: "checkmark.circle")
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 6)
@@ -193,25 +198,26 @@ struct ToolsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if store.toolsScannedAt == nil {
-                ProgressView("Asking Homebrew, Docker and Xcode…")
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        card(
-                            "Homebrew", icon: "mug",
-                            empty: store.brewInstalled
-                                ? "Nothing to remove." : "Homebrew is not installed.",
-                            brewRemovals)
-                        card("Docker", icon: "shippingbox", empty: dockerEmpty, dockerRemovals)
-                        card(
-                            "Xcode simulators", icon: "hammer",
-                            empty: "No unused simulators or runtimes.", xcodeRemovals)
-                    }
-                    .padding(WindowLayout.pageInset)
-                    .frame(maxWidth: 760, alignment: .leading)
-                    .frame(maxWidth: .infinity)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    card(
+                        "Homebrew", icon: "mug", tool: .brew,
+                        empty: store.brewInstalled
+                            ? "Nothing to remove." : "Homebrew is not installed.",
+                        brewRemovals)
+                    card(
+                        "Docker", icon: "shippingbox", tool: .docker, empty: dockerEmpty,
+                        dockerRemovals)
+                    card(
+                        "Xcode simulators", icon: "hammer", tool: .xcode,
+                        empty: "No unused simulators or runtimes.", xcodeRemovals)
                 }
+                .padding(WindowLayout.pageInset)
+                .frame(maxWidth: 760, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+
+            if store.toolsScannedAt != nil {
                 bar
             }
         }

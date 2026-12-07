@@ -6,6 +6,12 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The Tools page shows Homebrew, Docker and Xcode at once, and each card fills in when its tool
+  answers instead of waiting behind one full-page spinner.
+- The Maintenance buttons sit at the end of each card, like the rows on Tools.
+
 ## [0.5.0] - 2026-12-07
 
 ### Changed

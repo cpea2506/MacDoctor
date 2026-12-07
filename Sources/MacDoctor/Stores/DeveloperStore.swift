@@ -24,6 +24,12 @@ final class DeveloperStore {
     var dockerDanglingImages: Int64 = 0
     var toolsScannedAt: Date?
     var isScanningTools = false
+    /// The tools still being asked, so each card can show its own progress.
+    var loadingTools = Set(Tool.allCases)
+
+    enum Tool: CaseIterable {
+        case xcode, docker, brew
+    }
     var toolsMessage: String?
 
     /// Whether Docker is installed and whether it answered, since it is never started.
@@ -107,7 +113,19 @@ final class DeveloperStore {
         }
 
         isScanningTools = true
+        loadingTools = Set(Tool.allCases)
         defer { isScanningTools = false }
+
+        // Each read clears its own tool when it ends, so a card appears as soon as its tool answers.
+        async let xcode: Void = readXcode()
+        async let docker: Void = readDocker()
+        async let brew: Void = readBrew()
+        _ = await (xcode, docker, brew)
+        toolsScannedAt = Date()
+    }
+
+    private func readXcode() async {
+        defer { loadingTools.remove(.xcode) }
 
         // xcrun without developer tools would pop up an install dialog, so ask xcode-select first.
         let selected = await CommandRunner.run("/usr/bin/xcode-select", ["-p"], timeout: 10)
@@ -123,10 +141,6 @@ final class DeveloperStore {
             unavailableSimulators = 0
             unusedRuntimes = []
         }
-
-        await readDocker()
-        await readBrew()
-        toolsScannedAt = Date()
     }
 
     /// What Docker can prune without touching a container or a volume.
@@ -163,6 +177,8 @@ final class DeveloperStore {
 
     /// Finds what `brew autoremove` and `brew cleanup` would take, using their dry runs.
     func readBrew() async {
+        defer { loadingTools.remove(.brew) }
+
         brewUnneeded = []
         brewCleanupBytes = 0
 
@@ -236,6 +252,8 @@ final class DeveloperStore {
     }
 
     func readDocker() async {
+        defer { loadingTools.remove(.docker) }
+
         dockerBuildCache = 0
         dockerDanglingImages = 0
 
