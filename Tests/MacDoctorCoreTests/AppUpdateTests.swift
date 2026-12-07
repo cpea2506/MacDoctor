@@ -62,7 +62,8 @@ struct AppUpdateTests {
                     {"tag_name":"v1.0.0","html_url":"https://example.org/r","assets":[\(assets)]}
                     """.utf8))
         }
-        let sum = #"{"name":"A.zip.sha256","browser_download_url":"https://example.org/A.zip.sha256"}"#
+        let sum =
+            #"{"name":"A.zip.sha256","browser_download_url":"https://example.org/A.zip.sha256"}"#
         let zip = #"{"name":"A.zip","browser_download_url":"https://example.org/A.zip"}"#
         let plain = #"{"name":"A.zip","browser_download_url":"http://example.org/A.zip"}"#
 
