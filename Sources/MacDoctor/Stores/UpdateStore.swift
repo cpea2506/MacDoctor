@@ -1,9 +1,10 @@
 import AppKit
+import CryptoKit
 import MacDoctorCore
 import Observation
 
-/// Whether a newer MacDoctor is on GitHub. The release request is the app's only network call,
-/// and downloading just opens the release page.
+/// Whether a newer MacDoctor is on GitHub, and installing it over the running app. The release
+/// and its download are the app's only network calls.
 @Observable
 @MainActor
 final class UpdateStore {
@@ -12,6 +13,7 @@ final class UpdateStore {
         case checking
         case upToDate
         case available(AppRelease)
+        case installing
         case failed(String)
     }
 
@@ -90,8 +92,83 @@ final class UpdateStore {
         }
     }
 
-    func download(_ release: AppRelease) {
-        NSWorkspace.shared.open(release.pageURL)
+    /// Falls back to the release page when the app's folder is not writable, such as an app run
+    /// from a disk image, or the release has no zip.
+    func install(_ release: AppRelease) async {
+        let app = Bundle.main.bundleURL
+        guard let zip = release.zipURL,
+            FileManager.default.isWritableFile(atPath: app.deletingLastPathComponent().path)
+        else {
+            NSWorkspace.shared.open(release.pageURL)
+
+            return
+        }
+
+        state = .installing
+
+        do {
+            let fresh = try await download(zip)
+            try swap(in: app, with: fresh)
+            NSApp.terminate(nil)
+        } catch {
+            state = .failed(error.localizedDescription)
+        }
+    }
+
+    /// Returns the unpacked app after checking the zip against the release's checksum file and the
+    /// app against this one's identity, so a damaged or wrong download is never installed.
+    private func download(_ zip: URL) async throws -> URL {
+        let (file, _) = try await URLSession.shared.download(from: zip)
+        let (sum, _) = try await URLSession.shared.data(
+            from: zip.appendingPathExtension("sha256"))
+        let expected = String(decoding: sum, as: UTF8.self).split(separator: " ").first
+        let actual = SHA256.hash(data: try Data(contentsOf: file))
+            .map { String(format: "%02x", $0) }.joined()
+        guard expected.map(String.init) == actual else {
+            throw UpdateError("The download did not match its checksum.")
+        }
+
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MacDoctorUpdate-\(UUID().uuidString)")
+        let unpacked = await CommandRunner.runChecked(
+            "/usr/bin/ditto", ["-x", "-k", file.path, folder.path], timeout: 60)
+        let fresh = folder.appendingPathComponent(Bundle.main.bundleURL.lastPathComponent)
+        let verified = await CommandRunner.runChecked(
+            "/usr/bin/codesign", ["--verify", "--deep", "--strict", fresh.path], timeout: 30)
+        guard unpacked.exitStatus == 0, verified.exitStatus == 0,
+            Bundle(url: fresh)?.bundleIdentifier == Bundle.main.bundleIdentifier
+        else {
+            throw UpdateError("The downloaded app could not be verified.")
+        }
+
+        return fresh
+    }
+
+    /// Hands the replacement to a shell that outlives the app, since the running bundle cannot be
+    /// replaced from inside. The old copy is put back if the new one fails to move in.
+    private func swap(in app: URL, with fresh: URL) throws {
+        let script = """
+            while kill -0 "$1" 2>/dev/null; do sleep 0.2; done
+            old="$3.old"
+            rm -rf "$old"
+            mv "$3" "$old" && ditto "$2" "$3" && rm -rf "$old" || { rm -rf "$3"; mv "$old" "$3"; }
+            open "$3"
+            """
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = [
+            "-c", script, "sh", String(ProcessInfo.processInfo.processIdentifier), fresh.path,
+            app.path,
+        ]
+        try process.run()
+    }
+
+    private struct UpdateError: LocalizedError {
+        let errorDescription: String?
+
+        init(_ message: String) {
+            errorDescription = message
+        }
     }
 
     /// Hides the banner for this version. A newer release shows it again.

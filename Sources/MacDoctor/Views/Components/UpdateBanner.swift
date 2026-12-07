@@ -5,7 +5,7 @@ import SwiftUI
 struct UpdateBanner: View {
     let release: AppRelease
     let currentVersion: String
-    let download: () -> Void
+    let install: () -> Void
     let dismiss: () -> Void
 
     var body: some View {
@@ -25,7 +25,7 @@ struct UpdateBanner: View {
             Spacer()
 
             Button("Later", action: dismiss)
-            Button("Download", action: download)
+            Button("Install", action: install)
         }
         .padding(WindowLayout.cardPadding)
         .background(

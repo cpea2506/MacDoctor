@@ -21,13 +21,13 @@ struct SettingsView: View {
                 LabeledContent {
                     HStack {
                         if case .available(let release) = update.state {
-                            Button("Download") { update.download(release) }
+                            Button("Install") { Task { await update.install(release) } }
                         }
 
                         Button("Check Now") {
                             Task { await update.check(userInitiated: false) }
                         }
-                        .disabled(update.state == .checking)
+                        .disabled(update.state == .checking || update.state == .installing)
                     }
                 } label: {
                     updateStatus
@@ -88,6 +88,8 @@ struct SettingsView: View {
             Text("Up to date (\(update.currentVersion))")
         case .available(let release):
             Text("\(release.version) is available")
+        case .installing:
+            ProgressView().controlSize(.small)
         case .failed(let reason):
             Text(reason).foregroundStyle(.secondary)
         }

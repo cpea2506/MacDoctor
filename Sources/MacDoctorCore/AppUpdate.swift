@@ -7,11 +7,14 @@ public struct AppRelease: Equatable, Sendable {
     /// The release page, which has the notes and the download.
     public let pageURL: URL
     public let notes: String
+    /// The zip attached to the release, which is nil when the release has none to install.
+    public let zipURL: URL?
 
-    public init(version: String, pageURL: URL, notes: String) {
+    public init(version: String, pageURL: URL, notes: String, zipURL: URL? = nil) {
         self.version = version
         self.pageURL = pageURL
         self.notes = notes
+        self.zipURL = zipURL
     }
 }
 
@@ -31,6 +34,17 @@ public enum AppUpdate {
         let body: String?
         let draft: Bool?
         let prerelease: Bool?
+        let assets: [Asset]?
+
+        struct Asset: Decodable {
+            let name: String
+            let url: URL
+
+            private enum CodingKeys: String, CodingKey {
+                case name
+                case url = "browser_download_url"
+            }
+        }
 
         private enum CodingKeys: String, CodingKey {
             case tag = "tag_name"
@@ -38,6 +52,7 @@ public enum AppUpdate {
             case body
             case draft
             case prerelease
+            case assets
         }
     }
 
@@ -59,7 +74,10 @@ public enum AppUpdate {
         return AppRelease(
             version: version,
             pageURL: payload.page,
-            notes: payload.body ?? ""
+            notes: payload.body ?? "",
+            zipURL: payload.assets?.first {
+                $0.name.hasSuffix(".zip") && $0.url.scheme == "https"
+            }?.url
         )
     }
 

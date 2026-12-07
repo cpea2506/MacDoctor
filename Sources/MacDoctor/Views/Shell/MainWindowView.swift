@@ -91,7 +91,7 @@ struct MainWindowView: View {
                     UpdateBanner(
                         release: release,
                         currentVersion: model.update.currentVersion,
-                        download: { model.update.download(release) },
+                        install: { Task { await model.update.install(release) } },
                         dismiss: { model.update.dismiss(release) }
                     )
                     .padding(.horizontal, WindowLayout.pageInset)
@@ -126,7 +126,7 @@ struct MainWindowView: View {
             presenting: model.update.answer
         ) { answer in
             if let release = answer.release {
-                Button("Download") { model.update.download(release) }
+                Button("Install") { Task { await model.update.install(release) } }
                 Button("Later", role: .cancel) {}
             } else {
                 Button("OK") {}

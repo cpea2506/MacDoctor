@@ -74,7 +74,7 @@ that need administrator rights go through the standard macOS password prompt.
 
 It sends nothing about your Mac anywhere. Its only network request is the
 update check: one request to GitHub for the latest release, once a day, which
-you can turn off in Settings. The two Homebrew checks run `brew`, which may use
+you can turn off in Settings. Installing an update downloads that release from GitHub. The two Homebrew checks run `brew`, which may use
 the network on its own.
 
 ## Contributing

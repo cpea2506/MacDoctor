@@ -53,4 +53,21 @@ struct AppUpdateTests {
     @Test func aReleaseWithoutNotesStillReads() {
         #expect(AppUpdate.release(fromJSON: json(tag: "v1.0.0", body: nil))?.notes == "")
     }
+
+    @Test func picksTheZipAssetOverHttpsOnly() {
+        func release(_ assets: String) -> AppRelease? {
+            AppUpdate.release(
+                fromJSON: Data(
+                    """
+                    {"tag_name":"v1.0.0","html_url":"https://example.org/r","assets":[\(assets)]}
+                    """.utf8))
+        }
+        let sum = #"{"name":"A.zip.sha256","browser_download_url":"https://example.org/A.zip.sha256"}"#
+        let zip = #"{"name":"A.zip","browser_download_url":"https://example.org/A.zip"}"#
+        let plain = #"{"name":"A.zip","browser_download_url":"http://example.org/A.zip"}"#
+
+        #expect(release("\(sum),\(zip)")?.zipURL?.absoluteString == "https://example.org/A.zip")
+        #expect(release(plain)?.zipURL == nil)
+        #expect(release("")?.zipURL == nil)
+    }
 }
