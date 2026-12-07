@@ -36,7 +36,7 @@ struct UninstallSheet: View {
             }
             .listStyle(.bordered(alternatesRowBackgrounds: true))
 
-            if let note = plan.keptNote ?? plan.homebrewNote {
+            if let note = plan.keptNote ?? plan.homebrewNote ?? plan.xcodeNote {
                 Text(note)
                     .font(.callout)
                     .foregroundStyle(.secondary)

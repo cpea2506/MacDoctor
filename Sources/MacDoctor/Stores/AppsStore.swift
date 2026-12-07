@@ -67,9 +67,13 @@ final class AppsStore {
                 "Installed with Homebrew. Run brew uninstall --cask \(token) afterwards so Homebrew forgets it."
         }
 
+        let xcodeNote =
+            app.bundleID?.hasPrefix("com.apple.dt.Xcode") == true
+            ? "Build data is shared by all Xcode versions. Find it in Clean under Xcode." : nil
+
         return UninstallPlan(
             app: app, items: items, nameMatchesAreSafe: !nameIsShared, keptNote: keptNote,
-            homebrewNote: homebrewNote)
+            homebrewNote: homebrewNote, xcodeNote: xcodeNote)
     }
 
     /// Stops launch agents before moving files so nothing restarts the app's helper mid-move.
@@ -121,4 +125,5 @@ struct UninstallPlan: Identifiable {
     let nameMatchesAreSafe: Bool
     let keptNote: String?
     let homebrewNote: String?
+    let xcodeNote: String?
 }
