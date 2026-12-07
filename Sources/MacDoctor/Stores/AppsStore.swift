@@ -69,7 +69,7 @@ final class AppsStore {
 
         let xcodeNote =
             app.bundleID?.hasPrefix("com.apple.dt.Xcode") == true
-            ? "Build data is shared by all Xcode versions. Find it in Clean under Xcode." : nil
+            ? "Build data is shared by all Xcode versions. Quit Xcode, then find it in Clean." : nil
 
         return UninstallPlan(
             app: app, items: items, nameMatchesAreSafe: !nameIsShared, keptNote: keptNote,
