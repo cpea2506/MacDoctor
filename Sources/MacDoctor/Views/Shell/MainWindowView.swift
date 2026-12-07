@@ -87,7 +87,7 @@ struct MainWindowView: View {
                         .padding(.vertical, WindowLayout.gap)
                 }
 
-                if let release = model.update.announced {
+                if selection == .screen(.overview), let release = model.update.announced {
                     UpdateBanner(
                         release: release,
                         currentVersion: model.update.currentVersion,
