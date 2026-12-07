@@ -6,6 +6,14 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+### Changed
+
+- Updates install themselves. Install downloads the release, checks it against its checksum and
+  replaces the app where it runs, then reopens it. The release page opens instead when the app's
+  folder is not writable. The update banner now shows on Overview only.
+
 ## [0.4.1] - 2026-12-06
 
 ### Fixed
@@ -193,7 +201,8 @@ First release.
 - A Page menu with Show in Finder and one wording for every remove button, a Settings window
   (menu bar item, open at login, refresh interval, notifications), and VoiceOver labels.
 
-[Unreleased]: https://github.com/cpea2506/MacDoctor/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/cpea2506/MacDoctor/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/cpea2506/MacDoctor/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/cpea2506/MacDoctor/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/cpea2506/MacDoctor/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/cpea2506/MacDoctor/compare/v0.2.0...v0.3.0
