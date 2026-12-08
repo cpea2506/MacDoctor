@@ -15,6 +15,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         !(UserDefaults.standard.object(forKey: "showInMenuBar") as? Bool ?? true)
     }
+
+    /// Hides the Dock icon only while the menu bar item is on, since it is the way back in.
+    @MainActor static func updateDockIcon() {
+        let defaults = UserDefaults.standard
+        let hidden =
+            defaults.bool(forKey: "hideDockIcon")
+            && (defaults.object(forKey: "showInMenuBar") as? Bool ?? true)
+
+        NSApplication.shared.setActivationPolicy(hidden ? .accessory : .regular)
+        NSApplication.shared.activate()
+    }
 }
 
 @main
@@ -24,9 +35,8 @@ struct MacDoctorApp: App {
     @State private var model: SystemModel
 
     init() {
-        // Running from Xcode has no app bundle, so ask for a Dock icon and focus explicitly.
-        NSApplication.shared.setActivationPolicy(.regular)
-        NSApplication.shared.activate()
+        // Running from Xcode has no app bundle, so ask for the Dock icon and focus explicitly.
+        AppDelegate.updateDockIcon()
         let model = SystemModel()
         model.health.startMonitoring()
         Task { await model.update.checkAutomaticallyIfDue() }

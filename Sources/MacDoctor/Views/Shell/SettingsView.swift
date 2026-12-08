@@ -7,6 +7,7 @@ struct SettingsView: View {
     @AppStorage("checkForUpdates") private var checkForUpdates = true
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("showInMenuBar") private var showInMenuBar = true
+    @AppStorage("hideDockIcon") private var hideDockIcon = false
     @AppStorage("nudges") private var nudges = false
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
@@ -35,6 +36,10 @@ struct SettingsView: View {
             }
             Section("Menu bar") {
                 Toggle("Show MacDoctor in the menu bar", isOn: $showInMenuBar)
+                    .onChange(of: showInMenuBar) { AppDelegate.updateDockIcon() }
+                Toggle("Hide MacDoctor from the Dock", isOn: $hideDockIcon)
+                    .disabled(!showInMenuBar)
+                    .onChange(of: hideDockIcon) { AppDelegate.updateDockIcon() }
                 Toggle("Open at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in
                         do {
