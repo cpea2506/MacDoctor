@@ -5,6 +5,7 @@ import SwiftUI
 struct MenuBarHeavyProcessRow: View {
     let store: HealthStore
     let sample: ProcessSample
+    @State private var confirmingForceQuit = false
 
     var body: some View {
         HStack(spacing: 10) {
@@ -24,8 +25,15 @@ struct MenuBarHeavyProcessRow: View {
             Spacer()
             if HealthStore.canQuit(sample) {
                 if store.quitRequested.contains(sample.id) {
-                    Button("Force Quit") { store.forceQuit(sample) }
+                    Button("Force Quit") { confirmingForceQuit = true }
                         .help("The app was asked to quit and is still running.")
+                        .confirmationDialog(
+                            "Force quit \(sample.shortName)?", isPresented: $confirmingForceQuit
+                        ) {
+                            Button("Force Quit", role: .destructive) { store.forceQuit(sample) }
+                        } message: {
+                            Text("Unsaved changes in \(sample.shortName) will be lost.")
+                        }
                 } else {
                     Button("Quit") { store.quit(sample) }
                 }

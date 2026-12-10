@@ -87,7 +87,7 @@ struct MenuBarView: View {
         .onDisappear { model.health.popoverVisible = false }
         .task {
             await model.health.refreshHealth()
-            await model.startup.scan()
+            if model.startup.scannedAt == nil { await model.startup.scan() }
         }
     }
 

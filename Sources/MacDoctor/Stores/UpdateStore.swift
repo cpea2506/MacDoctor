@@ -112,7 +112,23 @@ final class UpdateStore {
             NSApp.terminate(nil)
         } catch {
             state = .failed(error.localizedDescription)
+            answer = Answer(
+                title: "Could not install the update", message: error.localizedDescription,
+                release: nil)
         }
+    }
+
+    /// Hashes in chunks off the main actor so a large zip neither fills memory nor freezes the UI.
+    nonisolated private static func sha256(of file: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+
+        var hasher = SHA256()
+        while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
+            hasher.update(data: chunk)
+        }
+
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     /// Returns the unpacked app after checking the zip against the release's checksum file and the
@@ -122,8 +138,7 @@ final class UpdateStore {
         let (sum, _) = try await URLSession.shared.data(
             from: zip.appendingPathExtension("sha256"))
         let expected = String(decoding: sum, as: UTF8.self).split(separator: " ").first
-        let actual = SHA256.hash(data: try Data(contentsOf: file))
-            .map { String(format: "%02x", $0) }.joined()
+        let actual = try await Task.detached { try Self.sha256(of: file) }.value
         guard expected.map(String.init) == actual else {
             throw UpdateError("The download did not match its checksum.")
         }

@@ -164,6 +164,12 @@ struct AppsView: View {
     }
 
     private func review(_ app: AppInfo) {
+        guard !store.isRunning(app) else {
+            store.message = "Quit \(app.name) first, then try again."
+
+            return
+        }
+
         Task { plan = await store.plan(for: app) }
     }
 }

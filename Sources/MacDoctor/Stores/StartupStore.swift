@@ -39,7 +39,16 @@ final class StartupStore {
         }
     }
 
+    private var isScanning = false
+
     func scan() async {
+        guard !isScanning else {
+            return
+        }
+
+        isScanning = true
+        defer { isScanning = false }
+
         let agents = await Task.detached { StartupItem.scan() }.value
         // Login items live in System Settings and only System Events can list them simply.
         let reply = await CommandRunner.runChecked(
@@ -98,8 +107,14 @@ final class StartupStore {
         }
 
         if item.scope == "Login Item" {
-            _ = await CommandRunner.run(
+            let reply = await CommandRunner.runChecked(
                 "/usr/bin/osascript", ["-e", StartupItem.removeLoginItemScript(name: item.label)])
+            guard reply.exitStatus == 0, !reply.timedOut else {
+                message = item.removalWording.failure(
+                    "Allow MacDoctor to control System Events in System Settings > Privacy & Security > Automation.")
+
+                return
+            }
         } else if item.needsAdmin {
             guard
                 item.path.hasPrefix("/Library/LaunchAgents/")

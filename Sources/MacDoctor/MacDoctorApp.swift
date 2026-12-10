@@ -28,6 +28,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
+/// The menu item opens the window first because the answer is shown in an alert there.
+private struct UpdateCommand: Commands {
+    let update: UpdateStore
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") {
+                openWindow(id: "main")
+                Task { await update.check(userInitiated: true) }
+            }
+        }
+    }
+}
+
 @main
 struct MacDoctorApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -52,11 +67,7 @@ struct MacDoctorApp: App {
         }
         .commands {
             PageCommands()
-            CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") {
-                    Task { await model.update.check(userInitiated: true) }
-                }
-            }
+            UpdateCommand(update: model.update)
         }
         .windowToolbarStyle(.unified)
         .windowResizability(.contentMinSize)

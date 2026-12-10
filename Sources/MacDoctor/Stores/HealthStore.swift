@@ -46,7 +46,7 @@ final class HealthStore {
                     await self.refreshHealth()
                     try? await Task.sleep(for: .seconds(seconds))
                 } else {
-                    try? await Task.sleep(for: .seconds(1))
+                    try? await Task.sleep(for: .seconds(3))
                 }
             }
         }
@@ -63,9 +63,9 @@ final class HealthStore {
     }
 
     func refreshHealth() async {
-        let readings = await Self.readSystem()
+        let (readings, sampled) = await Self.sample()
         let now = Date()
-        var snapshot = Self.makeSnapshot(from: readings)
+        var snapshot = sampled
         snapshot.pageInsPerSec = pageInRate(vmStat: readings.vmStat, now: now)
 
         self.snapshot = snapshot
@@ -100,8 +100,15 @@ final class HealthStore {
         }
     }
 
+    /// Parses off the main actor because sorting hundreds of processes would stall the interface.
+    nonisolated private static func sample() async -> (Readings, HealthSnapshot) {
+        let readings = await readSystem()
+
+        return (readings, makeSnapshot(from: readings))
+    }
+
     /// Runs the three tools at once so one sample takes only as long as the slowest.
-    private static func readSystem() async -> Readings {
+    nonisolated private static func readSystem() async -> Readings {
         async let vmStat = CommandRunner.run("/usr/bin/vm_stat", [])
         async let sysctl = CommandRunner.run(
             "/usr/sbin/sysctl", ["-n"] + SysctlKey.allCases.map(\.name))
@@ -115,7 +122,7 @@ final class HealthStore {
     }
 
     /// Builds everything but the page-in rate, which needs the previous sample.
-    private static func makeSnapshot(from readings: Readings) -> HealthSnapshot {
+    nonisolated private static func makeSnapshot(from readings: Readings) -> HealthSnapshot {
         let info = ProcessInfo.processInfo
         let vmStat = readings.vmStat
         let pageSize =
@@ -182,7 +189,7 @@ final class HealthStore {
         }
     }
 
-    static func canQuit(_ sample: ProcessSample) -> Bool {
+    nonisolated static func canQuit(_ sample: ProcessSample) -> Bool {
         ProcessGuard.canQuit(
             sample, currentUID: getuid(), ownPID: ProcessInfo.processInfo.processIdentifier)
     }
@@ -220,8 +227,10 @@ final class HealthStore {
 
     /// Relaunches apps that start themselves again, the low-risk fix for a laggy desktop.
     func relaunch(_ appName: String) async {
-        _ = await CommandRunner.run("/usr/bin/killall", [appName])
-        actionMessage = "\(appName) relaunched."
+        let result = await CommandRunner.runChecked("/usr/bin/killall", [appName])
+        actionMessage =
+            result.exitStatus == 0 && !result.timedOut
+            ? "\(appName) relaunched." : "Could not relaunch \(appName)."
     }
 
     func flushDNS() async {
