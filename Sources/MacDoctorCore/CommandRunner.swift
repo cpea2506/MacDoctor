@@ -21,6 +21,7 @@ public enum CommandRunner {
         let process: Process
         private let lock = NSLock()
         private var stopped = false
+        private var cancelled = false
 
         init(_ process: Process) {
             self.process = process
@@ -28,6 +29,18 @@ public enum CommandRunner {
 
         var timedOut: Bool {
             lock.withLock { stopped }
+        }
+
+        func cancel() {
+            lock.withLock { cancelled = true }
+            stop()
+        }
+
+        /// Stops a process that was cancelled before it had started.
+        func didStart() {
+            if lock.withLock({ cancelled }) {
+                stop()
+            }
         }
 
         func stop() {
@@ -59,44 +72,52 @@ public enum CommandRunner {
         _ path: String, _ arguments: [String], timeout: TimeInterval = 60,
         environment: [String: String] = [:]
     ) async -> CommandResult {
-        await Task.detached(priority: .utility) {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: path)
-            process.arguments = arguments
-            if !environment.isEmpty {
-                process.environment = ProcessInfo.processInfo.environment.merging(environment) {
-                    $1
+        let process = Process()
+        let state = RunState(process)
+
+        // The detached task never sees its parent's cancellation, so it is forwarded by hand.
+        // Without it a page that is left keeps its `du` and `find` running for up to a minute.
+        return await withTaskCancellationHandler {
+            await Task.detached(priority: .utility) {
+                process.executableURL = URL(fileURLWithPath: path)
+                process.arguments = arguments
+                if !environment.isEmpty {
+                    process.environment = ProcessInfo.processInfo.environment.merging(environment) {
+                        $1
+                    }
                 }
-            }
 
-            let pipe = Pipe()
-            process.standardOutput = pipe
-            process.standardError = pipe
+                let pipe = Pipe()
+                process.standardOutput = pipe
+                process.standardError = pipe
 
-            do {
-                try process.run()
-            } catch {
-                Log.commands.error(
-                    "Could not start \(path, privacy: .public): \(error.localizedDescription, privacy: .public)"
-                )
+                do {
+                    try process.run()
+                } catch {
+                    Log.commands.error(
+                        "Could not start \(path, privacy: .public): \(error.localizedDescription, privacy: .public)"
+                    )
 
-                return CommandResult(output: "", timedOut: false, exitStatus: -1)
-            }
+                    return CommandResult(output: "", timedOut: false, exitStatus: -1)
+                }
 
-            let state = RunState(process)
-            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { state.stop() }
+                state.didStart()
+                DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { state.stop() }
 
-            // Read before waiting so a full pipe buffer cannot deadlock.
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            process.waitUntilExit()
-            if state.timedOut {
-                Log.commands.notice(
-                    "Stopped \(path, privacy: .public) after \(Int(timeout)) seconds")
-            }
+                // Read before waiting so a full pipe buffer cannot deadlock.
+                let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                process.waitUntilExit()
+                if state.timedOut {
+                    Log.commands.notice(
+                        "Stopped \(path, privacy: .public) after \(Int(timeout)) seconds")
+                }
 
-            return CommandResult(
-                output: String(data: data, encoding: .utf8) ?? "", timedOut: state.timedOut,
-                exitStatus: process.terminationStatus)
-        }.value
+                return CommandResult(
+                    output: String(data: data, encoding: .utf8) ?? "", timedOut: state.timedOut,
+                    exitStatus: process.terminationStatus)
+            }.value
+        } onCancel: {
+            state.cancel()
+        }
     }
 }

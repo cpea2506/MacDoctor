@@ -43,7 +43,10 @@ struct LeftoversView: View {
                 )
             } else {
                 if shown.isEmpty {
-                    EmptyRows(query: query, title: "No leftovers found")
+                    EmptyRows(
+                        query: query, title: "No leftovers found",
+                        failure: store.rows.isEmpty ? store.message : nil,
+                        retry: { Task { await store.scan() } })
                 } else {
                     Table(shown, selection: $selection) {
                         TableColumn("Item") { item in

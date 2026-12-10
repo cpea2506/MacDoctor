@@ -13,7 +13,9 @@ enum InstalledApps {
         }
     }
 
-    static func lookUp(_ ids: Set<String>) async -> Lookup {
+    /// Returns nil when Spotlight could not answer, because an empty answer would read as "nothing
+    /// is installed".
+    static func lookUp(_ ids: Set<String>) async -> Lookup? {
         let paths = await Task.detached { () -> [String: String] in
             var found: [String: String] = [:]
 
@@ -27,26 +29,37 @@ enum InstalledApps {
         }.value
         let missing = ids.filter { paths[$0] == nil }
 
-        return Lookup(paths: paths, spotlight: await spotlight(missing))
+        guard let spotlight = await spotlight(missing) else {
+            return nil
+        }
+
+        return Lookup(paths: paths, spotlight: spotlight)
     }
 
-    static func allBundleIDs() async -> Set<String> {
-        let output = await CommandRunner.run(
+    /// Returns nil when the search failed or found nothing, because a Mac always has apps.
+    static func allBundleIDs() async -> Set<String>? {
+        let result = await CommandRunner.runChecked(
             "/usr/bin/mdfind", ["kMDItemContentType == 'com.apple.application-bundle'"],
             timeout: 30)
+        guard !result.timedOut, result.exitStatus == 0, !result.output.isEmpty else {
+            return nil
+        }
 
-        return await bundleIDs(listedIn: output)
+        return await bundleIDs(listedIn: result.output)
     }
 
-    private static func spotlight(_ ids: Set<String>) async -> Set<String> {
+    private static func spotlight(_ ids: Set<String>) async -> Set<String>? {
         guard !ids.isEmpty else {
             return []
         }
 
-        let output = await CommandRunner.run(
+        let result = await CommandRunner.runChecked(
             "/usr/bin/mdfind", [PermissionAudit.spotlightQuery(ids: Array(ids))], timeout: 30)
+        guard !result.timedOut, result.exitStatus == 0 else {
+            return nil
+        }
 
-        return await bundleIDs(listedIn: output)
+        return await bundleIDs(listedIn: result.output)
     }
 
     /// Keeps the blocking bundle reads off the main thread.

@@ -26,31 +26,33 @@ final class SystemLeftoversStore {
         }
 
         isScanning = true
+        message = nil
         defer { isScanning = false }
 
         let candidates = await Task.detached { Self.systemCandidates() }.value
-        let installed = await InstalledApps.allBundleIDs()
+        guard let installed = await InstalledApps.allBundleIDs() else {
+            rows = []
+            message = "Spotlight could not list the installed apps, so nothing was scanned."
+            scannedAt = Date()
+
+            return
+        }
+
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         // A kernel extension that is loaded right now is in use, whatever its vendor.
         let loaded = await CommandRunner.run(
             "/usr/bin/kmutil", ["showloaded", "--list-only"], timeout: 30)
 
-        var items: [SystemLeftover] = []
-
-        for candidate in candidates {
-            guard
-                !SystemLeftoverRules.isInUse(
-                    bundleID: candidate.bundleID, installed: installed, running: running),
-                !(candidate.kind == .kernelExtension && loaded.contains(candidate.bundleID))
-            else {
-                continue
-            }
-
-            items.append(
-                SystemLeftover(
-                    path: candidate.path, kind: candidate.kind, bundleID: candidate.bundleID,
-                    bytes: await FileSize.of(URL(fileURLWithPath: candidate.path)),
-                    launchDaemonPlist: candidate.launchDaemonPlist))
+        let stale = candidates.filter { candidate in
+            !SystemLeftoverRules.isInUse(
+                bundleID: candidate.bundleID, installed: installed, running: running)
+                && !(candidate.kind == .kernelExtension && loaded.contains(candidate.bundleID))
+        }
+        let sizes = await FileSize.sizes(of: stale.map { URL(fileURLWithPath: $0.path) })
+        let items = zip(stale, sizes).map { candidate, bytes in
+            SystemLeftover(
+                path: candidate.path, kind: candidate.kind, bundleID: candidate.bundleID,
+                bytes: bytes ?? 0, launchDaemonPlist: candidate.launchDaemonPlist)
         }
 
         rows = items.sorted { $0.bytes > $1.bytes }

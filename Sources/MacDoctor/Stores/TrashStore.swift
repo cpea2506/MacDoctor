@@ -27,13 +27,7 @@ final class TrashStore {
         do {
             let items = try FileManager.default.contentsOfDirectory(
                 at: trash, includingPropertiesForKeys: nil)
-            var total: Int64 = 0
-
-            for item in items {
-                total += await FileSize.of(item)
-            }
-
-            bytes = total
+            bytes = await FileSize.sizes(of: items).reduce(0) { $0 + ($1 ?? 0) }
             isDenied = false
         } catch {
             bytes = 0
@@ -58,7 +52,12 @@ final class TrashStore {
         isWorking = false
 
         if result.exitStatus != 0 {
-            message = result.timedOut ? "It took too long." : "Finder could not empty the Trash."
+            message =
+                result.timedOut
+                ? "It took too long."
+                : result.output.contains("-1743")
+                    ? "Allow MacDoctor to control Finder in System Settings > Privacy & Security > Automation."
+                    : "Finder could not empty the Trash."
         }
 
         await scan()

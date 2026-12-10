@@ -171,6 +171,8 @@ public struct DiskItem: Identifiable, Sendable {
     public let path: String
     /// Whether the folder's size is still being worked out, so `bytes` is not final.
     public var isMeasuring: Bool
+    /// Whether measuring ran out of time, so `bytes` is unknown rather than zero.
+    public var isUnmeasurable = false
 
     public init(id: UUID = UUID(), bytes: Int64, path: String, isMeasuring: Bool = false) {
         self.id = id
@@ -180,7 +182,7 @@ public struct DiskItem: Identifiable, Sendable {
     }
 
     public var sizeText: String {
-        isMeasuring ? "Measuring…" : formatBytes(bytes)
+        isMeasuring ? "Measuring…" : isUnmeasurable ? "Too large to measure" : formatBytes(bytes)
     }
 }
 

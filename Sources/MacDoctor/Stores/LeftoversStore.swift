@@ -27,6 +27,14 @@ final class LeftoversStore {
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         let found = await InstalledApps.lookUp(Set(candidates.map(\.id)).subtracting(running))
         let installed = await InstalledApps.allBundleIDs()
+        guard let found, let installed else {
+            rows = []
+            message = "Spotlight could not list the installed apps, so nothing was scanned."
+            scannedAt = Date()
+
+            return
+        }
+
         let stale = candidates.filter {
             !running.contains($0.id) && !found.isInstalled($0.id)
                 && !LeftoverScanner.belongsToInstalled($0.id, installed: installed)
@@ -34,12 +42,13 @@ final class LeftoversStore {
 
         var items: [LeftoverItem] = []
 
-        for candidate in stale {
-            let bytes = await FileSize.of(URL(fileURLWithPath: candidate.path))
+        let sizes = await FileSize.sizes(of: stale.map { URL(fileURLWithPath: $0.path) })
+
+        for (candidate, bytes) in zip(stale, sizes) {
             items.append(
                 LeftoverItem(
-                    path: candidate.path, bundleID: candidate.id, kind: candidate.kind, bytes: bytes
-                ))
+                    path: candidate.path, bundleID: candidate.id, kind: candidate.kind,
+                    bytes: bytes ?? 0))
         }
 
         rows = items.sorted { $0.bytes > $1.bytes }

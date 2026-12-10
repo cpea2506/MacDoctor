@@ -39,19 +39,26 @@ final class DiskStore {
 
         let home = NSHomeDirectory()
 
+        message = nil
         async let dfOut = CommandRunner.run("/bin/df", ["-k", "/System/Volumes/Data"])
-        async let homeOut = CommandRunner.run("/usr/bin/du", ["-k", "-d1", home])
-        async let filesOut = CommandRunner.run(
+        async let homeOut = CommandRunner.runChecked("/usr/bin/du", ["-k", "-d1", home])
+        async let filesOut = CommandRunner.runChecked(
             "/usr/bin/find",
             [home, "-xdev", "-type", "f", "-size", "+1G", "-exec", "du", "-k", "{}", "+"]
         )
 
         var fresh = DiskReport()
         SystemParsers.parseVolume(await dfOut, into: &fresh)
-        fresh.homeFolders = SystemParsers.diskItems(from: await homeOut)
+        let homeResult = await homeOut
+        let filesResult = await filesOut
+        if homeResult.timedOut || filesResult.timedOut {
+            message = "The scan ran out of time, so the list may be incomplete."
+        }
+
+        fresh.homeFolders = SystemParsers.diskItems(from: homeResult.output)
         // `find -size` tests the length on paper, so a sparse file can pass it while using almost
         // no space. `du` reports space used, so keep only what really takes over 1 GB.
-        fresh.bigFiles = SystemParsers.diskItems(from: await filesOut).filter {
+        fresh.bigFiles = SystemParsers.diskItems(from: filesResult.output).filter {
             $0.bytes >= 1 << 30
         }
 
@@ -76,15 +83,22 @@ final class DiskStore {
         let home = NSHomeDirectory()
         let library = (home as NSString).appendingPathComponent("Library")
 
-        async let homeOut = CommandRunner.run("/usr/bin/du", ["-kx", "-d", "2", home])
-        async let libraryOut = CommandRunner.run("/usr/bin/du", ["-kx", "-d", "3", library])
+        message = nil
+        async let homeOut = CommandRunner.runChecked("/usr/bin/du", ["-kx", "-d", "2", home])
+        async let libraryOut = CommandRunner.runChecked("/usr/bin/du", ["-kx", "-d", "3", library])
 
         var byPath: [String: DiskItem] = [:]
-        let homeText = await homeOut
+        let homeResult = await homeOut
+        let libraryResult = await libraryOut
+        if homeResult.timedOut || libraryResult.timedOut {
+            message = "The scan ran out of time, so the list may be incomplete."
+        }
+
+        let homeText = homeResult.output
         let homeItems =
             SystemParsers.deepItems(from: homeText, root: home)
             + SystemParsers.hiddenTopLevelItems(from: homeText, root: home)
-        let libraryItems = SystemParsers.deepItems(from: await libraryOut, root: library)
+        let libraryItems = SystemParsers.deepItems(from: libraryResult.output, root: library)
 
         for item in homeItems + libraryItems {
             byPath[item.path] = item
@@ -111,18 +125,21 @@ final class DiskStore {
                 name: (chosen[0].path as NSString).lastPathComponent, count: chosen.count,
                 size: chosen.count > 1 ? formatBytes(bytes) : nil))
 
-        if let error = await Trash.recycle(chosen.map(\.path)) {
+        let error = await Trash.recycle(chosen.map(\.path))
+        // A failed batch may still have moved some items, so only what is gone is dropped.
+        let gone = chosen.filter { error == nil || !FileManager.default.fileExists(atPath: $0.path) }
+        let ids = Set(gone.map(\.id))
+        report?.bigFiles.removeAll { ids.contains($0.id) }
+        report?.homeFolders.removeAll { ids.contains($0.id) }
+        hotspots.removeAll { ids.contains($0.id) }
+        refreshStorage()
+        if let error {
             message = wording.failure(error)
 
             return false
         }
 
-        let ids = Set(chosen.map(\.id))
-        report?.bigFiles.removeAll { ids.contains($0.id) }
-        report?.homeFolders.removeAll { ids.contains($0.id) }
-        hotspots.removeAll { ids.contains($0.id) }
         message = wording.done
-        refreshStorage()
 
         return true
     }
@@ -132,11 +149,11 @@ final class DiskStore {
     }
 
     /// Reads free space without spawning a process, so it is cheap enough to call often.
-    static func diskFreeFraction() -> Double? {
+    nonisolated static func diskFreeFraction() -> Double? {
         readStorage()?.freeFraction
     }
 
-    static func readStorage() -> StorageInfo? {
+    nonisolated static func readStorage() -> StorageInfo? {
         let home = URL(fileURLWithPath: NSHomeDirectory())
         let values = try? home.resourceValues(forKeys: [
             .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey,

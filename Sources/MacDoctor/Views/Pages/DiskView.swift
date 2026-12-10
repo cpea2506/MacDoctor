@@ -23,6 +23,7 @@ struct DiskView: View {
     @State private var forward: [String] = []
     @State private var children: [DiskItem] = []
     @State private var isLoadingFolder = false
+    @State private var loading: Task<Void, Never>?
     @State private var sortOrder = [KeyPathComparator(\DiskItem.bytes, order: .reverse)]
 
     private var isScanning: Bool {
@@ -40,13 +41,17 @@ struct DiskView: View {
         }
     }
 
-    private var displayedItems: [DiskItem] {
+    private var visibleItems: [DiskItem] {
         (trail.isEmpty ? tableItems : children).matching(query) { [$0.path] }
-            .sorted(using: sortOrder)
+    }
+
+    /// Only the table needs the order, so everything else reads the list unsorted.
+    private var displayedItems: [DiskItem] {
+        visibleItems.sorted(using: sortOrder)
     }
 
     private var selected: [DiskItem] {
-        displayedItems.filter { selection.contains($0.id) }
+        visibleItems.filter { selection.contains($0.id) }
     }
 
     /// The selection the guard allows, since a top-level folder stays even when it is selected.
@@ -69,11 +74,10 @@ struct DiskView: View {
 
     private func moveToTrash(_ items: [DiskItem]) {
         Task {
-            if await store.moveToTrash(items) {
-                let ids = Set(items.map(\.id))
-                children.removeAll { ids.contains($0.id) }
-                selection.subtract(ids)
-            }
+            _ = await store.moveToTrash(items)
+            let ids = Set(items.filter { !FileManager.default.fileExists(atPath: $0.path) }.map(\.id))
+            children.removeAll { ids.contains($0.id) }
+            selection.subtract(ids)
         }
     }
 
@@ -92,7 +96,7 @@ struct DiskView: View {
                 table
                     .overlay {
                         if isLoadingFolder {
-                            ProgressView()
+                            ProgressView("Loading folder…")
                         }
                     }
                 footer
@@ -104,7 +108,7 @@ struct DiskView: View {
         .task { await store.ensureScanned() }
         .searchable(text: $query, prompt: "Search files and folders")
         .onChange(of: query) {
-            selection.formIntersection(displayedItems.map(\.id))
+            selection.formIntersection(visibleItems.map(\.id))
         }
         .pageActions(
             scan: isScanning ? nil : { Task { await scan() } },
@@ -157,7 +161,7 @@ struct DiskView: View {
             TableColumn("Size", value: \.bytes) { item in
                 Group {
                     if item.isMeasuring {
-                        ProgressView().controlSize(.small)
+                        ProgressView().controlSize(.small).accessibilityLabel("Measuring")
                     } else {
                         Text(item.sizeText).monospacedDigit()
                     }
@@ -168,7 +172,7 @@ struct DiskView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contextMenu(forSelectionType: DiskItem.ID.self) { ids in
-            if ids.count == 1, let item = displayedItems.first(where: { $0.id == ids.first }),
+            if ids.count == 1, let item = visibleItems.first(where: { $0.id == ids.first }),
                 isFolder(item.path)
             {
                 Button("Open Folder") { open(ids) }
@@ -177,7 +181,7 @@ struct DiskView: View {
             Button("Show in Finder") {
                 reveal(ids)
             }
-            let items = displayedItems.filter { ids.contains($0.id) && canTrash($0) }
+            let items = visibleItems.filter { ids.contains($0.id) && canTrash($0) }
 
             if !items.isEmpty {
                 Divider()
@@ -209,7 +213,7 @@ struct DiskView: View {
     }
 
     private func reveal(_ ids: Set<DiskItem.ID>) {
-        guard let id = ids.first, let item = displayedItems.first(where: { $0.id == id }) else {
+        guard let id = ids.first, let item = visibleItems.first(where: { $0.id == id }) else {
             return
         }
 
@@ -225,17 +229,23 @@ struct DiskView: View {
     }
 
     private func open(_ ids: Set<DiskItem.ID>) {
-        guard let id = ids.first, let item = displayedItems.first(where: { $0.id == id }) else {
+        guard let id = ids.first, let item = visibleItems.first(where: { $0.id == id }) else {
             return
         }
 
         if isFolder(item.path) {
             forward = []
             trail.append(item.path)
-            Task { await loadCurrentFolder() }
+            startLoading()
         } else {
             revealInFinder(item.path)
         }
+    }
+
+    /// Replaces the running load, so Back then Forward never leaves two measuring the same folder.
+    private func startLoading() {
+        loading?.cancel()
+        loading = Task { await loadCurrentFolder() }
     }
 
     private func loadCurrentFolder() async {
@@ -247,7 +257,7 @@ struct DiskView: View {
         children = []
         let entries = await store.entries(in: path)
         // Ignore the answer if the user has already moved on to another folder.
-        guard trail.last == path else {
+        guard trail.last == path, !Task.isCancelled else {
             return
         }
 
@@ -260,7 +270,7 @@ struct DiskView: View {
     private func measureFolders(in path: String) async {
         let pending = children.filter(\.isMeasuring)
         let parallel = min(max(ProcessInfo.processInfo.activeProcessorCount / 2, 2), 8)
-        await withTaskGroup(of: (DiskItem.ID, Int64).self) { group in
+        await withTaskGroup(of: (DiskItem.ID, Int64?).self) { group in
             var queue = pending.makeIterator()
 
             for _ in 0..<parallel {
@@ -270,14 +280,15 @@ struct DiskView: View {
             }
 
             for await (id, bytes) in group {
-                guard trail.last == path else {
+                guard trail.last == path, !Task.isCancelled else {
                     group.cancelAll()
 
                     return
                 }
 
                 if let index = children.firstIndex(where: { $0.id == id }) {
-                    children[index].bytes = bytes
+                    children[index].bytes = bytes ?? 0
+                    children[index].isUnmeasurable = bytes == nil
                     children[index].isMeasuring = false
                 }
 
@@ -322,7 +333,7 @@ struct DiskView: View {
             children = []
             isLoadingFolder = false
         } else {
-            Task { await loadCurrentFolder() }
+            startLoading()
         }
     }
 

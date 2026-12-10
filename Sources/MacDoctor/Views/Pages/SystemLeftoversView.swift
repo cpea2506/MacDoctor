@@ -36,7 +36,10 @@ struct SystemLeftoversView: View {
                 ProgressView("Looking through system folders…")
             } else {
                 if rows.isEmpty {
-                    EmptyRows(query: query, title: "No system leftovers found")
+                    EmptyRows(
+                        query: query, title: "No system leftovers found",
+                        failure: rows.isEmpty ? store.message : nil,
+                        retry: { Task { await store.scan() } })
                 } else {
                     table
                 }

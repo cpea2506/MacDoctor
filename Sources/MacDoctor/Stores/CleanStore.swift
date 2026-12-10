@@ -54,8 +54,10 @@ final class CleanStore {
 
         var found: [CleanTarget] = []
 
-        for candidate in candidates {
-            let size = await FileSize.of(candidate.url)
+        let sizes = await FileSize.sizes(of: candidates.map(\.url))
+
+        for (candidate, measured) in zip(candidates, sizes) {
+            let size = measured ?? 0
 
             if size > 0 {
                 found.append(

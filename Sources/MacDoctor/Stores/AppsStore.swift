@@ -26,7 +26,7 @@ final class AppsStore {
         app.source != .builtIn
     }
 
-    private func isRunning(_ app: AppInfo) -> Bool {
+    func isRunning(_ app: AppInfo) -> Bool {
         NSWorkspace.shared.runningApplications.contains { $0.bundleURL?.path == app.path }
     }
 
@@ -48,7 +48,7 @@ final class AppsStore {
                     "Another copy of \(app.name) is installed, so its settings and data stay."
             } else {
                 for var item in AppFootprint.find(bundleID: bundleID, appName: app.name) {
-                    item.bytes = await FileSize.of(URL(fileURLWithPath: item.path))
+                    item.bytes = await FileSize.of(URL(fileURLWithPath: item.path)) ?? 0
                     items.append(item)
                 }
             }

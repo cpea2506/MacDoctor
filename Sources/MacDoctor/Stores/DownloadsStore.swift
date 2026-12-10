@@ -33,11 +33,13 @@ final class DownloadsStore {
         let found = await Task.detached { Self.findStaleDownloads() }.value
         var items: [DownloadItem] = []
 
-        for download in found {
+        let sizes = await FileSize.sizes(of: found.map(\.url))
+
+        for (download, size) in zip(found, sizes) {
             items.append(
                 DownloadItem(
                     path: download.url.path, kind: download.kind,
-                    bytes: await FileSize.of(download.url), lastTouched: download.touched,
+                    bytes: size ?? 0, lastTouched: download.touched,
                     lastOpened: download.opened))
         }
 

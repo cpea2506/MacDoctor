@@ -79,10 +79,11 @@ final class PrivacyStore {
 
         permissions = entries.map { entry in
             let status = PermissionAudit.status(
-                for: entry, foundByLaunchServices: found.paths[entry.client] != nil,
-                foundBySpotlight: found.spotlight.contains(entry.client))
+                for: entry, foundByLaunchServices: found?.paths[entry.client] != nil,
+                // A failed Spotlight search must not read as a missing app.
+                foundBySpotlight: found?.spotlight.contains(entry.client) ?? true)
 
-            return PermissionRow(entry: entry, status: status, appPath: found.paths[entry.client])
+            return PermissionRow(entry: entry, status: status, appPath: found?.paths[entry.client])
         }
         accessDenied = denied && entries.isEmpty
     }

@@ -32,7 +32,8 @@ final class NetworkStore {
                     return false
                 }
 
-                return !found.isInstalled(owner)
+                // Without an answer from Spotlight nothing is called stale.
+                return found.map { !$0.isInstalled(owner) } ?? false
             }.map(\.name))
         isLoaded = true
     }
