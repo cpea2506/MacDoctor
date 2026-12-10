@@ -144,11 +144,10 @@ struct CleanView: View {
             Spacer()
             if store.failedCount > 0 {
                 StatusLabel(
-                    "\(store.failedCount) could not be deleted",
+                    "\(store.failedCount) in use or protected. Quit their app and scan again.",
                     symbol: "exclamationmark.triangle", tint: .orange
                 )
                 .font(.callout)
-                .help("They are in use or protected. Quit the app that owns them and scan again.")
             }
 
             if let freed = store.freedMB {

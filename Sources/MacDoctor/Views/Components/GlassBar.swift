@@ -2,11 +2,12 @@ import MacDoctorCore
 import SwiftUI
 
 extension View {
-    /// Floats a control bar on glass above the content, because content itself never uses glass.
+    /// Sets a control bar on a bar material below the content, because nothing scrolls under it and
+    /// glass belongs only to controls that float over content.
     func glassBar() -> some View {
         padding(.horizontal, WindowLayout.cardPadding)
             .padding(.vertical, 10)
-            .glassEffect(.regular, in: .rect(cornerRadius: WindowLayout.cardRadius))
+            .background(.bar, in: .rect(cornerRadius: WindowLayout.cardRadius))
             .padding(.horizontal, WindowLayout.pageInset)
             .padding(.vertical, WindowLayout.gap)
     }

@@ -19,7 +19,6 @@ struct UpdateBanner: View {
                     .font(.headline)
                 Text("You have \(currentVersion).")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
             }
 
             Spacer()

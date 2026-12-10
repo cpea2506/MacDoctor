@@ -166,6 +166,7 @@ struct ToolsView: View {
             if store.toolsScannedAt == nil, store.loadingTools.contains(tool) {
                 ProgressView()
                     .controlSize(.small)
+                    .accessibilityLabel("Checking \(tool)")
                     .padding(.vertical, 6)
             } else if removals.isEmpty {
                 Label(empty, systemImage: "checkmark.circle")

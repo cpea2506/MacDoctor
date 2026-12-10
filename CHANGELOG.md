@@ -6,6 +6,21 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- System Leftovers and Leftovers scan nothing, and say so, when Spotlight cannot list the apps.
+- A scan that runs out of time says so instead of showing zero sizes or a short list.
+- Removing a login item, relaunching Finder or Dock, and installing an update report a failure
+  instead of success.
+- Force Quit asks first, and leaving a page stops its running commands.
+- Uninstalling a running app is caught before the review sheet.
+- The Disk page drops only the items that really moved to the Trash.
+
+### Changed
+
+- Scans measure several folders at once, and Health sampling no longer blocks the interface.
+- The bottom bars use a bar material instead of glass.
+
 ## [0.5.1] - 2026-12-07
 
 ### Changed

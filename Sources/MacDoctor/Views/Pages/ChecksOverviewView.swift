@@ -102,7 +102,7 @@ struct ChecksOverviewView: View {
             Text(row.title)
             Spacer()
             if row.isMeasuring && row.bytes == 0 {
-                ProgressView().controlSize(.small)
+                ProgressView().controlSize(.small).accessibilityLabel("Checking")
             } else {
                 Text(formatBytes(row.bytes)).monospacedDigit().foregroundStyle(.secondary)
             }

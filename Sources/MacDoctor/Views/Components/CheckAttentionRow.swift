@@ -25,6 +25,7 @@ struct CheckAttentionRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
         .background(
             .quaternary.opacity(0.4),
             in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))

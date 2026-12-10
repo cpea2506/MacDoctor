@@ -48,7 +48,7 @@ struct PermissionListView: View {
             } else {
                 VStack(spacing: 0) {
                     if store.isLoading && store.permissions.isEmpty {
-                        ProgressView()
+                        ProgressView("Loading permissions…")
                     } else if rows.isEmpty {
                         EmptyRows(
                             query: query, title: onlyNotFound ? "Nothing stale" : "No entries")
@@ -177,7 +177,7 @@ struct PermissionListView: View {
             Spacer()
             Button("Open in System Settings") { store.openPrivacySettings(for: service) }
             if store.isRemoving {
-                ProgressView().controlSize(.small)
+                ProgressView().controlSize(.small).accessibilityLabel("Removing")
             }
 
             Button(wording.button) { confirmRemoval = true }

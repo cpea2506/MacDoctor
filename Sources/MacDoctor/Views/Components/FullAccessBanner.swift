@@ -14,7 +14,6 @@ struct FullAccessBanner: View {
                     .font(.headline)
                 Text("Grant access so the app can scan and clean the whole disk.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
             }
 
             Spacer()

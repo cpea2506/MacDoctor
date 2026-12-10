@@ -50,7 +50,7 @@ struct MaintenanceView: View {
             Spacer()
 
             if store.running == task.id {
-                ProgressView().controlSize(.small)
+                ProgressView().controlSize(.small).accessibilityLabel("Running")
             }
 
             Button(task.button) { pending = task }

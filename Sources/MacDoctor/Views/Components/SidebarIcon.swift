@@ -20,10 +20,11 @@ enum TileColor {
 struct SidebarIcon: View {
     let systemName: String
     let tint: Color
+    @ScaledMetric(relativeTo: .caption2) private var glyphSize = 10.5
 
     var body: some View {
         Image(systemName: systemName)
-            .font(.system(size: 10.5, weight: .semibold))
+            .font(.system(size: glyphSize, weight: .semibold))
             .foregroundStyle(.white)
             .frame(width: 22, height: 22)
             .background(
