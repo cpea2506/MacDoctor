@@ -68,7 +68,8 @@ final class DeveloperStore {
         for entry in gathered.xcode {
             items.append(
                 DeveloperItem(
-                    path: entry.url.path, kind: entry.kind, bytes: (await FileSize.of(entry.url) ?? 0),
+                    path: entry.url.path, kind: entry.kind,
+                    bytes: (await FileSize.of(entry.url) ?? 0),
                     modified: entry.modified,
                     detail: entry.url.deletingLastPathComponent().lastPathComponent))
         }
@@ -97,7 +98,8 @@ final class DeveloperStore {
         for backup in gathered.backups {
             items.append(
                 DeveloperItem(
-                    path: backup.url.path, kind: .backups, bytes: (await FileSize.of(backup.url) ?? 0),
+                    path: backup.url.path, kind: .backups,
+                    bytes: (await FileSize.of(backup.url) ?? 0),
                     modified: backup.date, detail: backup.name))
         }
 

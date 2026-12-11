@@ -75,7 +75,8 @@ struct DiskView: View {
     private func moveToTrash(_ items: [DiskItem]) {
         Task {
             _ = await store.moveToTrash(items)
-            let ids = Set(items.filter { !FileManager.default.fileExists(atPath: $0.path) }.map(\.id))
+            let ids = Set(
+                items.filter { !FileManager.default.fileExists(atPath: $0.path) }.map(\.id))
             children.removeAll { ids.contains($0.id) }
             selection.subtract(ids)
         }

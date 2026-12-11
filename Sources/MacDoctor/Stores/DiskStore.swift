@@ -127,7 +127,9 @@ final class DiskStore {
 
         let error = await Trash.recycle(chosen.map(\.path))
         // A failed batch may still have moved some items, so only what is gone is dropped.
-        let gone = chosen.filter { error == nil || !FileManager.default.fileExists(atPath: $0.path) }
+        let gone = chosen.filter {
+            error == nil || !FileManager.default.fileExists(atPath: $0.path)
+        }
         let ids = Set(gone.map(\.id))
         report?.bigFiles.removeAll { ids.contains($0.id) }
         report?.homeFolders.removeAll { ids.contains($0.id) }

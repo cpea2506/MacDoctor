@@ -111,7 +111,8 @@ final class StartupStore {
                 "/usr/bin/osascript", ["-e", StartupItem.removeLoginItemScript(name: item.label)])
             guard reply.exitStatus == 0, !reply.timedOut else {
                 message = item.removalWording.failure(
-                    "Allow MacDoctor to control System Events in System Settings > Privacy & Security > Automation.")
+                    "Allow MacDoctor to control System Events in System Settings > Privacy & Security > Automation."
+                )
 
                 return
             }
