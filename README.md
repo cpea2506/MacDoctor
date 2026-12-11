@@ -52,7 +52,7 @@ You need macOS 26 and Xcode 26 or later. The Xcode project is committed, so
 nothing else is required to build:
 
 ```sh
-git clone <this repository>
+git clone https://github.com/cpea2506/MacDoctor
 cd MacDoctor
 open MacDoctor.xcodeproj
 ```
