@@ -27,8 +27,8 @@ struct UpdateBanner: View {
             Button("Install", action: install)
         }
         .padding(WindowLayout.cardPadding)
-        .background(
-            .blue.opacity(0.15),
-            in: RoundedRectangle(cornerRadius: WindowLayout.cardRadius, style: .continuous))
+        .glassEffect(
+            .regular.tint(.blue.opacity(0.25)),
+            in: .rect(cornerRadius: WindowLayout.cardRadius))
     }
 }
